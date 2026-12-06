@@ -6,11 +6,17 @@ export type NameKind = 'person' | 'club';
 export interface GeneratedName { name: string; normalized: string; fallback: boolean }
 
 function syllables(pattern: string, culture: Culture, random: Random): string {
-  return pattern.split('-').map((syllable) => [...syllable].map((symbol) => {
-    if (symbol.toUpperCase() === 'C') return random.pick([...culture.consonants]);
+  const parts = pattern.split('-');
+  const result = parts.map((syllable, partIndex) => [...syllable].map((symbol, symbolIndex) => {
+    if (symbol.toUpperCase() === 'C') {
+      const consonants = [...culture.consonants].filter((letter) => letter !== 'q' || (partIndex === 0 && symbolIndex === 0 && syllable[symbolIndex + 1]?.toUpperCase() === 'V'));
+      return random.pick(consonants);
+    }
     if (symbol.toUpperCase() === 'V') return random.pick([...culture.vowels]);
+    if (symbol.toUpperCase() === 'Q') return partIndex === 0 && symbolIndex === 0 ? 'q' : '';
     return symbol.toLocaleLowerCase('tr');
-  }).join('')).map(titleCase).join('-');
+  }).join('')).join('');
+  return titleCase(result);
 }
 
 function titleCase(value: string): string {

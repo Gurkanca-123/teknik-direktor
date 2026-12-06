@@ -6,7 +6,7 @@ import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 import { NameGenerator } from '../../names';
 import { cultures } from '../../cultures';
 
-const forms = ['Spor','Fk','Atletik','Birlik','Sk','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları','Yılanları'];
+const forms = ['Spor', 'FK', 'Atletik', 'Birlik', 'SK', 'İdman Yurdu', 'Kırmızı', 'Mavi', 'Yeşil', 'Kartalları', 'Kurtları', 'Boğaları', 'Yılanları'];
 
 export function generateClubs(seed: Seed, countryId: string, leagues: League[], config: WorldConfig = WORLD_CONFIG): Club[] {
   const random = new Random(seed).derive('clubs');

@@ -10,9 +10,15 @@ import { cultures } from '../../src/data/cultures';
 describe('kurgusal kulüp adları', () => {
   it('1000 seed boyunca kişi, soyad, şehir ve kulüp adlarında biçim sızıntısı üretmez', () => {
     const config = { ...WORLD_CONFIG, leagueCount: 1, clubsPerLeague: 4 };
-    const noPlaceholderOrBadCase = (value: string) => {
-      expect(value).toMatch(/^[\p{Lu}][\p{Ll}]*(?:[- ][\p{Lu}][\p{Ll}]*)*$/u);
+    const noPlaceholderOrBadCase = (value: string, club = false) => {
+      expect(value).toMatch(/^[\p{L} ]+$/u);
+      for (const word of value.split(' ')) {
+        if (club && (word === 'SK' || word === 'FK')) continue;
+        expect(word).toMatch(/^[\p{Lu}][\p{Ll}]*$/u);
+      }
     };
+    let cityLetters = 0;
+    let cityQ = 0;
 
     for (let seed = 0; seed < 1_000; seed += 1) {
       const generator = new NameGenerator(seed);
@@ -20,6 +26,8 @@ describe('kurgusal kulüp adları', () => {
       const [givenName, familyName] = person.split(' ');
       noPlaceholderOrBadCase(givenName!);
       noPlaceholderOrBadCase(familyName!);
+      const extraPerson = generator.personFromCulture(cultures[seed % cultures.length]!.id).name;
+      for (const word of extraPerson.split(' ')) noPlaceholderOrBadCase(word);
 
       const league: League = {
         id: 'league', countryId: 'vey', name: 'Deneme Ligi', tier: 1,
@@ -28,10 +36,13 @@ describe('kurgusal kulüp adları', () => {
       const clubs = generateClubs(seed, 'vey', [league], config);
       for (const club of clubs) {
         expect([...club.city].filter((letter) => /\p{L}/u.test(letter)).length).toBeGreaterThanOrEqual(4);
+        cityLetters += [...club.city].filter((letter) => /\p{L}/u.test(letter)).length;
+        cityQ += [...club.city.toLocaleLowerCase('tr')].filter((letter) => letter === 'q').length;
         noPlaceholderOrBadCase(club.city);
-        noPlaceholderOrBadCase(club.name);
+        noPlaceholderOrBadCase(club.name, true);
       }
     }
+    expect(cityQ / cityLetters).toBeLessThan(0.1);
   });
 
   it('tohumlar farklı şehir ve kulüp adı kümeleri üretir', () => {
@@ -49,7 +60,8 @@ describe('kurgusal kulüp adları', () => {
       const world = generateWorld(seed);
       const names = world.clubs.map((club) => club.name);
       expect(new Set(names).size).toBe(24);
-      expect(names.every((name) => /^[\p{Lu}][\p{Ll}]*(?:[- ][\p{Lu}][\p{Ll}]*)*$/u.test(name))).toBe(true);
+      expect(names.every((name) => /^[\p{L} ]+$/u.test(name))).toBe(true);
+      expect(names.every((name) => name.split(' ').every((word) => word === 'SK' || word === 'FK' || /^[\p{Lu}][\p{Ll}]*$/u.test(word)))).toBe(true);
       expect(names.every((name) => checker.check(name, 'club').accepted)).toBe(true);
       for (const league of world.leagues) {
         const forms = world.clubs.filter((club) => club.leagueId === league.id).map((club) => club.name.split(' ').at(-1));
