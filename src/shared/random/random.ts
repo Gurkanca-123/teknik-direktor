@@ -82,3 +82,7 @@ export class Random {
     return mean + radius * Math.cos(angle) * standardDeviation;
   }
 }
+
+export function randomSeed(): number {
+  return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]!;
+}

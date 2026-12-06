@@ -1,5 +1,4 @@
+import { renderApp } from '../../ui/screens';
 const root = document.querySelector<HTMLElement>('#app');
-
-if (root) {
-  root.innerHTML = '<h1>Teknik Direktör</h1><p>Kurgusal futbol dünyan hazırlanıyor.</p>';
-}
+if (!root) throw new Error('Uygulama kökü bulunamadı.');
+renderApp(root);

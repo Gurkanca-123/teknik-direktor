@@ -594,3 +594,9 @@ Tam kariyer geçmişi ve sezon istatistikleri oyuncu çekirdeğine gömülmez; a
 Bu değerler temel dünya anlık görüntüsüdür. Ayrıntılı maç olayları (K8'de ≈ 12 KiB/maç, ≈ 3,4 MiB/sezon), geçmiş sezonlar, isim sözlükleri, görsel varlıklar ve yedek kopyalar dahil değildir; 20 sezon sonu toplam kayıt PERFORMANS_KAYIT §10.1'dedir (K8: IndexedDB ≈ 17–32 MiB, dışa aktarma ≈ 5–10 MiB). Sıkıştırma oranı veriye bağlıdır; bütçe sıkıştırmasız (IndexedDB) ölçüm üzerinden belirlenir ve ilk prototipte gerçek ölçümle güncellenir.
 
 ---
+
+## 19. Aşama 2 kalıcı kayıt biçimi
+
+Tarayıcı kaydı IndexedDB `teknik-direktor` veritabanında `slots` nesne deposunda tutulur. Her kayıt 1–3 yuvasından birine yazılır ve zorunlu `schemaVersion`, kararlı JSON `json`, içerik sağlama toplamı `hash` ve kayıt zamanı taşır. Kalıcı dünya paketi `world`, `players` ve fikstür verisini kapsar. Oyuncu tipli dizileri JSON içinde sayı dizisine dönüştürülür; yüklemede yeniden `Uint8Array`/`Int8Array` yapılır. Şema göçlerinin giriş noktası `src/store/migrations/` altındadır; desteklenmeyen eski veya yeni sürüm reddedilir.
+
+Dosya dışa aktarımı `TEKNIK-DIREKTOR-SAVE` başlığı, şema ve simülasyon sürümü, payload sağlama toplamı ve dünya hash'i taşır. İçe aktarım bütün başlık/sürüm/hash alanlarını doğrular ve tutarsız ya da bozuk veriyi reddeder. Hash, JSON sırası sabitlenmiş kayıt üzerinde hesaplanır.
