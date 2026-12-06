@@ -18,3 +18,10 @@
 ## Son grep kontrolü
 
 `rg` ile TEST_PLANI ve MAC_MOTORU’nda güncel eşik bağlamlarında `%3`, `>%12`, `<%4` eski kabul ifadesi, `20 gizli / 7 etkin` güncel sayım iddiası ve XL/L paket tahmini tarandı. §3 tarihsel denetim maddeleri ile `[ESKİ/GEÇERSİZ]` tarihçe etiketleri bilerek korunur. `git diff --check` temizdir.
+
+## Ek (Codex denetimi 4, 6 Ara 12:05)
+| Dosya | Bölüm | ESKİ → YENİ | Neden |
+|---|---|---|---|
+| MAC_MOTORU.md | §9/K4 çarpan örneği (~1247) | 1.04³·1.025·1.03 → 1.095/0.909 → SISTEM_ILISKILERI §5 ile aynı dört ±%4 çarpan: 1.0935 / 0.9094 | Seyirci çarpanı h içinde; çift sayım ve iki belgede farklı örnek vardı |
+| MAC_MOTORU.md | §12.2 tablo, 200 Elo S bilgi sütunu | 0.73–0.76 → "K3'te yazılı eski tahmin; eşik 0.705–0.73" | Bilgi sütunu ile eşik ayrımı açık |
+Kalan (kabul edilen): DUZELTME_KAYDI_MAC/ILISKI içinde eski eşikler tarihçe olarak durur; güncel kural değil.

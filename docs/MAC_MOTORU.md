@@ -1244,7 +1244,7 @@ Bağlamsal çarpanlar tek aralıkta tanımlıdır ve **birlikte** sınırlanır:
 \Pi M=\prod_k M_k,\qquad M_{toplam}=1+0.10\cdot\tanh\left(\frac{\Pi M-1}{0.10}\right)\in(0.90,\ 1.10)
 \]
 
-Örnek: tüm çarpanlar üst uçta \(\Pi M=1.04^3\cdot1.025\cdot1.03=1.186\) → \(M_{toplam}=1+0.10\tanh(1.86)=1.095\); tümü alt uçta \(\Pi M=0.96^3\cdot0.99\cdot0.97=0.850\) → \(M_{toplam}=1-0.10\tanh(1.50)=0.909\). Küçük değerlerde doğrusal kalır: \(\Pi M=1.03\Rightarrow1.029\). Eski taslakta çarpanların yığılması 0.759–1.291 aralığına çıkabiliyordu.
+Örnek (SISTEM_ILISKILERI §5 ile aynı; dört bağlam çarpanı T, kimya, form, moral her biri ±%4; seyirci çarpanı h içinde sayıldığı için ΠM'e girmez): tümü üst uçta \(\Pi M=1.04^4=1.1699\) → \(M_{toplam}=1+0.10\tanh(1.699)=1.0935\); tümü alt uçta \(\Pi M=0.96^4=0.8493\) → \(M_{toplam}=1-0.10\tanh(1.507)=0.9094\). [ESKİ/GEÇERSİZ: önceki 1.095/0.909 örneği \(1.04^3\cdot1.025\cdot1.03\) girdisiyle hesaplanmıştı; seyirci çarpanını çift sayıyordu.] Küçük değerlerde doğrusal kalır: \(\Pi M=1.03\Rightarrow1.029\). Eski taslakta çarpanların yığılması 0.759–1.291 aralığına çıkabiliyordu.
 
 Kapsam dışı (ayrı uygulanır): FatigueFactor (§10.1), PerformansVaryansı \(\epsilon_i\) (§4.5, gürültü), taktik matris bonusu (§9.1, fayda ölçeğinde).
 
@@ -1601,7 +1601,7 @@ Gol sayısı negatif binomdur (maç-takım gamma çarpanı σ_m = 0.30, k ≈ 11
 |---:|---:|---:|---:|---:|---:|---:|---|---|
 | 0 | %38 | %25 | %38 | 0.50 | 0.50 | 0.50 | her oran ±2.5 puan; S 0.48–0.52 | her oran ±5 puan dışı; S < 0.46 veya > 0.54 |
 | 100 | %50 | %24 | %27 | **0.62** | 0.62 | 0.64 | her oran ±2.5 puan; S 0.60–0.64 | her oran ±5 puan dışı; S < 0.58 veya > 0.66 |
-| 200 | **%60–63** | %20–21 | %17–19 | 0.705–0.73 | 0.73–0.76 | 0.76 | aralık uçlarına ±2.5 puan; S 0.685–0.75 | aralık uçlarına ±5 puan dışı; S < 0.665 veya > 0.77 |
+| 200 | **%60–63** | %20–21 | %17–19 | 0.705–0.73 | 0.73–0.76 (K3'te yazılı eski tahmin; bantlardan türetilemez, eşik 0.705–0.73) | 0.76 | aralık uçlarına ±2.5 puan; S 0.685–0.75 | aralık uçlarına ±5 puan dışı; S < 0.665 veya > 0.77 |
 | 400 | %78–82 | %13–15 | **%5–10 hedef kuyruk** (denemelerde %5–7) | 0.845–0.885 | **0.85–0.87** | 0.91 | zayıf galibiyeti **%4–10**; güçlü/beraberlik ±2.5 puan; S 0.805–0.925 (W/D/L bandından türetilen S = W + D/2; ±0.02 kabul, ±0.04 alarm) | zayıf galibiyeti **< %4 veya > %10** (tek bant: kabul dışı = alarm); güçlü/beraberlik ±5 puan dışı; S < 0.805 veya > 0.925 |
 
 - **400'de klasik Elo'dan (0.91) sapmanın gerekçesi (bilinçli kalibrasyon tercihi, K11):** futbolda gol az ve maç başına varyans yüksektir; tek maçta 1–2 golle sonuç değişir, beraberlik %13–15 düzeyinde kalır. Klasik Elo eğrisi (\(S=1/(1+10^{-\Delta E/400})\)) satranç gibi düşük varyanslı oyunlar için kalibre edilmiştir. Bizim skor modelimiz negatif binom (gamma-karışımlı Poisson) olduğundan güçlü takımın kötü günü (gamma çarpanı < 1) ve zayıf takımın iyi günü kuyruğu kalınlaştırır; bu yüzden aynı ΔE'de S klasik değerin altında kalır (400 → 0.85–0.87). Bu, "en güçlü en zayıfa nadiren yenilir" ilkesini korur: zayıf takım ≈ 10–20 maçta bir kazanır, hiçbir zaman sıfır değildir. 100'de S = 0.62 (klasik 0.64) de aynı nedenle hafif aşağıdadır.
