@@ -1,0 +1,82 @@
+import { Random, type Seed } from '../../../shared/random';
+import { IdFactory } from '../../../shared/ids';
+import { NameGenerator } from '../../names';
+import type { Club } from '../club';
+import { attributeKeys, hiddenTraitKeys, type Player, type Position } from './types';
+
+const positions: readonly Position[] = ['GK','DC','DL','DR','DM','MC','ML','MR','AMC','ST'];
+const hiddenIndex = new Map(hiddenTraitKeys.map((key, index) => [key, index]));
+
+export function generatePlayer(seed: Seed, countryId: string, club: Club|null = null, index = 0): Player {
+  const random = new Random(seed).derive(`player:${index}`);
+  const names = new NameGenerator(new Random(seed).derive('player-names').int(0, 0xffffffff));
+  const generatedName = names.person('arel').name.split(' ');
+  const idFactory = new IdFactory(new Random(seed).derive('player-ids').int(0, 0xffffffff));
+  const id = idFactory.next('player');
+  const age = random.int(17, 35);
+  const base = Math.round(6 + (club?.reputation ?? 42) / 10 + random.normal(0, 1.8));
+  const preferred = positions[random.int(0, positions.length - 1)]!;
+  const attributeValues = attributeKeys.map((key) => {
+    const goalkeeper = key.startsWith('goalkeeper_') || ['reflexes','one_on_ones','handling','distribution','command_of_area'].includes(key);
+    let value = base + random.int(-4, 4);
+    if (preferred === 'GK') value += goalkeeper ? 7 : -4;
+    else if (goalkeeper) value -= 5;
+    if (['shooting','finishing','off_the_ball'].includes(key) && preferred === 'ST') value += 3;
+    if (['marking','tackling','positioning','strength'].includes(key) && ['DC','DL','DR','DM'].includes(preferred)) value += 2;
+    return Math.max(1, Math.min(20, value));
+  });
+  const hidden = hiddenTraitKeys.map(() => random.int(1, 20));
+  const currentCA = Math.max(25, Math.min(180, base * 9 + random.int(-10, 10)));
+  const potential = Math.max(currentCA, Math.min(200, currentCA + random.int(0, age < 23 ? 55 : 15)));
+  const positionsMap: Partial<Record<Position, number>> = { [preferred]: 90 };
+  positionsMap[positions[(positions.indexOf(preferred) + 1) % positions.length]!] = 55;
+  const givenName = generatedName[0] ?? 'Aruven';
+  const familyName = generatedName.slice(1).join(' ') || `Varen${index}`;
+  return {
+    id, givenName, familyName, countryId, cultureId: 'arel', birthDay: (35 - age) * 52,
+    preferredFoot: random.pick(['left','right','both'] as const), positions: positionsMap,
+    attributes: Uint8Array.from(attributeValues), hiddenTraits: Uint8Array.from(hidden), ca: currentCA, pa: potential,
+    potentialRange: Uint8Array.from([Math.max(1, potential - 15), potential]), heightCm: random.int(160, 202), weightKg: random.int(55, 98),
+    reputation: club?.reputation ?? random.int(5, 35), potentialKnowledge: 0, fitness: 100, condition: 100, sharpness: 50, morale: 65,
+    formHistory: new Int8Array(10), injuryStatus: 'none', injuryDaysRemaining: 0, clubId: club?.id ?? null,
+    contractId: club ? `contract_${id}` : null, contract: club ? { wageWeekly: Math.max(100, Math.round(currentCA * 65)), expiresSeason: 1 } : null,
+  };
+}
+
+export function generateSquad(seed: Seed, countryId: string, club: Club): Player[] {
+  const random = new Random(seed).derive(`squad:${club.id}`);
+  const count = random.int(20, 24);
+  const roleSlots: Position[] = ['GK','GK','DC','DC','DC','DL','DR','DM','DM','MC','MC','MC','ML','MR','AMC','AMC','ST','ST'];
+  const squad: Player[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const player = generatePlayer(new Random(seed).derive(`squad-player:${club.id}:${i}`).int(0, 0xffffffff), countryId, club, i);
+    const role = roleSlots[i];
+    if (role) player.positions[role] = 95;
+    squad.push(player);
+  }
+  return squad;
+}
+
+export function generateWorldPlayers(seed: Seed, countryId: string, clubs: readonly Club[]): { clubPlayers: Player[]; freeAgents: Player[] } {
+  const clubPlayers = clubs.flatMap((club) => generateSquad(new Random(seed).derive(`squad-stream:${club.id}`).int(0, 0xffffffff), countryId, club));
+  const freeAgents = Array.from({ length: 60 }, (_, index) => generatePlayer(
+    new Random(seed).derive(`free-agent:${index}`).int(0, 0xffffffff), countryId, null, index,
+  ));
+  return { clubPlayers, freeAgents };
+}
+
+export function serializePlayer(player: Player): Player {
+  return { ...player, attributes: new Uint8Array(player.attributes), hiddenTraits: new Uint8Array(player.hiddenTraits), potentialRange: new Uint8Array(player.potentialRange), formHistory: new Int8Array(player.formHistory) };
+}
+
+export function getAttribute(player: Player, key: string): number {
+  const index = attributeKeys.indexOf(key as typeof attributeKeys[number]);
+  if (index < 0) throw new RangeError(`Unknown attribute: ${key}`);
+  return player.attributes[index]!;
+}
+
+export function getHiddenTrait(player: Player, key: string): number {
+  const index = hiddenIndex.get(key as typeof hiddenTraitKeys[number]);
+  if (index === undefined) throw new RangeError(`Unknown hidden trait: ${key}`);
+  return player.hiddenTraits[index]!;
+}
