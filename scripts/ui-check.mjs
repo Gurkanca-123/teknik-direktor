@@ -45,6 +45,17 @@ try {
     if (dimensions.wrappers.some((wrapper) => !wrapper.fits && !wrapper.scrollable)) throw new Error('Tablo kapsayıcısı taşmayı kaydırarak yönetmiyor.');
     if (dimensions.tables.some((table) => !table.fitsContainer && !table.scrollableWrapper)) throw new Error('Tablo kapsayıcıdan taşıyor ve kapsayıcı yatay kaydırılabilir değil.');
     // .table-wrap uses overflow-x:auto: a wide table may scroll inside its wrapper, while the page itself must never overflow.
+    await page.getByRole('button', { name: 'Kulüpler' }).click();
+    await page.locator('.club-row').first().click();
+    await page.getByRole('button', { name: 'Kadroya git' }).click();
+    await page.locator('[data-player]').first().click();
+    await page.locator('.player-card h1').waitFor();
+    if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) throw new Error(`Oyuncu kartı sayfayı yatay taşırıyor (${viewport.width}px).`);
+    await page.getByRole('button', { name: 'İlk 11' }).click();
+    await page.getByRole('heading', { name: 'İlk 11 ve yedekler' }).waitFor();
+    await page.getByRole('button', { name: 'Otomatik seç' }).click();
+    if (!await page.locator('.pitch-slot').count()) throw new Error('İlk 11 saha yuvaları açılmadı.');
+    if (await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)) throw new Error(`İlk 11 sayfayı yatay taşırıyor (${viewport.width}px).`);
     await page.close();
   }
 } finally { await browser.close(); }

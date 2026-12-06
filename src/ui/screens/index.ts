@@ -10,6 +10,12 @@ import { clubsScreen } from './clubs';
 import { clubDetailScreen } from './club-detail';
 import { fixturesScreen } from './fixtures';
 import { saveSlots } from './save-slots';
+import { squadScreen, playerCardScreen } from './squad';
+import { lineupScreen } from './lineup';
+import { formations } from '../../sim/world/squad/formations';
+import { autoSelect, selectFormation, setLineupPlayer, setSubstitute } from '../../store/commands/squad';
+import type { SquadSelection } from '../../sim/world/squad';
+import { advanceRestWeek } from '../../sim/world/squad/condition';
 import './style.css';
 
 export function renderApp(root: HTMLElement): void {
@@ -17,13 +23,24 @@ export function renderApp(root: HTMLElement): void {
   let selectedClub = '';
   let page = 'new';
   let currentLeague = '';
-  const nav = '<nav><button data-page="table">Lig tablosu</button><button data-page="clubs">Kulüpler</button><button data-page="fixtures">Fikstür</button></nav>';
+  let selectedPlayer = '';
+  const selections: Record<string, SquadSelection> = {};
+  const nav = '<nav><button data-page="table">Lig tablosu</button><button data-page="clubs">Kulüpler</button><button data-page="fixtures">Fikstür</button><button data-page="squad">Kadro</button><button data-page="lineup">İlk 11</button></nav>';
+  let lineupError = '';
   const render = (): void => {
     const slots = saveSlots(data);
     if (page === 'new') root.innerHTML = newCareerScreen(slots);
     else if (data && page === 'table') root.innerHTML = standingsScreen(data.world, currentLeague, slots);
     else if (data && page === 'clubs') root.innerHTML = clubsScreen(data.world, nav, slots);
     else if (data && page === 'detail') root.innerHTML = clubDetailScreen(data, selectedClub, nav, slots);
+    else if (data && page === 'squad') root.innerHTML = squadScreen(data, selectedClub || data.world.clubs[0]!.id, nav);
+    else if (data && page === 'player' && data.players.find((player) => player.id === selectedPlayer)) root.innerHTML = playerCardScreen(data.players.find((player) => player.id === selectedPlayer)!, nav);
+    else if (data && page === 'lineup') {
+      selectedClub ||= data.world.clubs[0]!.id;
+      const selection = selections[selectedClub] ?? { clubId:selectedClub, formation:'4-4-2' as const, lineup:{}, substitutes:[] };
+      selections[selectedClub] = selection;
+      root.innerHTML = lineupScreen(data, selectedClub, selection, lineupError, nav);
+    }
     else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
 
     root.querySelector('#random-seed')?.addEventListener('click', () => {
@@ -41,10 +58,40 @@ export function renderApp(root: HTMLElement): void {
       render();
     });
     root.querySelectorAll<HTMLElement>('[data-page]').forEach((element) => {
-      element.onclick = () => { page = element.dataset.page ?? 'table'; render(); };
+      element.onclick = () => { page = element.dataset.page ?? 'table'; if (page === 'squad' || page === 'lineup') selectedClub ||= data?.world.clubs[0]?.id ?? ''; render(); };
     });
     root.querySelectorAll<HTMLElement>('[data-club]').forEach((element) => {
       element.onclick = () => { selectedClub = element.dataset.club ?? ''; page = 'detail'; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-player]').forEach((element) => {
+      element.onclick = () => { selectedPlayer = element.dataset.player ?? ''; page = 'player'; render(); };
+    });
+    root.querySelectorAll<HTMLSelectElement>('[data-slot]').forEach((select) => select.addEventListener('change', () => {
+      if (!data) return;
+      const state = selections[selectedClub]!;
+      const result = select.value ? setLineupPlayer(state, select.dataset.slot ?? '', select.value, data.players.filter((p) => p.clubId === selectedClub)) : { state:{ ...state, lineup:Object.fromEntries(Object.entries(state.lineup).filter(([slot])=>slot!==select.dataset.slot)) }, error:null };
+      selections[selectedClub] = result.state; lineupError = result.error?.message ?? ''; render();
+    }));
+    root.querySelector<HTMLSelectElement>('#formation')?.addEventListener('change', (event) => {
+      const result = selectFormation(selections[selectedClub]!, (event.target as HTMLSelectElement).value as keyof typeof formations);
+      selections[selectedClub] = result.state; lineupError = result.error?.message ?? ''; render();
+    });
+    root.querySelector<HTMLSelectElement>('#sub-player')?.addEventListener('change', (event) => {
+      if (!data) return;
+      const id = (event.target as HTMLSelectElement).value;
+      if (!id) return;
+      const result = setSubstitute(selections[selectedClub]!, id, data.players.filter((p) => p.clubId === selectedClub));
+      selections[selectedClub] = result.state; lineupError = result.error?.message ?? ''; render();
+    });
+    root.querySelector('#auto-select')?.addEventListener('click', () => {
+      if (!data) return;
+      const result = autoSelect(selections[selectedClub]!, data.players.filter((p) => p.clubId === selectedClub));
+      selections[selectedClub] = result.state; lineupError = result.error?.message ?? ''; render();
+    });
+    root.querySelector('#advance-week')?.addEventListener('click', () => {
+      if (!data) return;
+      data.players = data.players.map((player) => player.clubId === selectedClub ? advanceRestWeek(player) : player);
+      lineupError = 'Hafta dinlenmesi uygulandı.'; render();
     });
     root.querySelectorAll<HTMLElement>('[data-league]').forEach((element) => {
       element.onclick = () => { currentLeague = element.dataset.league ?? ''; render(); };
@@ -58,10 +105,10 @@ export function renderApp(root: HTMLElement): void {
       }).join('');
     });
     root.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((button) => {
-      button.onclick = async () => { if (data) { await saveSlot(Number(button.dataset.save), data); alert('Kariyer kaydedildi.'); } };
+      button.onclick = async () => { if (data) { data.squadSelections = { ...selections }; await saveSlot(Number(button.dataset.save), data); alert('Kariyer kaydedildi.'); } };
     });
     root.querySelectorAll<HTMLButtonElement>('[data-load]').forEach((button) => {
-      button.onclick = async () => { data = await loadSlot(Number(button.dataset.load)); if (data) { page = 'table'; currentLeague = data.world.leagues[0].id; render(); } else alert('Bu yuva boş.'); };
+      button.onclick = async () => { data = await loadSlot(Number(button.dataset.load)); if (data) { Object.assign(selections, data.squadSelections ?? {}); page = 'table'; currentLeague = data.world.leagues[0].id; render(); } else alert('Bu yuva boş.'); };
     });
     root.querySelector('#export')?.addEventListener('click', () => { if (data) downloadSave(data); });
     root.querySelector('#import-file')?.addEventListener('change', async (event) => {
