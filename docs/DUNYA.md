@@ -346,6 +346,8 @@ Kimlikler kararları etkiler. Örneğin gençlik kulübü, eşdeğer iki adaydan
 
 ### 6.1 Yaş dağılımı
 
+V0.1 oyuncu kaydı `nationality` (ana ülke kodu) ve isteğe bağlı `secondNationality` taşır. Kalıcı kodlar VEY/Oskelith vb. biçiminde `src/data/cultures/cultures.ts` içinde tanımlıdır; her ülkenin renk çifti yalnız arayüz rozeti içindir, bayrak veya arma değildir. Kültür eşlemesi Veyruna–arel, Oskelith–vorn, Namaruq–maruq, Eltavren–teyra, Qorvassa–qalun, Ildemora–odrin, Tazhiren–eshai, Ulveth–yulvek olarak belirlenmiştir. Bu eşlemeler mevcut fonem kümelerinin makul V0.1 atamasıdır.
+
 | Yaş | Kadro içindeki hedef pay |
 |---|---:|
 | 15–17 | %8–12 |

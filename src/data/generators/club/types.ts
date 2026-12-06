@@ -19,8 +19,8 @@ export interface League {
   id: string;
   countryId: string;
   name: string;
-  tier: 1 | 2;
-  teamCount: 12;
+  tier: number;
+  teamCount: number;
   pointsWin: 3;
   rounds: 2;
   clubIds: string[];
@@ -40,6 +40,6 @@ export interface Country {
 export interface World {
   seed: string | number;
   country: Country;
-  leagues: [League, League];
+  leagues: [League, League, ...League[]];
   clubs: Club[];
 }

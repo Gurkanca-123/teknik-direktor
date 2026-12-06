@@ -1,18 +1,24 @@
 import { Random, type Seed } from '../../../shared/random';
 import { IdFactory } from '../../../shared/ids';
-import { NameGenerator } from '../../names';
 import type { Club, League } from './types';
+import { WORLD_CONFIG } from '../../../shared/constants';
+import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 
-export function generateClubs(seed: Seed, countryId: string, leagues: [League, League]): Club[] {
+const cities = ['Velnora','Kıyora','Selyat','Mavrun','Odravel','Teyran','Qalven','Namar','Eshvara','Lunaret','Dovena','Ruvask','Mirel','Yulven','Arqela','Tavora','Kelmar','Veskun','Orlena','Suvaret','Nerqil','Aldora','Veylan','Qorven'];
+const forms = ['Spor','FK','Atletik','Birlik','SK','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları'];
+
+export function generateClubs(seed: Seed, countryId: string, leagues: League[]): Club[] {
   const random = new Random(seed).derive('clubs');
-  const names = new NameGenerator(new Random(seed).derive('club-names').int(0, 0xffffffff));
+  const checker = new ProhibitedNameChecker(loadProhibitedEntries());
+  const usedNames = new Set<string>();
   const ids = new IdFactory(new Random(seed).derive('club-ids').int(0, 0xffffffff));
   const clubs: Club[] = [];
   for (const league of leagues) {
-    const ratings = Array.from({ length: 12 }, (_, i) => 52 + (11 - i) * 3 + random.int(-4, 4));
-    const weights = Array.from({ length: 12 }, (_, i) => 1 / ((i + 1) ** 0.95));
+    const count = WORLD_CONFIG.clubsPerLeague;
+    const ratings = Array.from({ length: count }, (_, i) => 52 + (count - i - 1) * 3 + random.int(-4, 4));
+    const weights = Array.from({ length: count }, (_, i) => 1 / ((i + 1) ** 0.95));
     const totalBudget = league.tier === 1 ? 1_200_000_000 : 480_000_000;
-    const shares = Array.from({ length: 12 }, () => 0);
+    const shares = Array.from({ length: count }, () => 0);
     let unassigned = weights.map((_, index) => index);
     let remainingShare = 1;
     while (unassigned.length > 0) {
@@ -27,10 +33,15 @@ export function generateClubs(seed: Seed, countryId: string, leagues: [League, L
       unassigned = unassigned.filter((index) => !overLimit.includes(index));
     }
     const leagueClubs = ratings.map((reputation, index) => {
-      const generated = names.club();
-      const titleCase = (value: string) => value.toLocaleLowerCase('tr').replace(/(^|[\s-])([\p{L}])/gu, (_, boundary: string, letter: string) => `${boundary}${letter.toLocaleUpperCase('tr')}`);
-      const city = titleCase(generated.name.split(' ')[0] ?? 'Velnora');
-      const name = `${city} Spor`;
+      const city = cities[index % cities.length]!;
+      const form = forms[(index * 5 + (league.tier - 1) * 3) % forms.length]!;
+      let name = `${city} ${form}`;
+      let suffix = index;
+      while (!checker.check(name, 'club', usedNames).accepted) {
+        suffix += WORLD_CONFIG.clubsPerLeague;
+        name = `${city} ${form} ${suffix}`;
+      }
+      usedNames.add(name.toLocaleLowerCase('tr'));
       const budget = Math.round(totalBudget * shares[index]!);
       const fanBase = Math.round(8_000 + reputation ** 2 * 110 + random.int(0, 50_000));
       return {

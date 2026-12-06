@@ -84,6 +84,16 @@ describe('Aşama 2 dünya ve sezon üreteçleri', () => {
     }
   });
 
+  it('küçük dört takımlı lig ve kupa yapılandırması çalışır', () => {
+    const clubs = ['a', 'b', 'c', 'd'];
+    const weeks = generateLeagueFixtures(clubs, 3);
+    expect(weeks).toHaveLength(6);
+    expect(weeks.every((week) => week.length === 2)).toBe(true);
+    const cup = generateNationalCup(clubs, 3, (_round, homeClubId, awayClubId) => ({ homeGoals: homeClubId < awayClubId ? 1 : 0, awayGoals: homeClubId < awayClubId ? 0 : 1 }), clubs.length);
+    expect(cup).toHaveLength(2);
+    expect(cup.reduce((total, round) => total + round.matches.length, 0)).toBe(3);
+  });
+
   it('46 haftayı üretir; 322 gün, transfer pencereleri, tatil ve gelişim işaretleri doğrudur', () => {
     const calendar = generateCalendar();
     expect(calendar.filter((event) => event.type === 'holiday').map((event) => event.week)).toEqual([39,40,41,42,43,44,45,46]);

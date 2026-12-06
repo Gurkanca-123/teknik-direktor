@@ -1,19 +1,23 @@
 import { Random, type Seed } from '../../../shared/random';
 import type { CupRound } from './types';
+import { WORLD_CONFIG } from '../../../shared/constants';
 
 export interface CupResult { homeGoals: number; awayGoals: number; winnerClubId?: string }
 export type CupResultProvider = (round: number, homeClubId: string, awayClubId: string) => CupResult;
 
-export function generateNationalCup(clubIds: readonly string[], seed: Seed, resultForMatch: CupResultProvider): CupRound[] {
-  if (clubIds.length !== 24 || new Set(clubIds).size !== 24) throw new RangeError('National cup requires 24 unique clubs.');
+export function generateNationalCup(clubIds: readonly string[], seed: Seed, resultForMatch: CupResultProvider, entrantCount = WORLD_CONFIG.cupEntrantCount): CupRound[] {
+  if (clubIds.length !== entrantCount || clubIds.length < 2 || new Set(clubIds).size !== clubIds.length) throw new RangeError('National cup requires the configured number of unique clubs.');
   const pool = [...clubIds];
   const random = new Random(seed).derive('cup');
   for (let i = pool.length - 1; i > 0; i -= 1) {
     const j = random.int(0, i);
     [pool[i], pool[j]] = [pool[j]!, pool[i]!];
   }
-  const byes = pool.slice(0, 8);
-  const first = pool.slice(8).reduce<string[][]>((pairs, club, index, list) => {
+  let bracketSize = 1;
+  while (bracketSize < pool.length) bracketSize *= 2;
+  const byeCount = Math.max(0, bracketSize - pool.length);
+  const byes = pool.slice(0, byeCount);
+  const first = pool.slice(byeCount).reduce<string[][]>((pairs, club, index, list) => {
     if (index % 2 === 0) pairs.push([club, list[index + 1]!]);
     return pairs;
   }, []).map(([homeClubId, awayClubId]) => ({ homeClubId: homeClubId!, awayClubId: awayClubId! }));
@@ -27,7 +31,8 @@ export function generateNationalCup(clubIds: readonly string[], seed: Seed, resu
     return winner;
   };
   let advancing = [...byes, ...first.map((match) => winnerOf(1, match))];
-  for (let round = 2; round <= 5; round += 1) {
+  const totalRounds = Math.log2(bracketSize);
+  for (let round = 2; round <= totalRounds; round += 1) {
     const matches: CupRound['matches'] = [];
     for (let i = 0; i < advancing.length; i += 2) matches.push({ homeClubId: advancing[i]!, awayClubId: advancing[i + 1]! });
     rounds.push({ round, byeClubIds: [], matches });

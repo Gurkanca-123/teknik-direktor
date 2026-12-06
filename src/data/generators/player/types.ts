@@ -9,7 +9,7 @@ export type AttributeKey = typeof attributeKeys[number];
 export type HiddenTraitKey = typeof hiddenTraitKeys[number];
 export type Position = 'GK'|'DC'|'DL'|'DR'|'DM'|'MC'|'ML'|'MR'|'AMC'|'ST';
 export interface Player {
-  id: string; givenName: string; familyName: string; countryId: string; cultureId: string; birthDay: number;
+  id: string; givenName: string; familyName: string; countryId: string; cultureId: string; nationality: string; secondNationality?: string; birthDay: number;
   preferredFoot: 'left'|'right'|'both'; positions: Partial<Record<Position, number>>;
   attributes: Uint8Array; hiddenTraits: Uint8Array; ca: number; pa: number; potentialRange: Uint8Array;
   heightCm: number; weightKg: number|null; reputation: number; potentialKnowledge: number;

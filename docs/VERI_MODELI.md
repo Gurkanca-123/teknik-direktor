@@ -66,6 +66,10 @@ erDiagram
 
 ## 4. Ülke
 
+V0.1 oyuncu uyrukları, kayıt ülkesi ID'sinden ayrıdır: `nationality` ve isteğe bağlı `secondNationality` kalıcı ülke kodlarıdır (`VEY`, `OSK`, `NAM`, `ELT`, `QOR`, `ILD`, `TAZ`, `ULV`). Her kodun iki kurgusal forma rengi ve ad kültürü eşlemesi `src/data/cultures/cultures.ts` içindedir. İsimler birincil uyruk kültüründen üretilir; Veyruna yerlisi, birincil veya ikincil uyruğunda `VEY` bulunan oyuncudur. Şema v2 bu alanları doğrular; v1 göçü eski `cultureId` değerinden ülke kodunu türetir.
+
+V0.1 oyuncu üretiminde CA ve PA 1–100'dür. Eski Aşama 2 üreticisinin 25–180 / 200 değerleri `VERI_MODELI.md` ve `DUNYA.md` §6.2 ile çelişiyordu; bu aralıkta oyuncular üretilemediği ve kayıtlar henüz prototip olduğu için yeni şemada doğrudan kanonik ölçeğe dönüştürüldü. Dünya ölçeği tek `WORLD_CONFIG` nesnesinden okunur; doğrulama ve üretim aynı yapılandırmayı kullanır.
+
 | Alan | Tip | Aralık | Açıklama |
 |---|---|---:|---|
 | `id` | EntityId | benzersiz | Ülke kimliği. |
@@ -187,16 +191,18 @@ erDiagram
 | `id` | EntityId | benzersiz | Oyuncu kimliği. |
 | `givenName` | string | 1–40 | Kültür üretecinden ad. |
 | `familyName` | string | 1–60 | Kültür üretecinden soyad. |
-| `countryId` | EntityId | ülke ID | Vatandaşlık/ana futbol kültürü. |
+| `countryId` | EntityId | ülke ID | Oyuncunun dünya kaydındaki ülke ilişkisi. |
+| `nationality` | string | VEY/OSK/NAM/ELT/QOR/ILD/TAZ/ULV | Birincil uyruk; ülke ve isim kültürü tablosuna bağlı. |
+| `secondNationality` | string/null | aynı kod kümesi | İsteğe bağlı ikinci uyruk; birincilden farklı olmalı. |
 | `birthDay` | WorldDay | geçerli tarih | Yaş doğum gününden hesaplanır. |
 | `preferredFoot` | enum | left/right/both | Baskın ayak. |
 | `positions` | PositionRating[] | 0–100 uyum | Kaleci, savunma, orta saha, hücum alt pozisyonları. |
 | `attributes` | uint8[49] (`Uint8Array`) | 1–20 | Görünür nitelikler; dizin sırası §9.4 A tablosu (teknik 0–16, zihinsel 17–30, fiziksel 31–39, kaleci 40–48). Saha oyuncusunda kaleci dizinleri de doludur (düşük değer); ayrı dizi açılmaz. |
 | `heightCm` | uint8 | 150–210 | Boy; hava topu hesabı (MatchInput `heightCm`). |
 | `weightKg` | uint8/null | 50–110 | İsteğe bağlı fiziksel profil. |
-| `ca` | uint8 | 1–200, gizli | Mevcut yetenek bütçesi. |
-| `pa` | uint8 | 1–200, gizli | Potansiyel tavanı; kullanıcıya gösterilmez. |
-| `potentialRange` | uint8[2] | 1–200 | Scout bilgisiyle daralan tahmini PA aralığı. |
+| `ca` | uint8 | 1–100, gizli | Mevcut yetenek bütçesi. |
+| `pa` | uint8 | 1–100, gizli | Potansiyel tavanı; kullanıcıya gösterilmez. |
+| `potentialRange` | uint8[2] | 1–100 | Scout bilgisiyle daralan tahmini PA aralığı. |
 | `personalityId` | string | tanımlı profil | Görünür kişilik etiketi; `hiddenTraits` değerlerinden türetilir, ayrı sayısal değer taşımaz. |
 | `hiddenTraits` | uint8[16] (`Uint8Array`) | 1–20, gizli | Gizli karakter; dizin sırası §9.4 B tablosu. 16 anahtarın hepsi üretilir ve saklanır. V0.1'de **12 etkin + 4 pasif** (pasif = formüllerde nötr N = 0,5). Türetilmiş alanlar (`card_tendency`, `experience`, `speed`) saklanmaz (§9.5). MatchInput'a giden alt küme §9.5'te. |
 | `reputation` | uint8 | 0–100 | Piyasa ve medya bilinirliği. |

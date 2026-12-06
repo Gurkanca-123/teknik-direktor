@@ -37,6 +37,17 @@ export class NameGenerator {
     return this.fallback('person');
   }
 
+  personFromCulture(cultureId: string): GeneratedName {
+    const culture = getCulture(cultureId);
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const first = syllables(this.random.pick(culture.givenPatterns), culture, this.random);
+      const family = syllables(this.random.pick(culture.familyPatterns), culture, this.random);
+      const name = `${first} ${family}`;
+      if (this.accept(name, 'person')) return { name, normalized: normalizeName(name).key, fallback: false };
+    }
+    return this.fallback('person');
+  }
+
   club(): GeneratedName {
     const placeCulture = this.random.pick(cultures);
     for (let attempt = 0; attempt < 20; attempt += 1) {

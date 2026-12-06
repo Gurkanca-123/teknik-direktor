@@ -3,17 +3,26 @@ import { IdFactory } from '../../../shared/ids';
 import { NameGenerator } from '../../names';
 import type { Club } from '../club';
 import { attributeKeys, hiddenTraitKeys, type Player, type Position } from './types';
+import { countries } from '../../cultures';
+import { WORLD_CONFIG } from '../../../shared/constants';
+import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 
 const positions: readonly Position[] = ['GK','DC','DL','DR','DM','MC','ML','MR','AMC','ST'];
 const hiddenIndex = new Map(hiddenTraitKeys.map((key, index) => [key, index]));
+const nameChecker = new ProhibitedNameChecker(loadProhibitedEntries());
 
 export function generatePlayer(seed: Seed, countryId: string, club: Club|null = null, index = 0): Player {
   const random = new Random(seed).derive(`player:${index}`);
-  const names = new NameGenerator(new Random(seed).derive('player-names').int(0, 0xffffffff));
-  const generatedName = names.person('arel').name.split(' ');
+  const nationality = club && index % 10 < 7 ? 'VEY' : club ? random.pick(countries.slice(1).map((country) => country.code)) : random.pick(countries.map((country) => country.code));
+  const secondNationality = random.next() < 0.10 ? random.pick(countries.filter((country) => country.code !== nationality && (nationality === 'VEY' || country.code !== 'VEY')).map((country) => country.code)) : undefined;
+  const nation = countries.find((country) => country.code === nationality)!;
+  const names = new NameGenerator(new Random(seed).derive('player-names').int(0, 0xffffffff), nameChecker);
+  const generatedName = names.personFromCulture(nation.cultureId).name.split(' ');
   const idFactory = new IdFactory(new Random(seed).derive(`player-ids:${index}`).int(0, 0xffffffff));
-  const id = idFactory.next('player');
-  const age = random.int(17, 35);
+  const id = `${idFactory.next('player')}_${index.toString(36)}`;
+  const ageRanges = [[15,17],[18,21],[22,26],[27,30],[31,35],[36,40]] as const;
+  const ageBand = random.weighted([{ value: 0, weight: 10 }, { value: 1, weight: 21 }, { value: 2, weight: 29 }, { value: 3, weight: 23 }, { value: 4, weight: 14 }, { value: 5, weight: 2 }]);
+  const age = random.int(ageRanges[ageBand]![0], ageRanges[ageBand]![1]);
   const base = Math.round(6 + (club?.reputation ?? 42) / 10 + random.normal(0, 1.8));
   const preferred = positions[random.int(0, positions.length - 1)]!;
   const attributeValues = attributeKeys.map((key) => {
@@ -26,8 +35,14 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
     return Math.max(1, Math.min(20, value));
   });
   const hidden = hiddenTraitKeys.map(() => random.int(1, 20));
-  const currentCA = Math.max(25, Math.min(180, base * 9 + random.int(-10, 10)));
-  const potential = Math.max(currentCA, Math.min(200, currentCA + random.int(0, age < 23 ? 55 : 15)));
+  const positionalAverage = attributeValues.reduce((sum, value, index) => {
+    const key = attributeKeys[index]!;
+    const relevant = preferred === 'GK' ? key.startsWith('goalkeeper_') || ['reflexes','one_on_ones','handling','distribution','command_of_area'].includes(key)
+      : !key.startsWith('goalkeeper_') && !['reflexes','one_on_ones','handling','distribution','command_of_area'].includes(key);
+    return sum + (relevant ? value : 0);
+  }, 0) / (preferred === 'GK' ? 9 : 40);
+  const currentCA = Math.max(1, Math.min(100, Math.round(positionalAverage * 4.4 + (club?.reputation ?? 42) * 0.12)));
+  const potential = Math.max(currentCA, Math.min(100, currentCA + random.int(0, age < 23 ? 20 : 8)));
   const positionsMap: Partial<Record<Position, number>> = { [preferred]: 90 };
   const neighbors: Record<Position, Position[]> = { GK: [], DC: ['DL','DR','DM'], DL: ['DC','ML'], DR: ['DC','MR'], DM: ['DC','MC'], MC: ['DM','ML','MR','AMC'], ML: ['DL','MC','AMC'], MR: ['DR','MC','AMC'], AMC: ['MC','ST'], ST: ['AMC'] };
   const adjacent = neighbors[preferred];
@@ -36,7 +51,7 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
   const givenName = titleCase(generatedName[0] ?? 'Aruven');
   const familyName = titleCase(generatedName.slice(1).join(' ') || `Varen${index}`);
   return {
-    id, givenName, familyName, countryId, cultureId: 'arel', birthDay: (35 - age) * 52,
+    id, givenName, familyName, countryId, cultureId: nation.cultureId, nationality, ...(secondNationality ? { secondNationality } : {}), birthDay: (40 - age) * 52,
     preferredFoot: random.pick(['left','right','both'] as const), positions: positionsMap,
     attributes: Uint8Array.from(attributeValues), hiddenTraits: Uint8Array.from(hidden), ca: currentCA, pa: potential,
     potentialRange: Uint8Array.from([Math.max(1, potential - 15), potential]), heightCm: random.int(160, 202), weightKg: random.int(55, 98),
@@ -48,7 +63,7 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
 
 export function generateSquad(seed: Seed, countryId: string, club: Club): Player[] {
   const random = new Random(seed).derive(`squad:${club.id}`);
-  const count = random.int(20, 24);
+  const count = random.int(WORLD_CONFIG.squadMin, WORLD_CONFIG.squadMax);
   const roleSlots: Position[] = ['GK','GK','DC','DC','DC','DL','DR','DM','DM','MC','MC','MC','ML','MR','AMC','AMC','ST','ST'];
   const squad: Player[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -64,7 +79,7 @@ export function generateSquad(seed: Seed, countryId: string, club: Club): Player
 
 export function generateWorldPlayers(seed: Seed, countryId: string, clubs: readonly Club[]): { clubPlayers: Player[]; freeAgents: Player[] } {
   const clubPlayers = clubs.flatMap((club) => generateSquad(new Random(seed).derive(`squad-stream:${club.id}`).int(0, 0xffffffff), countryId, club));
-  const freeAgents = Array.from({ length: 60 }, (_, index) => generatePlayer(
+  const freeAgents = Array.from({ length: WORLD_CONFIG.freeAgentCount }, (_, index) => generatePlayer(
     new Random(seed).derive(`free-agent:${index}`).int(0, 0xffffffff), countryId, null, index,
   ));
   return { clubPlayers, freeAgents };

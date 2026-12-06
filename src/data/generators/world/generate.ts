@@ -2,6 +2,7 @@ import { Random, type Seed } from '../../../shared/random';
 import { IdFactory } from '../../../shared/ids';
 import { generateClubs } from '../club';
 import type { World, League } from '../club';
+import { WORLD_CONFIG } from '../../../shared/constants';
 
 export function generateWorld(seed: Seed): World {
   const idSeed = new Random(seed).derive('world-ids').int(0, 0xffffffff);
@@ -11,9 +12,9 @@ export function generateWorld(seed: Seed): World {
     id: countryId, name: 'Veyruna', cultureId: 'arel', footballCultureId: 'veyru-pas',
     population: 7_800_000, wealthIndex: 57, currencyId: 'VYR',
   } as const;
-  const leagues: [League, League] = [
-    { id: 'league_veyru_birlik', countryId, name: 'Birlik Ligi', tier: 1, teamCount: 12, pointsWin: 3, rounds: 2, clubIds: [], reputation: 72 },
-    { id: 'league_veyru_kiyi', countryId, name: 'Kıyı Ligi', tier: 2, teamCount: 12, pointsWin: 3, rounds: 2, clubIds: [], reputation: 52 },
-  ];
-  return { seed, country, leagues, clubs: generateClubs(seed, countryId, leagues) };
+  const leagues: League[] = Array.from({ length: WORLD_CONFIG.leagueCount }, (_, index) => ({
+    id: `league_veyru_${index + 1}`, countryId, name: index === 0 ? 'Birlik Ligi' : `Kıyı Ligi ${index + 1}`,
+    tier: index + 1, teamCount: WORLD_CONFIG.clubsPerLeague, pointsWin: 3, rounds: 2, clubIds: [], reputation: Math.max(20, 72 - index * 20),
+  }));
+  return { seed, country, leagues: leagues as [League, League, ...League[]], clubs: generateClubs(seed, countryId, leagues) };
 }
