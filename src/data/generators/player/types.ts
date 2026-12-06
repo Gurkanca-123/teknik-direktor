@@ -14,6 +14,6 @@ export interface Player {
   attributes: Uint8Array; hiddenTraits: Uint8Array; ca: number; pa: number; potentialRange: Uint8Array;
   heightCm: number; weightKg: number|null; reputation: number; potentialKnowledge: number;
   fitness: number; condition: number; sharpness: number; morale: number; formHistory: Int8Array;
-  injuryStatus: 'none'; injuryDaysRemaining: 0; clubId: string|null; contractId: string|null;
+  injuryStatus: 'none'|'rehab'|'injured'; injuryDaysRemaining: number; suspendedMatches?: number; clubId: string|null; contractId: string|null;
   contract: { wageWeekly: number; expiresSeason: number }|null;
 }

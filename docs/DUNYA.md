@@ -25,6 +25,8 @@ Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının 
 | Tazhiren | Yüksek yaylalar, mevsimlik göç, güçlü aile ağları | Fizik, mücadele, rakip sahada baskı |
 | Ulveth | Nehir deltaları, üniversite kentleri, amatör sanat çevreleri | Yaratıcı orta saha, kısa pas, genç teknik direktörler |
 
+Oyuncu ad üretimi ülke-kültür eşlemesini `src/data/cultures/cultures.ts` içinde sabitler: Veyruna–arel, Oskelith–vorn, Namaruq–maruq, Eltavren–teyra, Qorvassa–qalun, Ildemora–odrin, Tazhiren–eshai, Ulveth–yulvek. Bunlar kurgusal ses kümeleridir; uyruğun kalıcı kısa kodları sırasıyla VEY, OSK, NAM, ELT, QOR, ILD, TAZ ve ULV'dir.
+
 ### 2.1 Veyruna
 
 | Alan | Kural |

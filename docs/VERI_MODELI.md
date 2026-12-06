@@ -606,3 +606,7 @@ Bu değerler temel dünya anlık görüntüsüdür. Ayrıntılı maç olayları 
 Tarayıcı kaydı IndexedDB `teknik-direktor` veritabanında `slots` nesne deposunda tutulur. Her kayıt 1–3 yuvasından birine yazılır ve zorunlu `schemaVersion`, kararlı JSON `json`, içerik sağlama toplamı `hash` ve kayıt zamanı taşır. Kalıcı dünya paketi `world`, `players` ve fikstür verisini kapsar. Oyuncu tipli dizileri JSON içinde sayı dizisine dönüştürülür; yüklemede yeniden `Uint8Array`/`Int8Array` yapılır. Şema göçlerinin giriş noktası `src/store/migrations/` altındadır; desteklenmeyen eski veya yeni sürüm reddedilir.
 
 Dosya dışa aktarımı `TEKNIK-DIREKTOR-SAVE` başlığı, şema ve simülasyon sürümü, payload sağlama toplamı ve dünya hash'i taşır. İçe aktarım bütün başlık/sürüm/hash alanlarını doğrular ve tutarsız ya da bozuk veriyi reddeder. Hash, JSON sırası sabitlenmiş kayıt üzerinde hesaplanır.
+
+### 19.1 Kadro seçimi (şema v2)
+
+Kalıcı dünya anlık görüntüsü isteğe bağlı `squadSelections` haritası taşır. Anahtar kulüp kimliği; değer `{ clubId, formation, lineup: slotId → playerId, substitutes: playerId[] }` biçimindedir. İlk 11 diziliş yuvalarıyla, yedekler en fazla 7 oyuncuyla sınırlandırılır. Eksik alan eski kayıtlar için boş seçim anlamına gelir; kayıt şema sürümü v2 olarak kalır.

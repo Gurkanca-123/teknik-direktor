@@ -12,3 +12,8 @@ export function logit(probability: number): number {
   if (!(probability > 0 && probability < 1)) throw new RangeError('Olasılık 0 ile 1 arasında olmalı.');
   return Math.log(probability / (1 - probability));
 }
+
+export function capContextMultipliers(factors: readonly number[]): number {
+  const product = factors.reduce((result, value) => result * value, 1);
+  return 1 + 0.10 * Math.tanh((product - 1) / 0.10);
+}

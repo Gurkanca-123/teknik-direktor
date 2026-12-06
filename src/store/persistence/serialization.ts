@@ -2,8 +2,9 @@ import type { World } from '../../data/generators/world';
 import type { Player } from '../../data/generators/player';
 import { countries } from '../../data/cultures';
 import { WORLD_CONFIG, TOTAL_CLUB_COUNT } from '../../shared/constants';
+import type { SquadSelection } from '../../sim/world/squad';
 
-export interface PersistedWorld { world: World; players: Player[]; fixtures: Record<string, unknown>; }
+export interface PersistedWorld { world: World; players: Player[]; fixtures: Record<string, unknown>; squadSelections?: Record<string, SquadSelection>; }
 function normalize(value: unknown): unknown {
   if (value instanceof Uint8Array || value instanceof Int8Array) return Array.from(value);
   if (Array.isArray(value)) return value.map(normalize);
