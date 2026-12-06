@@ -14,7 +14,7 @@
 Onaydan sonra Aşama 2 (dünya, ligler, veri altyapısı). Kod henüz yazılmadı.
 
 ## Düzeltme turu 2 (MUH-4, 6 Ara 2026 05:24–06:15 İstanbul)
-Bağlayıcı sayısal kararlar: `td-report/calib/KARARLAR.md` (K1–K10; Python kalibrasyon denemeleri `td-report/calib/*.py`). Teknik Ahmet ikinci görüşü uygulandı.
+Bağlayıcı sayısal kararlar: `docs/KARARLAR.md` (K1–K10; Python kalibrasyon denemeleri sandbox dışında, tek seferlik). Teknik Ahmet ikinci görüşü uygulandı.
 
 Uygulandı (kısmen, bkz. `docs/DENETIM_2.md`):
 - `MAC_MOTORU.md`: xG sabiti 0.40, şut konumu dağılımı, tek koşullu şut ağacı, nitelik→Elo, çarpan tavanı, kondisyon, taktik matrisi, olay profili (kısmen).
