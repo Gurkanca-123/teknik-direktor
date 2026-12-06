@@ -22,3 +22,11 @@ değerini en çok 0.07 (sınır 0.08), zayıf dominansı yok ve maximin'i −0.0
 (üst sınır +0.01) olarak doğrular.
 
 Bu ölçüm sabit motor/kalibrasyon profiline aittir. Motor sabitleri değiştirilmedi.
+
+## A4-08 hafta performansı
+
+`tests/world/match-day.test.ts` içinde maç motorunun 12 maçlık çağrısı warm-up sonrası
+60 kez ölçüldü (20 ölçüm × 3 grup). Bu geliştirme makinesinde ortalama **6.68 ms**,
+p95 **7.89 ms** oldu.
+Ölçüm motor çağrılarını kapsar; dünya durumunu kaydetme ve UI çizimi dahil değildir.
+Telefon hedefi p95 ≤ 250 ms'dir ve gerçek cihazda ayrıca ölçülmelidir.
