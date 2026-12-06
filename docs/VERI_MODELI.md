@@ -70,6 +70,8 @@ V0.1 oyuncu uyrukları, kayıt ülkesi ID'sinden ayrıdır: `nationality` ve ist
 
 V0.1 oyuncu üretiminde CA ve PA 1–100'dür. Eski Aşama 2 üreticisinin 25–180 / 200 değerleri `VERI_MODELI.md` ve `DUNYA.md` §6.2 ile çelişiyordu; bu aralıkta oyuncular üretilemediği ve kayıtlar henüz prototip olduğu için yeni şemada doğrudan kanonik ölçeğe dönüştürüldü. Dünya ölçeği tek `WORLD_CONFIG` nesnesinden okunur; doğrulama ve üretim aynı yapılandırmayı kullanır.
 
+Yerli tanımı tek `isLocalPlayer` kuralıdır: oyuncunun birincil veya ikincil uyruğu Veyruna (`VEY`) ise yerli sayılır. V0.1 yabancı sınırı 11 ilk oyuncu + en fazla 7 yedekten oluşan maç kadrosunun toplamına uygulanır; toplamda en fazla 6 yabancı seçilebilir.
+
 | Alan | Tip | Aralık | Açıklama |
 |---|---|---:|---|
 | `id` | EntityId | benzersiz | Ülke kimliği. |

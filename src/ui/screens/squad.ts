@@ -5,6 +5,8 @@ import type { AttributeKey, Player, Position } from '../../data/generators/playe
 import { ageFromBirthDay } from '../../data/generators/player/age';
 import { attributeKeys } from '../../data/generators/player';
 import { attributeLabels } from './attribute-labels';
+import { visibleOverall } from '../../sim/world/squad/visibleRating';
+import { isLocalPlayer } from '../../sim/world/squad/eligibility';
 
 const positionNames: Record<Position, string> = {
   GK: 'Kaleci', DC: 'Stoper', DL: 'Sol bek', DR: 'Sağ bek', DM: 'Ön libero',
@@ -27,7 +29,7 @@ function nationBadges(player: Player): string {
   const nations = projectPlayerCard(player, 0).nationality;
   return codes.map((code) => {
     const nation = nations.find((item) => item.code === code)!;
-    return `<span class="nation-badge" title="${nation.name}" aria-label="${nation.name}" `
+    return `<span class="nation-badge" role="img" title="${nation.name}" aria-label="${nation.name}" `
       + `style="--nation-a:${nation.colors[0]};--nation-b:${nation.colors[1]}">${code}</span>`;
   }).join(' ');
 }
@@ -46,15 +48,14 @@ function playerRow(player: Player): string {
     + `${player.givenName} ${player.familyName}</button><div>${nationBadges(player)}</div></td>`
     + `<td data-age="${ageFromBirthDay(player.birthDay)}">${ageFromBirthDay(player.birthDay)}</td>`
     + `<td>${positions}</td>`
-    + `<td>${Math.round(player.ca)}</td><td>${meter('Form', formPercent)}</td>`
+    + `<td>${visibleOverall(player)}</td><td>${meter('Form', formPercent)}</td>`
     + `<td>${meter('Kondisyon', player.condition)}</td></tr>`;
 }
 
 export function squadScreen(data: PersistedWorld, clubId: string, nav: string): string {
   const club = data.world.clubs.find((item) => item.id === clubId);
   const players = data.players.filter((player) => player.clubId === clubId);
-  const locals = players.filter((player) =>
-    player.nationality === 'VEY' || player.secondNationality === 'VEY').length;
+  const locals = players.filter((player) => isLocalPlayer(player)).length;
   const rows = players.map(playerRow).join('');
   return `<header><div><h1>${club?.name ?? 'Kulüp'}</h1>`
     + `<p>Kadro · ${players.length} oyuncu</p></div>${nav}</header>`

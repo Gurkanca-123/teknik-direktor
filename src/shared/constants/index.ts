@@ -9,6 +9,7 @@ export interface WorldConfig {
   foreignMatchLimit: number;
   matchWeekCount: number;
   cupEntrantCount: number;
+  developmentWeekCount: number;
 }
 export const WORLD_CONFIG: Readonly<WorldConfig> = Object.freeze({
   leagueCount: 2,
@@ -19,5 +20,6 @@ export const WORLD_CONFIG: Readonly<WorldConfig> = Object.freeze({
   foreignMatchLimit: 6,
   matchWeekCount: 46,
   cupEntrantCount: 24,
+  developmentWeekCount: 38,
 });
 export const TOTAL_CLUB_COUNT = WORLD_CONFIG.leagueCount * WORLD_CONFIG.clubsPerLeague;

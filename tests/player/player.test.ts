@@ -6,6 +6,7 @@ import { attributeKeys } from '../../src/data/generators/player';
 import { Random } from '../../src/shared/random';
 import { ageFromBirthDay } from '../../src/data/generators/player/age';
 import { squadScreen } from '../../src/ui/screens/squad';
+import { isLocalPlayer } from '../../src/shared/nationality';
 
 describe('oyuncu üretimi', () => {
   it('CA ile mevkiye uygun nitelik ortalaması arasında Spearman ρ ≥ 0,6 vardır', () => {
@@ -61,7 +62,7 @@ describe('oyuncu üretimi', () => {
       }
       for (const club of world.clubs) {
         const players = roster.filter((player) => player.clubId === club.id);
-        const localShare = players.filter((player) => player.nationality === 'VEY' || player.secondNationality === 'VEY').length / players.length;
+        const localShare = players.filter((player) => isLocalPlayer(player)).length / players.length;
         expect(localShare).toBeGreaterThanOrEqual(0.65);
         expect(localShare).toBeLessThanOrEqual(0.85);
       }
@@ -115,11 +116,11 @@ describe('oyuncu üretimi', () => {
         const screen = squadScreen({ world, players: clubPlayers, fixtures: {} }, club.id, '');
         const shownAges = [...screen.matchAll(/data-age="(\d+)"/g)].map((match) => Number(match[1]));
         expect(shownAges).toEqual(ages);
-        const under19 = shownAges.filter((age) => age < 19).length;
-        const over34 = shownAges.filter((age) => age >= 35).length;
-        const displayedAverage = shownAges.reduce((sum, age) => sum + age, 0) / shownAges.length;
-        expect(displayedAverage).toBeGreaterThanOrEqual(25);
-        expect(displayedAverage).toBeLessThanOrEqual(27);
+        const under19 = ages.filter((age) => age < 19).length;
+        const over34 = ages.filter((age) => age >= 35).length;
+        const productionAverage = ages.reduce((sum, age) => sum + age, 0) / ages.length;
+        expect(productionAverage).toBeGreaterThanOrEqual(25);
+        expect(productionAverage).toBeLessThanOrEqual(27);
         expect(under19).toBeLessThanOrEqual(3);
         expect(over34).toBeLessThanOrEqual(2);
         const fifteen = roster.find((player) => ageFromBirthDay(player.birthDay) === 15);

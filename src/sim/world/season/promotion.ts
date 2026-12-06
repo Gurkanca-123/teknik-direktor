@@ -1,5 +1,8 @@
 export interface LeagueLists { topTier: string[]; secondTier: string[]; }
-export function transitionSeason(topTier: readonly string[], secondTier: readonly string[], topTable: readonly string[], secondTable: readonly string[], promotionSlots = 2): LeagueLists {
+import { WORLD_CONFIG, type WorldConfig } from '../../../shared/constants';
+
+export function transitionSeason(topTier: readonly string[], secondTier: readonly string[], topTable: readonly string[], secondTable: readonly string[], promotionSlots = Math.max(1, Math.floor(topTier.length / 6)), config: WorldConfig = WORLD_CONFIG): LeagueLists {
+  if (topTier.length !== config.clubsPerLeague) throw new RangeError('League size does not match world configuration.');
   if (topTier.length < 2 || topTier.length !== secondTier.length || topTier.length !== topTable.length || secondTier.length !== secondTable.length || !Number.isInteger(promotionSlots) || promotionSlots < 1 || promotionSlots >= topTier.length / 2) throw new RangeError('Season transition requires matching league and table sizes.');
   const all = [...topTier, ...secondTier];
   if (new Set(all).size !== all.length || new Set(topTable).size !== topTable.length || new Set(secondTable).size !== secondTable.length || topTable.some((id) => !topTier.includes(id)) || secondTable.some((id) => !secondTier.includes(id)) || topTier.some((id) => !topTable.includes(id)) || secondTier.some((id) => !secondTable.includes(id))) throw new RangeError('Tables must contain each league member exactly once.');

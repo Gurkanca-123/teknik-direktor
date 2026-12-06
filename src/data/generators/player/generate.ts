@@ -7,6 +7,8 @@ import { countries } from '../../cultures';
 import { WORLD_CONFIG } from '../../../shared/constants';
 import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 import { birthDayFromAge } from './age';
+import type { WorldConfig } from '../../../shared/constants';
+import { isLocalPlayer } from '../../../shared/nationality';
 
 const positions: readonly Position[] = ['GK','DC','DL','DR','DM','MC','ML','MR','AMC','ST'];
 const hiddenIndex = new Map(hiddenTraitKeys.map((key, index) => [key, index]));
@@ -15,7 +17,7 @@ const nameChecker = new ProhibitedNameChecker(loadProhibitedEntries());
 export function generatePlayer(seed: Seed, countryId: string, club: Club|null = null, index = 0): Player {
   const random = new Random(seed).derive(`player:${index}`);
   const nationality = club && index % 10 < 7 ? 'VEY' : club ? random.pick(countries.slice(1).map((country) => country.code)) : random.pick(countries.map((country) => country.code));
-  const secondNationality = random.next() < 0.10 ? random.pick(countries.filter((country) => country.code !== nationality && (nationality === 'VEY' || country.code !== 'VEY')).map((country) => country.code)) : undefined;
+  const secondNationality = random.next() < 0.10 ? random.pick(countries.filter((country) => country.code !== nationality).map((country) => country.code)) : undefined;
   const nation = countries.find((country) => country.code === nationality)!;
   const names = new NameGenerator(new Random(seed).derive('player-names').int(0, 0xffffffff), nameChecker);
   const generatedName = names.personFromCulture(nation.cultureId).name.split(' ');
@@ -77,25 +79,46 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
   };
 }
 
-export function generateSquad(seed: Seed, countryId: string, club: Club): Player[] {
+export function generateSquad(seed: Seed, countryId: string, club: Club, config: WorldConfig = WORLD_CONFIG): Player[] {
   const random = new Random(seed).derive(`squad:${club.id}`);
-  const count = random.int(WORLD_CONFIG.squadMin, WORLD_CONFIG.squadMax);
+  const count = random.int(config.squadMin, config.squadMax);
   const roleSlots: Position[] = ['GK','GK','DC','DC','DC','DL','DR','DM','DM','MC','MC','MC','ML','MR','AMC','AMC','ST','ST'];
   const squad: Player[] = [];
   for (let i = 0; i < count; i += 1) {
     const player = generatePlayer(new Random(seed).derive(`squad-player:${club.id}:${i}`).int(0, 0xffffffff), countryId, club, i);
+    // Club-level age profile is sampled independently of position and stable per player seed.
+    const ageRandom = new Random(seed).derive(`squad-age:${club.id}:${i}`);
+    const ageBand = ageRandom.weighted([{ value: 0, weight: 10 }, { value: 1, weight: 18 }, { value: 2, weight: 22 }, { value: 3, weight: 20 }, { value: 4, weight: 24 }, { value: 5, weight: 13 }]);
+    const ageRange = [[16,18],[19,21],[22,24],[25,28],[29,32],[33,36]] as const;
+    let age = ageRandom.int(ageRange[ageBand]![0], ageRange[ageBand]![1]);
+    if (i >= 2 && age < 19 && squad.filter((item) => ((40 - item.birthDay / 52) < 19)).length >= 3) age = 20;
+    if (age >= 35 && squad.filter((item) => (40 - item.birthDay / 52) >= 35).length >= 2) age = 32;
+    player.birthDay = birthDayFromAge(age);
     const role = roleSlots[i] ?? (['DC', 'MC', 'ST'] as const)[i % 3]!;
     const compatible = new Set<Position>([role, ...(role === 'GK' ? [] : ({ DC: ['DL','DR','DM'], DL: ['DC','ML'], DR: ['DC','MR'], DM: ['DC','MC'], MC: ['DM','ML','MR','AMC'], ML: ['DL','MC','AMC'], MR: ['DR','MC','AMC'], AMC: ['MC','ST'], ST: ['AMC'] } as Partial<Record<Position, Position[]>>)[role] ?? [])]);
     const secondary = Object.entries(player.positions).find(([position]) => compatible.has(position as Position) && position !== role);
     player.positions = role === 'GK' ? { GK: 95 } : { [role]: 95, ...(secondary ? { [secondary[0] as Position]: secondary[1] } : {}) };
     squad.push(player);
   }
+  // Keep the club profile inside its designed 25–27 mean without assigning age by position.
+  const averageAge = (): number => squad.reduce((sum, item) => sum + 40 - item.birthDay / 52, 0) / squad.length;
+  while (averageAge() < 25) {
+    const candidate = squad.find((item) => 40 - item.birthDay / 52 < 33 && 40 - item.birthDay / 52 >= 19);
+    if (!candidate) break;
+    candidate.birthDay -= 52;
+  }
+  while (averageAge() > 27) {
+    const candidate = squad.find((item) => 40 - item.birthDay / 52 > 25 && 40 - item.birthDay / 52 <= 34);
+    if (!candidate) break;
+    candidate.birthDay += 52;
+  }
+  if (squad.filter((item) => isLocalPlayer(item)).length / squad.length < 0.65) throw new Error('Kulüp yerli oyuncu oranı yapılandırma sınırının altında.');
   return squad;
 }
 
-export function generateWorldPlayers(seed: Seed, countryId: string, clubs: readonly Club[]): { clubPlayers: Player[]; freeAgents: Player[] } {
-  const clubPlayers = clubs.flatMap((club) => generateSquad(new Random(seed).derive(`squad-stream:${club.id}`).int(0, 0xffffffff), countryId, club));
-  const freeAgents = Array.from({ length: WORLD_CONFIG.freeAgentCount }, (_, index) => generatePlayer(
+export function generateWorldPlayers(seed: Seed, countryId: string, clubs: readonly Club[], config: WorldConfig = WORLD_CONFIG): { clubPlayers: Player[]; freeAgents: Player[] } {
+  const clubPlayers = clubs.flatMap((club) => generateSquad(new Random(seed).derive(`squad-stream:${club.id}`).int(0, 0xffffffff), countryId, club, config));
+  const freeAgents = Array.from({ length: config.freeAgentCount }, (_, index) => generatePlayer(
     new Random(seed).derive(`free-agent:${index}`).int(0, 0xffffffff), countryId, null, index,
   ));
   return { clubPlayers, freeAgents };

@@ -8,7 +8,8 @@ function fixture(seed: number): PersistedWorld { const world=generateWorld(seed)
 beforeEach(async () => { indexedDB.deleteDatabase('teknik-direktor'); });
 describe('IndexedDB career slots', () => {
   it('round trips a saved squad selection', async () => {
-    const data=fixture(12); data.squadSelections={club_test:{clubId:'club_test',formation:'4-4-2',lineup:{'GK-1':'player-a'},substitutes:['player-b']}};
+    const data=fixture(12); const club=data.world.clubs[0]!; const keeper=data.players.find((player)=>player.clubId===club.id&&player.positions.GK!==undefined)!;
+    data.squadSelections={[club.id]:{clubId:club.id,formation:'4-4-2',lineup:{'GK-1':keeper.id},substitutes:[]}};
     await saveSlot(1,data); const loaded=await loadSlot(1); expect(loaded?.squadSelections).toEqual(data.squadSelections);
   });
   it('round trips stable world hashes for 100 seeds', async () => { for(let seed=1;seed<=100;seed++){ const data=fixture(seed); await saveSlot(1,data); const loaded=await loadSlot(1); expect(loaded && worldHash(loaded)).toBe(worldHash(data)); } }, 30000);

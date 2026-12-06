@@ -1,14 +1,14 @@
 import { Random, type Seed } from '../../../shared/random';
 import { IdFactory } from '../../../shared/ids';
 import type { Club, League } from './types';
-import { WORLD_CONFIG } from '../../../shared/constants';
+import { WORLD_CONFIG, type WorldConfig } from '../../../shared/constants';
 import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 import { NameGenerator } from '../../names';
 import { cultures } from '../../cultures';
 
 const forms = ['Spor','FK','Atletik','Birlik','SK','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları','Yılanları'];
 
-export function generateClubs(seed: Seed, countryId: string, leagues: League[]): Club[] {
+export function generateClubs(seed: Seed, countryId: string, leagues: League[], config: WorldConfig = WORLD_CONFIG): Club[] {
   const random = new Random(seed).derive('clubs');
   const checker = new ProhibitedNameChecker(loadProhibitedEntries());
   const usedNames = new Set<string>();
@@ -17,7 +17,7 @@ export function generateClubs(seed: Seed, countryId: string, leagues: League[]):
   const cityNames = new NameGenerator(cityRandom.int(0, 0xffffffff), checker);
   const cities: string[] = [];
   const usedCities = new Set<string>();
-  while (cities.length < WORLD_CONFIG.leagueCount * WORLD_CONFIG.clubsPerLeague) {
+  while (cities.length < config.leagueCount * config.clubsPerLeague) {
     const culture = cityRandom.pick(cultures);
     const generated = cityNames.personFromCulture(culture.id).name.split(' ')[0]!;
     const city = generated.charAt(0).toLocaleUpperCase('tr') + generated.slice(1);
@@ -33,7 +33,7 @@ export function generateClubs(seed: Seed, countryId: string, leagues: League[]):
   }
   const clubs: Club[] = [];
   for (const league of leagues) {
-    const count = WORLD_CONFIG.clubsPerLeague;
+    const count = config.clubsPerLeague;
     const ratings = Array.from({ length: count }, (_, i) => 52 + (count - i - 1) * 3 + random.int(-4, 4));
     const weights = Array.from({ length: count }, (_, i) => 1 / ((i + 1) ** 0.95));
     const totalBudget = league.tier === 1 ? 1_200_000_000 : 480_000_000;
@@ -52,13 +52,13 @@ export function generateClubs(seed: Seed, countryId: string, leagues: League[]):
       unassigned = unassigned.filter((index) => !overLimit.includes(index));
     }
     const leagueClubs = ratings.map((reputation, index) => {
-      const clubIndex = (league.tier - 1) * WORLD_CONFIG.clubsPerLeague + index;
+      const clubIndex = (league.tier - 1) * config.clubsPerLeague + index;
       const city = cities[clubIndex]!;
       const form = shuffledForms[(index * 5 + (league.tier - 1) * 3) % shuffledForms.length]!;
       let name = `${city} ${form}`;
       let suffix = index;
       while (!checker.check(name, 'club', usedNames).accepted) {
-        suffix += WORLD_CONFIG.clubsPerLeague;
+        suffix += config.clubsPerLeague;
         name = `${city} ${form} ${suffix}`;
       }
       usedNames.add(name.toLocaleLowerCase('tr'));

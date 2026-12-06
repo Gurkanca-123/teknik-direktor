@@ -3,11 +3,7 @@ import type { SquadSelection } from '../../sim/world/squad';
 import { formations } from '../../sim/world/squad/formations';
 import { positionFit } from '../../sim/world/squad/eligibility';
 import type { Position } from '../../data/generators/player';
-
-function playerOption(player: PersistedWorld['players'][number], selected = false): string {
-  return `<option value="${player.id}" ${selected ? 'selected' : ''}>`
-    + `${player.givenName} ${player.familyName}</option>`;
-}
+import { isUnavailable } from '../../sim/world/squad/eligibility';
 
 function slotMarkup(
   slot: (typeof formations)[keyof typeof formations]['slots'][number],
@@ -16,11 +12,13 @@ function slotMarkup(
   lookup: Map<string, PersistedWorld['players'][number]>,
 ): string {
   const current = lookup.get(selection.lineup[slot.id] ?? '');
-  const eligible = players.filter((player) => positionFit(player, slot.position).rating > 0);
+  const eligible = players.filter((player) => positionFit(player, slot.position).rating > 0 || player.id === current?.id);
   const options = eligible.map((player) => {
     const fit = positionFit(player, slot.position).rating;
-    return `<option value="${player.id}" ${current?.id === player.id ? 'selected' : ''}>`
-      + `${player.givenName} ${player.familyName} (${fit}%)</option>`;
+    const unavailable = isUnavailable(player);
+    const unavailableLabel = player.injuryStatus !== 'none' ? 'Sakat' : player.suspendedMatches ? 'Cezalı' : '';
+    return `<option value="${player.id}" ${current?.id === player.id ? 'selected' : ''} ${unavailable ? 'disabled' : ''}>`
+      + `${player.givenName} ${player.familyName} (${fit}%)${unavailable ? ` · ${unavailableLabel}` : ''}</option>`;
   }).join('');
   const fitName = current ? `${positionFit(current, slot.position).class} uyum` : 'Boş';
   return `<label class="pitch-slot"><span>${slot.position}</span>`
@@ -31,7 +29,11 @@ function slotMarkup(
 function substituteOptions(players: PersistedWorld['players'], selection: SquadSelection): string {
   const starters = new Set(Object.values(selection.lineup));
   return players.filter((player) => !starters.has(player.id)
-    && !selection.substitutes.includes(player.id)).map((player) => playerOption(player)).join('');
+    && !selection.substitutes.includes(player.id)).map((player) => {
+    const unavailable = isUnavailable(player);
+    const label = player.injuryStatus !== 'none' ? 'Sakat' : player.suspendedMatches ? 'Cezalı' : '';
+    return `<option value="${player.id}" ${unavailable ? 'disabled' : ''}>${player.givenName} ${player.familyName}${unavailable ? ` · ${label}` : ''}</option>`;
+  }).join('');
 }
 
 export function lineupScreen(

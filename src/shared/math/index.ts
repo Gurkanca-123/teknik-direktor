@@ -15,5 +15,5 @@ export function logit(probability: number): number {
 
 export function capContextMultipliers(factors: readonly number[]): number {
   const product = factors.reduce((result, value) => result * value, 1);
-  return 1 + 0.10 * Math.tanh((product - 1) / 0.10);
+  return Math.max(0.90 + Number.EPSILON, Math.min(1.10 - Number.EPSILON, 1 + 0.10 * Math.tanh((product - 1) / 0.10)));
 }

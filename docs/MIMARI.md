@@ -189,6 +189,8 @@ Kanonik ad kaynağı `docs/SOZLUK_ARAYUZ.md` C bölümüdür; `docs/MAC_MOTORU.m
 | `injuryState` | `injuryState` | yapı | `injuryStatus` + `injuryDaysRemaining`'den dönüşüm |
 | `preferredFoot`, `heightCm`, `weightKg`, `minutesRecent`, `relationshipVector`, `disciplineState` | Aynı | — | Oyuncu kaydı / ilişki modülü |
 
+`PlayerInput.derived.speed`, görünür `acceleration` ve `pace` ortalamasıdır; `card_tendency`, `discipline` ve `temperament` üzerinden VERI_MODELI §9.5/K7 formülüyle türetilir. `experience` kariyer resmî maç sayısından hesaplanır; bu istatistik Aşama 3 kaydında olmadığı için şimdilik nötr 10 taşınır. `minutesRecent`, `relationshipVector` ve `roleAssignments` şimdilik boş varsayılandır; sırasıyla Aşama 6, Aşama 5 ve Aşama 4'te doldurulacaktır.
+
 **MatchOutput**
 
 | MAC_MOTORU §2.5 (eski yazım) | Kanonik alan (SOZLUK C.2) | Tüketen |
