@@ -88,3 +88,4 @@ A4-01 → A4-02 → A4-03 → A4-04 → A4-05 → A4-06 → A4-07 → A4-08 → 
 - Ulusal kupa oynatılması A4 kapsamı DIŞI (kalan açık). Lig 22 hafta oynanır, sezon sonu geçişi (2/2 yükselme-düşme) çalışır.
 - Kodlama: Claude Code (paket grupları sırayla: K-A = A4-01…03, K-B = A4-04…06, K-C = A4-07…09, K-D = A4-10…11); Codex denetler (salt okunur). Claude durursa veya 00:00 TRT'den sonra Codex kodlar.
 - Motor sabitleri (calibration.ts) değiştirilmez; A4-06 başarısızsa dur ve raporla.
+- (23:20) V0.1: 9 takım talimatı (mevcut TacticsInput ile birebir eşlenenler). 10. talimat sonraki sürüme; A4-03 kabul testi 9 talimata göre. Claude 22:37'de api_error/limit ile durdu; kodlamanın kalanı Codex'te.

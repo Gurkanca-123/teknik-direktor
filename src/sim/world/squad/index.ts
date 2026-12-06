@@ -4,3 +4,4 @@ export * from './eligibility';
 export * from './selection';
 export * from './condition';
 export * from './visibleRating';
+export * from './tactics';

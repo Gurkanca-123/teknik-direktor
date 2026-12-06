@@ -5,12 +5,17 @@ import { WORLD_CONFIG, type WorldConfig } from '../../shared/constants';
 import type { SquadSelection } from '../../sim/world/squad';
 import { formations } from '../../sim/world/squad/formations';
 import { isLocalPlayer } from '../../shared/nationality';
+import type { TacticPackage } from '../../sim/world/squad/tactics';
+import { createDefaultTacticPackage, validateTacticPackage } from '../../sim/world/squad/tactics';
 
 export interface PersistedWorld {
   world: World;
   players: Player[];
   fixtures: Record<string, unknown>;
   squadSelections?: Record<string, SquadSelection>;
+  tacticalPackages?: Record<string, TacticPackage>;
+  career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[] };
+  fixtureStatus?: Record<string, Record<string, 'scheduled' | 'played'>>;
 }
 function normalize(value: unknown): unknown {
   if (value instanceof Uint8Array || value instanceof Int8Array) return Array.from(value);
@@ -28,8 +33,15 @@ export function checksum(value: string): string {
   for (let i = 0; i < value.length; i += 1) a = Math.imul(a ^ value.charCodeAt(i), 0x01000193);
   return (a >>> 0).toString(16).padStart(8, '0');
 }
-export function worldHash(data: PersistedWorld): string { return checksum(stableJson(data)); }
-export function encodeWorld(data: PersistedWorld): string { return stableJson(data); }
+function withV3Defaults(data: PersistedWorld): PersistedWorld {
+  const tacticalPackages = data.tacticalPackages ?? Object.fromEntries(data.world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)]));
+  const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
+  const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(Object.entries(data.fixtures).map(([leagueId, weeks]) => [leagueId,
+    Object.fromEntries((weeks as unknown[][]).flatMap((week) => week.filter(isRecord).map((match) => [String(match.id), 'scheduled'])))]));
+  return { ...data, tacticalPackages, career, fixtureStatus };
+}
+export function worldHash(data: PersistedWorld): string { return checksum(stableJson(withV3Defaults(data))); }
+export function encodeWorld(data: PersistedWorld): string { return stableJson(withV3Defaults(data)); }
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -252,6 +264,17 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
       if (foreignCount > config.foreignMatchLimit) throw new Error('Kadro seçiminde yabancı sınırı aşıldı.');
     }
   }
+  if (raw.tacticalPackages !== undefined) {
+    if (!isRecord(raw.tacticalPackages)) throw new Error('Taktik paketleri geçersiz.');
+    for (const [clubId, tactic] of Object.entries(raw.tacticalPackages)) {
+      if (!clubIds.has(clubId) || validateTacticPackage(tactic, clubId).length > 0) throw new Error('Taktik paketi şeması geçersiz.');
+    }
+  }
+  if (raw.career !== undefined && (!isRecord(raw.career) || !integer(raw.career.season, 1)
+    || !integer(raw.career.currentWeek, 0, config.matchWeekCount) || !isRecord(raw.career.results) || !Array.isArray(raw.career.archive))) {
+    throw new Error('Kariyer sezon durumu geçersiz.');
+  }
+  if (raw.fixtureStatus !== undefined && !isRecord(raw.fixtureStatus)) throw new Error('Fikstür durumları geçersiz.');
   const leagueIds = new Set<string>();
   const leagueMembership = new Map<string, string[]>();
   for (const league of leagues) {
@@ -286,6 +309,7 @@ export function decodeWorld(json: string, config: WorldConfig = WORLD_CONFIG): P
   const raw: unknown = JSON.parse(json);
   validatePayload(raw, config);
   const value = raw;
+  Object.assign(value, withV3Defaults(value));
   value.players = value.players.map((player) => ({
     ...player,
     attributes: Uint8Array.from(player.attributes),
