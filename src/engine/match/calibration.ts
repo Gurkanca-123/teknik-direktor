@@ -8,7 +8,10 @@
  * kondisyon/moral 0–100.
  */
 
-/** 0.2.0: K2 sabiti gerekçesi, σ_m 0.30 → 0.52, genel nitelik payı γ, pozisyon ağırlıkları (denetim turu 2). */
+/**
+ * 0.2.0: K2 sabiti gerekçesi, σ_m 0.30 → 0.52, genel nitelik payı γ, pozisyon ağırlıkları (denetim turu 2).
+ * σ_m = 0.52 ve γ = 0.50 K3'te yazılı DEĞİLDİR: K3'ten sapma, karar bekliyor (aşağıda ELO_BRIDGE.gammaSigma, ROLE_GENERAL_SHARE).
+ */
 export const ENGINE_VERSION = 'fast-0.2.0';
 export const CALIBRATION_PROFILE_ID = 'orta-v0.2-k1k11';
 
@@ -95,14 +98,25 @@ export const ELO_BRIDGE = {
    */
   leagueTotalGoals: 3.14,
   /**
-   * Maç-takım gamma çarpanı σ_m (negatif binom; şekil k = 1/σ²). K3 başlangıcı 0.30 (k ≈ 11.1); K3'ün izin
-   * verdiği kol olarak 0.52'ye (k ≈ 3.7) çıkarıldı. Gerekçe: K3'ün kendi analitik modeli (eğim 0.0045, toplam
-   * ≈ 3.0–3.14) σ_m = 0.30'da ΔE=200 için S = 0.746–0.751 (G %64.7) verir; türetilmiş hedef 0.705–0.73
-   * (G %60–63) bununla üretilemez. S neredeyse yalnız σ_m'ye duyarlıdır: σ_m 0.50 → 200: 0.723, 400: 0.854;
-   * 0.52 → 0.721 / 0.851; 0.56 → 0.716 / 0.844 (400'ün türetilmiş alt sınırı 0.845). 0.52 iki bandın ortak
-   * aralığının ortasıdır. Dixon–Coles ρ (isteğe bağlı) S'yi kıpırdatmaz (ρ −0.05 → ΔS < 0.001), yalnız
-   * beraberliği ≈ +1 puan artırır; 400'de beraberlik zaten bandın üst ucuna yakın (%16–17 / üst 17.5)
-   * olduğundan ρ = 0 bırakıldı (uygulanmadı). Ölçüm: tests/engine/elo-*.test.ts.
+   * Maç-takım gamma çarpanı σ_m (negatif binom; şekil k = 1/σ²).
+   *
+   * ⚠ K3'TEN SAPMA — KARAR BEKLİYOR (Mühendis/Gurkan onayı). K3 (docs/KARARLAR.md) σ_m = 0.30 (k ≈ 11.1) yazar;
+   * K3'te izin verilmiş bir aralık veya "kol" YOKTUR. 0.52 (k ≈ 3.7) K3'te yazılı bir değer değildir; KARARLAR
+   * güncellenene kadar geçici kalibrasyon tercihidir. Onaylanmazsa 0.30'a dönülür ve ΔE=200 bandı yeniden tartışılır.
+   *
+   * Gerekçe: K3'ün kendi analitik modeli (eğim 0.0045, toplam ≈ 3.0–3.14) σ_m = 0.30'da ΔE=200 için S = 0.746–0.751
+   * (G %64.7) verir; TEST_PLANI §6.6'nın türetilmiş hedefi S 0.705–0.73 (G %60–63) bununla üretilemez — yani K3'ün
+   * σ_m değeri ile K3'ün kendi W/D/L tablosu çelişir. S neredeyse yalnız σ_m'ye duyarlıdır: σ_m 0.50 → 200: 0.723,
+   * 400: 0.854; 0.52 → 0.721 / 0.851; 0.56 → 0.716 / 0.844 (400'ün türetilmiş alt sınırı 0.845). 0.52 iki bandın
+   * ortak aralığının ortasıdır. Dixon–Coles ρ (isteğe bağlı) S'yi kıpırdatmaz (ρ −0.05 → ΔS < 0.001), yalnız
+   * beraberliği ≈ +1 puan artırır; 400'de beraberlik bandın üst ucuna yakın olduğundan ρ = 0 bırakıldı.
+   *
+   * Yan etki ölçümü (motor, eşit güç + ev avantajı, 20 000 maç; tests/engine/calibration.test.ts skor dağılımı):
+   *   σ_m 0.52: 0-0 %8.0, toplam gol var/ort 1.39 (gerçekçi 1.1–1.4 bandının üst ucu; saf NB'de yapısal ≈ 1.41),
+   *             5+ gollü maç %21.0, takım 0 gol %28.4; ΔE 200 G %62.1 / sürpriz %17.2; ΔE 400 sürpriz %6.8.
+   *   σ_m 0.30: 0-0 %5.9 (gerçekçi %6–10 bandının altı), var/ort 1.11, 5+ %19.5, takım 0 gol %24.3;
+   *             ΔE 200 G %65.2 (K3 %60–63 DIŞI) / sürpriz %15.3; ΔE 400 sürpriz %5.2.
+   * Ölçüm: tests/engine/elo-*.test.ts, calibration.test.ts.
    */
   gammaSigma: 0.52,
 } as const;
@@ -125,7 +139,11 @@ export const POSITION_WEIGHT = {
 /**
  * Genel nitelik payı γ: RolEtkinYetenek = 5 · [(1 − γ)·Σ_rol w_a·a + γ·ortalama(GENEL nitelikler)].
  *
- * NEDEN (K3 iç aritmetiği): Σw = 1, 1 nitelik puanı = 5 yetenek puanı, 1 G = 12 Elo ise 11 oyuncunun TÜM rol
+ * ⚠ K3'TEN SAPMA — KARAR BEKLİYOR (Mühendis/Gurkan onayı). K3 RolEtkinYetenek'i yalnız rol niteliklerinden tanımlar;
+ * γ (genel nitelik payı) K3'te YAZILI bir parametre değildir, değeri 0.50 K3'ten gelmez. KARARLAR güncellenene kadar
+ * geçici kalibrasyon tercihidir. Tekdüze nitelik farkının ölçeği (1 nitelik puanı = 5 yetenek puanı) korunur.
+ *
+ * Gerekçe (K3 iç aritmetiği): Σw = 1, 1 nitelik puanı = 5 yetenek puanı, 1 G = 12 Elo ise 11 oyuncunun TÜM rol
  * nitelikleri 8→16 toplamı G'den tam 8·5·12 = 480 Elo eder; buna ağaç katkıları (kaleci ≈ 24, saha
  * oyuncularının şut/bitiricilik/kafa ≈ 80) eklenir ≈ 585 Elo. Oyuncu başı sınırların toplamı ise
  * 10·45 + 50 = 500 Elo. Yani γ = 0 iken "saha oyuncusu ≤ +45" hiçbir ağırlık dağılımıyla sağlanamaz.

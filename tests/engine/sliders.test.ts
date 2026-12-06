@@ -1,22 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import type { TacticsInput } from '../../src/engine/match/types';
 import { fmt } from './helpers';
-import { sFromXg, tacticMetrics, type TacticMetrics } from './tacticSweep';
+import { pairedSE, sFromXg, tacticMetrics, type TacticMetrics } from './tacticSweep';
 
 /**
  * TEST_PLANI T1 / K10: kaydırıcı ±%25 duyarlılığı. Her kaydırıcı 0.375 / 0.50 / 0.625 noktalarında (pas uzunluğu
  * [−1,1] ölçeğinde −0.25 / 0 / +0.25), diğer her şey varsayılan; rakip nötr (kontra için önde hat + yüksek
  * hücum katılımı olan rakip, uzun top için yüksek preste rakip — o etkiler yalnız bu bağlamda vardır).
  *
- * Her kaydırıcı için:
- *  - DOĞRUDAN metrik(ler) üç noktada kesin monoton (beklenen yönde),
- *  - bedel metriği (varsa) de beklenen yönde (bedelsiz kaydırıcı yok, K5/K6),
- *  - aşırı değil: 0.375 → 0.625 beklenen skor değişimi |ΔS| ≤ 0.04 (calibration.ts TACTIC_EFFECTS notu).
- *    S, gerçek nitelikli beklenen gol oranından K3 modeliyle hesaplanır (düşük gürültü); gerçekleşen puan ortalaması
- *    yanında raporlanır.
- * Ortak tohumlar (aynı kaydırıcının üç noktası aynı tohum öneki) → farklar düşük gürültülü. Nokta başına 1500 maç.
+ * Her kaydırıcı için (TEST_PLANI §6.7 T1):
+ *  (i) DOĞRUDAN metrik(ler) üç noktada kesin monoton (beklenen yönde) VE uç noktalar arası değişim 2 standart
+ *      hatadan büyük: yön·(m(üst) − m(alt)) > 2·SE (T1-iii; SE eşli jackknife, tacticSweep.pairedSE);
+ *      bedel metriği (varsa) de beklenen yönde (bedelsiz kaydırıcı yok, K5/K6).
+ *  (ii) aşırı değil — GERÇEKLEŞEN puan etkisi ΔS = S(üst) − S(alt) (maç sonuçlarının puan ortalaması) üzerinden,
+ *      iki standart hata koşuluyla: |ΔS_gerçek| + 2·SE(ΔS_gerçek) ≤ 0.04 (sınır gürültü payı dahil sağlanmalı);
+ *      |ΔS_gerçek| > 0.06 "aşırı" alarmı ayrıca raporlanır. Beklenen-gol tabanlı ΔS (K3 modeli, düşük gürültü) EK
+ *      koşuldur (|ΔS_xG| ≤ 0.04) ve tanı olarak raporlanır; tek başına geçiş ölçütü değildir.
+ * Ortak tohumlar (aynı kaydırıcının üç noktası aynı tohum öneki) → farklar eşli, düşük gürültülü.
+ * Nokta başına N maç (TEST_PLANI 10 000 ister; süre bütçesi için küçültüldü — 2SE koşulu örneklem gücünü hesaba katar).
  */
 const N = 1500;
+const S_LIMIT = 0.04;
+const S_ALARM = 0.06;
 type Metric = { name: string; get: (m: TacticMetrics) => number; dir: 1 | -1 };
 interface SliderSpec { key: keyof TacticsInput; points: [number, number, number]; opp?: TacticsInput; direct: Metric[]; cost?: Metric[] }
 
@@ -42,21 +47,36 @@ describe('T1 kaydırıcı ±%25 duyarlılığı (monoton, doğrudan, aşırı de
     it(`${spec.key}`, () => {
       const ms = spec.points.map((v) => tacticMetrics({ [spec.key]: v }, spec.opp ?? {}, N, `t1:${spec.key}`));
       const rows: Record<string, string>[] = [];
+      const lo = ms[0]!; const hi = ms[2]!;
+      const directChecks: { name: string; delta: number; se: number }[] = [];
       for (const [kind, list] of [['doğrudan', spec.direct], ['bedel', spec.cost ?? []]] as const) {
         for (const metric of list) {
           const v = ms.map(metric.get);
-          rows.push({ tür: kind, metrik: metric.name, yön: metric.dir > 0 ? '↑' : '↓', [`@${spec.points[0]}`]: fmt(v[0]!, 4), [`@${spec.points[1]}`]: fmt(v[1]!, 4), [`@${spec.points[2]}`]: fmt(v[2]!, 4) });
+          const delta = metric.dir * (v[2]! - v[0]!);
+          const se = pairedSE(lo, hi, (a, b) => metric.get(b) - metric.get(a));
+          rows.push({
+            tür: kind, metrik: metric.name, yön: metric.dir > 0 ? '↑' : '↓', [`@${spec.points[0]}`]: fmt(v[0]!, 4), [`@${spec.points[1]}`]: fmt(v[1]!, 4), [`@${spec.points[2]}`]: fmt(v[2]!, 4),
+            'Δ/SE': se > 1e-9 * Math.max(1, Math.abs(v[0]!)) ? fmt(delta / se, 1) : '∞ (deterministik)',
+          });
           expect(metric.dir * (v[1]! - v[0]!), `${spec.key} ${metric.name} ${spec.points[0]}→${spec.points[1]}`).toBeGreaterThan(0);
           expect(metric.dir * (v[2]! - v[1]!), `${spec.key} ${metric.name} ${spec.points[1]}→${spec.points[2]}`).toBeGreaterThan(0);
+          if (kind === 'doğrudan') directChecks.push({ name: metric.name, delta, se });
         }
       }
-      const dS = sFromXg(ms[2]!) - sFromXg(ms[0]!);
-      const dSraw = ms[2]!.s - ms[0]!.s;
+      const dSxg = sFromXg(hi) - sFromXg(lo);
+      const dS = hi.s - lo.s;
+      const seS = pairedSE(lo, hi, (a, b) => b.s - a.s);
+      const sign = (x: number): string => (x >= 0 ? '+' : '') + x.toFixed(4);
       console.log(`T1 ${spec.key}`);
       console.table(rows);
-      console.log(`  ΔS (${spec.points[0]}→${spec.points[2]}): beklenen-gol tabanlı ${dS >= 0 ? '+' : ''}${dS.toFixed(4)}, gerçekleşen puan ${dSraw >= 0 ? '+' : ''}${dSraw.toFixed(4)} (sınır |ΔS| ≤ 0.04)`);
-      summary.push({ kaydirici: spec.key, dS: Number(dS.toFixed(4)), dSgercek: Number(dSraw.toFixed(4)) });
-      expect(Math.abs(dS), `${spec.key} |ΔS|`).toBeLessThanOrEqual(0.04);
+      console.log(`  ΔS gerçekleşen (${spec.points[0]}→${spec.points[2]}): ${sign(dS)} ± ${seS.toFixed(4)} → |ΔS|+2SE = ${(Math.abs(dS) + 2 * seS).toFixed(4)} (sınır ${S_LIMIT}); beklenen-gol tabanlı ${sign(dSxg)}`);
+      if (Math.abs(dS) > S_ALARM) console.error(`ALARM: ${spec.key} |ΔS_gerçek| ${Math.abs(dS).toFixed(4)} > ${S_ALARM} (aşırı)`);
+      summary.push({ kaydirici: spec.key, 'ΔS gerçek': Number(dS.toFixed(4)), SE: Number(seS.toFixed(4)), '|ΔS|+2SE': Number((Math.abs(dS) + 2 * seS).toFixed(4)), 'ΔS xG': Number(dSxg.toFixed(4)) });
+      // (i) T1-iii: doğrudan ölçüdeki değişim 2 standart hatadan büyük.
+      for (const c of directChecks) expect(c.delta, `${spec.key} ${c.name}: Δ > 2·SE (SE ${c.se.toFixed(5)})`).toBeGreaterThan(2 * c.se);
+      // (ii) gerçekleşen puan etkisi, iki standart hata payıyla sınır içinde.
+      expect(Math.abs(dS) + 2 * seS, `${spec.key} |ΔS_gerçek| + 2·SE`).toBeLessThanOrEqual(S_LIMIT);
+      expect(Math.abs(dSxg), `${spec.key} |ΔS_xG| (ek koşul)`).toBeLessThanOrEqual(S_LIMIT);
     });
   }
   it('özet', () => { console.table(summary); expect(summary.length).toBe(SLIDERS.length); });

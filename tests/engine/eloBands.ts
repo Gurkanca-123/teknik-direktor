@@ -60,7 +60,7 @@ export function checkEloRows(rows: EloRow[]): void {
     if (!inside(r.s, widen(b.s, 0.02))) alarm.push('S');
     const tgt = (x: Range): string => (x[0] === x[1] ? `${x[0]}` : `${x[0]}–${x[1]}`);
     return {
-      dE: r.de, G: fmt(r.w, 1), B: fmt(r.d, 1), Z: fmt(r.l, 1), S: fmt(r.s, 4),
+      dE: r.de, G: fmt(r.w, 1), B: fmt(r.d, 1), 'Z (sürpriz)': fmt(r.l, 1), S: fmt(r.s, 4),
       hedef: `${tgt(b.target.w)} / ${tgt(b.target.d)} / ${tgt(b.target.l)}`,
       kabulS: `${b.s[0]}–${b.s[1]}${b.sInfo ? ` (K3 yazılı ${b.sInfo[0]}–${b.sInfo[1]}: ${inside(r.s, b.sInfo) ? 'içinde' : 'dışında'})` : ''}`,
       model: `${fmt(m.win * 100, 1)}/${fmt(m.draw * 100, 1)}/${fmt(m.loss * 100, 1)} S ${fmt(m.expectedScore, 3)}`,

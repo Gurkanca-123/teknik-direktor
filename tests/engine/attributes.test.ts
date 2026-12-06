@@ -25,7 +25,8 @@ describe('Tek nitelik 8→16 ΔElo (K3: ≤ +25 hata, +40 alarm)', { timeout: 12
     ];
     const rows = cases.map(([position, key]) => ({ position, key, r: measureAttributes(position, [key], `single-${position}-${key}`, 4000) }));
     console.table(rows.map(({ position, key, r }) => ({
-      nitelik: `${position} ${key} 8→16`, 'ΔElo (beklenen gol)': fmt(r.xg, 1), 'ΔElo (gerçek gol)': fmt(r.goals, 1),
+      nitelik: `${position} ${key} 8→16`, 'ΔElo (beklenen gol)': `${fmt(r.xg, 1)} ± ${fmt(r.seXg, 1)}`,
+      'ΔElo (gerçekleşen S, K3⁻¹; bilgi)': `${fmt(r.s, 1)} ± ${fmt(r.seS, 1)}`, 'ΔElo (gerçek gol)': fmt(r.goals, 1),
       durum: r.xg > ALARM ? `ALARM (> +${ALARM})` : r.xg > LIMIT ? `HATA (> +${LIMIT})` : 'kabul',
     })));
     for (const { position, key, r } of rows) {

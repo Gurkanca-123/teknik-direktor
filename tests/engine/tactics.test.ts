@@ -3,7 +3,7 @@ import { simulateMatch } from '../../src/engine/match';
 import { ATTACK_PLANS, DEFENCE_PLANS, TACTIC_MATRIX } from '../../src/engine/match/calibration';
 import type { TacticsInput } from '../../src/engine/match/types';
 import { fmt, makeTeam, neutral } from './helpers';
-import { sFromXg, tacticMetrics, type TacticMetrics } from './tacticSweep';
+import { pairedSE, sFromXg, tacticMetrics, type TacticRun } from './tacticSweep';
 
 describe('K6 taktik uyum matrisi (§9.1)', () => {
   it('sıfır toplamlı, ±0.08 içinde, zayıf baskınlık yok, maximin ≈ 0', () => {
@@ -55,9 +55,13 @@ describe('T2 uç ayarlar bedelsiz değil (hepsi max / hepsi min)', () => {
     const base = tacticMetrics({}, {}, n, 't2-extreme');
     const max = tacticMetrics(all(1), {}, n, 't2-extreme');
     const min = tacticMetrics(all(0), {}, n, 't2-extreme');
-    const row = (name: string, m: TacticMetrics) => ({
+    // Gerçekleşen puan etkisi (varsayılana göre), eşli jackknife SE ile (ortak tohumlar).
+    const dS = (m: TacticRun) => m.s - base.s;
+    const seS = (m: TacticRun) => pairedSE(base, m, (a, b) => b.s - a.s);
+    const row = (name: string, m: TacticRun) => ({
       ayar: name, 'xG atılan': fmt(m.xgFor), 'xG yenen': fmt(m.xgAgainst), 'kondisyon 90': fmt(m.condition, 1), faul: fmt(m.fouls, 2),
-      'S (beklenen gol)': fmt(sFromXg(m)), 'S (gerçek)': fmt(m.s),
+      'S (gerçek)': fmt(m.s, 4), 'ΔS gerçek ± SE': m === base ? '—' : `${fmt(dS(m), 4)} ± ${fmt(seS(m), 4)}`,
+      '|ΔS|+2SE (≤ 0.05)': m === base ? '—' : fmt(Math.abs(dS(m)) + 2 * seS(m), 4), 'S (beklenen gol, tanı)': fmt(sFromXg(m)),
     });
     console.table([row('varsayılan', base), row('hepsi max', max), row('hepsi min', min)]);
     // Hepsi max: kazanç (atılan ↑) bedelsiz değil → yenen ↑, kondisyon en az 10 puan ↓, faul ↑.
@@ -69,8 +73,11 @@ describe('T2 uç ayarlar bedelsiz değil (hepsi max / hepsi min)', () => {
     expect(min.xgAgainst).toBeLessThan(base.xgAgainst);
     expect(base.xgFor - min.xgFor).toBeGreaterThan(0.10);
     expect(min.condition).toBeGreaterThan(base.condition);
-    // Hiçbiri "bedava galibiyet" değil: beklenen skor değişimi küçük (|ΔS| ≤ 0.05).
-    expect(Math.abs(sFromXg(max) - sFromXg(base))).toBeLessThanOrEqual(0.05);
-    expect(Math.abs(sFromXg(min) - sFromXg(base))).toBeLessThanOrEqual(0.05);
+    // Hiçbiri "bedava galibiyet" değil: GERÇEKLEŞEN puan etkisi küçük, iki standart hata payıyla
+    // (|ΔS_gerçek| + 2·SE ≤ 0.05; TEST_PLANI §6.7 iki-SE koşulu). Beklenen-gol tabanlı ΔS ek koşul (tek ölçüt değil).
+    for (const [name, m] of [['hepsi max', max], ['hepsi min', min]] as const) {
+      expect(Math.abs(dS(m)) + 2 * seS(m), `${name}: |ΔS_gerçek| + 2·SE`).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(sFromXg(m) - sFromXg(base)), `${name}: |ΔS_xG| (ek koşul)`).toBeLessThanOrEqual(0.05);
+    }
   }, 120_000);
 });
