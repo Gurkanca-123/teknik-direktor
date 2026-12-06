@@ -3,6 +3,15 @@ import { generateWorld } from '../../src/data/generators/world';
 import { ProhibitedNameChecker, loadProhibitedEntries } from '../../src/data/prohibited';
 
 describe('kurgusal kulüp adları', () => {
+  it('tohumlar farklı şehir ve kulüp adı kümeleri üretir', () => {
+    const signatures = new Set<string>();
+    for (let seed = 0; seed < 20; seed += 1) {
+      const names = generateWorld(seed).clubs.map((club) => club.name);
+      expect(new Set(names).size).toBe(24);
+      signatures.add([...names].sort().join('|'));
+    }
+    expect(signatures.size).toBeGreaterThanOrEqual(18);
+  });
   it('100 tohumda adlar benzersiz, okunaklı ve yasaklı listeden uzaktır', () => {
     const checker = new ProhibitedNameChecker(loadProhibitedEntries());
     for (let seed = 0; seed < 100; seed += 1) {

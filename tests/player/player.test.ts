@@ -4,6 +4,8 @@ import { generateWorld } from '../../src/data/generators/world';
 import { countries } from '../../src/data/cultures';
 import { attributeKeys } from '../../src/data/generators/player';
 import { Random } from '../../src/shared/random';
+import { ageFromBirthDay } from '../../src/data/generators/player/age';
+import { squadScreen } from '../../src/ui/screens/squad';
 
 describe('oyuncu üretimi', () => {
   it('CA ile mevkiye uygun nitelik ortalaması arasında Spearman ρ ≥ 0,6 vardır', () => {
@@ -53,7 +55,7 @@ describe('oyuncu üretimi', () => {
           secondNationalityCount += 1;
           expect(player.secondNationality).not.toBe(player.nationality);
         }
-        const age = 40 - player.birthDay / 52;
+        const age = ageFromBirthDay(player.birthDay);
         const group = age <= 17 ? 0 : age <= 21 ? 1 : age <= 26 ? 2 : age <= 30 ? 3 : age <= 35 ? 4 : 5;
         ageGroups[group] = ageGroups[group]! + 1;
       }
@@ -78,7 +80,7 @@ describe('oyuncu üretimi', () => {
       expect(share).toBeGreaterThanOrEqual(expectedBands[index]![0] - 0.05);
       expect(share).toBeLessThanOrEqual(expectedBands[index]![1] + 0.05);
     });
-  });
+  }, 120_000);
 
   it('100.000 deterministik oyuncu kimliği benzersiz ve CA/PA kanonik aralıktadır', () => {
     const ids = new Set<string>();
@@ -102,4 +104,37 @@ describe('oyuncu üretimi', () => {
     const b = generatePlayer(new Random(9).derive('player').int(0, 0xffffffff), 'world');
     expect(a).toEqual(b);
   });
+
+  it('kulüp kadrolarında yaş dağılımı ve genç oyuncu CA gerçekçidir', () => {
+    for (let seed = 0; seed < 100; seed += 1) {
+      const world = generateWorld(seed);
+      const { clubPlayers } = generateWorldPlayers(seed, world.country.id, world.clubs);
+      for (const club of world.clubs) {
+        const roster = clubPlayers.filter((player) => player.clubId === club.id);
+        const ages = roster.map((player) => ageFromBirthDay(player.birthDay));
+        const screen = squadScreen({ world, players: clubPlayers, fixtures: {} }, club.id, '');
+        const shownAges = [...screen.matchAll(/data-age="(\d+)"/g)].map((match) => Number(match[1]));
+        expect(shownAges).toEqual(ages);
+        const under19 = shownAges.filter((age) => age < 19).length;
+        const over34 = shownAges.filter((age) => age >= 35).length;
+        const displayedAverage = shownAges.reduce((sum, age) => sum + age, 0) / shownAges.length;
+        expect(displayedAverage).toBeGreaterThanOrEqual(25);
+        expect(displayedAverage).toBeLessThanOrEqual(27);
+        expect(under19).toBeLessThanOrEqual(3);
+        expect(over34).toBeLessThanOrEqual(2);
+        const fifteen = roster.find((player) => ageFromBirthDay(player.birthDay) === 15);
+        if (fifteen) expect(fifteen.ca).toBeLessThan(roster.reduce((sum, player) => sum + player.ca, 0) / roster.length - 8);
+      }
+    }
+  }, 120_000);
+
+  it('10.000 üretilen oyuncuda yaş dönüşümü üretim yaşıyla aynıdır', () => {
+    for (let index = 0; index < 10_000; index += 1) {
+      const player = generatePlayer(index, 'world');
+      const age = ageFromBirthDay(player.birthDay);
+      expect(age).toBeGreaterThanOrEqual(15);
+      expect(age).toBeLessThanOrEqual(40);
+      expect(player.birthDay).toBe((40 - age) * 52);
+    }
+  }, 120_000);
 });

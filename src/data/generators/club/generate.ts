@@ -3,15 +3,34 @@ import { IdFactory } from '../../../shared/ids';
 import type { Club, League } from './types';
 import { WORLD_CONFIG } from '../../../shared/constants';
 import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
+import { NameGenerator } from '../../names';
+import { cultures } from '../../cultures';
 
-const cities = ['Velnora','Kıyora','Selyat','Mavrun','Odravel','Teyran','Qalven','Namar','Eshvara','Lunaret','Dovena','Ruvask','Mirel','Yulven','Arqela','Tavora','Kelmar','Veskun','Orlena','Suvaret','Nerqil','Aldora','Veylan','Qorven'];
-const forms = ['Spor','FK','Atletik','Birlik','SK','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları'];
+const forms = ['Spor','FK','Atletik','Birlik','SK','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları','Yılanları'];
 
 export function generateClubs(seed: Seed, countryId: string, leagues: League[]): Club[] {
   const random = new Random(seed).derive('clubs');
   const checker = new ProhibitedNameChecker(loadProhibitedEntries());
   const usedNames = new Set<string>();
   const ids = new IdFactory(new Random(seed).derive('club-ids').int(0, 0xffffffff));
+  const cityRandom = new Random(seed).derive('club-cities');
+  const cityNames = new NameGenerator(cityRandom.int(0, 0xffffffff), checker);
+  const cities: string[] = [];
+  const usedCities = new Set<string>();
+  while (cities.length < WORLD_CONFIG.leagueCount * WORLD_CONFIG.clubsPerLeague) {
+    const culture = cityRandom.pick(cultures);
+    const generated = cityNames.personFromCulture(culture.id).name.split(' ')[0]!;
+    const city = generated.charAt(0).toLocaleUpperCase('tr') + generated.slice(1);
+    if (!usedCities.has(city.toLocaleLowerCase('tr')) && checker.check(city, 'club').accepted) {
+      cities.push(city);
+      usedCities.add(city.toLocaleLowerCase('tr'));
+    }
+  }
+  const shuffledForms = [...forms];
+  for (let i = shuffledForms.length - 1; i > 0; i -= 1) {
+    const j = random.int(0, i);
+    [shuffledForms[i], shuffledForms[j]] = [shuffledForms[j]!, shuffledForms[i]!];
+  }
   const clubs: Club[] = [];
   for (const league of leagues) {
     const count = WORLD_CONFIG.clubsPerLeague;
@@ -33,8 +52,9 @@ export function generateClubs(seed: Seed, countryId: string, leagues: League[]):
       unassigned = unassigned.filter((index) => !overLimit.includes(index));
     }
     const leagueClubs = ratings.map((reputation, index) => {
-      const city = cities[index % cities.length]!;
-      const form = forms[(index * 5 + (league.tier - 1) * 3) % forms.length]!;
+      const clubIndex = (league.tier - 1) * WORLD_CONFIG.clubsPerLeague + index;
+      const city = cities[clubIndex]!;
+      const form = shuffledForms[(index * 5 + (league.tier - 1) * 3) % shuffledForms.length]!;
       let name = `${city} ${form}`;
       let suffix = index;
       while (!checker.check(name, 'club', usedNames).accepted) {
