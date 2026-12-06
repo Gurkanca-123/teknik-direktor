@@ -213,8 +213,14 @@ export interface MatchDiagnostics {
   deltaElo: number;
   /** Maç başı beklenen gol (gamma çarpanı öncesi, taktik dahil). */
   lambda: [number, number];
-  /** Maç-takım gamma çarpanı (K3, σ_m = 0.30). */
+  /** Maç-takım gamma çarpanı (K3; σ_m kalibrasyon değeri calibration.ts ELO_BRIDGE.gammaSigma). */
   gamma: [number, number];
+  /**
+   * Gerçek nitelikli beklenen gol: her şutun GERÇEK şutçu/kaleci nitelikleriyle ağaçtan hesaplanan gol olasılığı
+   * (1 − P_blok)·P_isabet·P_gol|isabet + penaltı gol olasılıklarının toplamı. Raporlanan xG'den farkı: xG ortalama
+   * nitelik (N = 0.5) varsayar. Sonucu etkilemez; kalibrasyon testlerinde düşük gürültülü gol tahmincisidir.
+   */
+  expectedGoals: [number, number];
   /** Birleşik bağlam çarpanı ortalaması (K4). */
   multiplier: [number, number];
   /** Maç ölçekli ev avantajı h·s. */

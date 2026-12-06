@@ -8,8 +8,9 @@
  * kondisyon/moral 0–100.
  */
 
-export const ENGINE_VERSION = 'fast-0.1.0';
-export const CALIBRATION_PROFILE_ID = 'orta-v0.1-k1k11';
+/** 0.2.0: K2 sabiti gerekçesi, σ_m 0.30 → 0.52, genel nitelik payı γ, pozisyon ağırlıkları (denetim turu 2). */
+export const ENGINE_VERSION = 'fast-0.2.0';
+export const CALIBRATION_PROFILE_ID = 'orta-v0.2-k1k11';
 
 // ---------------------------------------------------------------------------
 // K1 — şut konumu dağılımı ve xG lojiti (MAC_MOTORU §7.8)
@@ -47,13 +48,21 @@ export const SHOT_TREE = {
   block: { c: -1.046, blockers: 1.6, blockersMean: 0.23, pressure: 0.5, pressureMean: 0.38, min: 0.02, max: 0.75 },
   onTarget: { c: -0.163, technique: 1.2, pressure: -0.8, pressureMean: 0.38, zxg: 0.3, min: 0.10, max: 0.85 },
   /**
-   * Gol | isabet sabiti (kalibre edildi; K2 tohumu −0.806).
-   * Ölçüm: K2 tohumu −0.806, K1 dağılımında ortalama xG/şut = 0.133 ve gol|isabet = 0.391 veriyor
-   * (belgedeki 0.309 "ortalama şut" hesabıdır; z_xG'nin varyansı ve σ'nın dışbükeyliği nedeniyle dağılım
-   * ortalaması daha yüksek çıkar → 29 şutta ≈ 3.85 gol). Ayrıca penaltılar şut/gol sayımına girdiği için
-   * §12.9 kuralı: penaltı DIŞI ağaç ortalaması ≈ 0.099 hedeflenir → sabit −1.34 (ağaç gol|isabet ≈ 0.293).
-   * Penaltılarla birlikte xG/şut ≈ 0.105, gol|isabet ≈ 0.30, kurtarış ≈ %70. Nitelik katsayıları
-   * (1.2 / 0.60 / 0.45) ve isabet düğümü (ortalama isabet/şut 0.34 tutuyor) değişmedi.
+   * Gol | isabet sabiti c = −1.34 (K2 metnindeki −0.806 yerine; belge güncellemesi ayrıca yapılacak).
+   *
+   * BAĞLAYICI HEDEF: xG/şut = 0.105, PENALTILAR DAHİL (maç istatistiğindeki tüm şutlar; penaltı xG = 0.76).
+   * K7 profili: 28.72 ağaç şutu + 0.28 penaltı = 29 şut → ağaç (penaltı HARİÇ) ortalaması
+   * (29·0.105 − 0.28·0.755)/28.72 ≈ 0.099 TÜRETİLMİŞ değerdir, ayrı hedef değildir.
+   *
+   * Gerekçe (gerçek K1 dağılımında ölçüldü; 32 768 örnek, N(şutçu) = N(kaleci) = 0.5):
+   *   c = −0.806 → ağaç xG/şut 0.133, gol|isabet 0.391; penaltı dahil xG/şut 0.139 → 29 şutta ≈ 3.85–4.0 gol.
+   *     K2'deki "0.309 / 0.105 / 3.04 gol" sağlaması TEK "ortalama şut" üzerinden yapılmıştı; z_xG'nin
+   *     dağılımı geniş ve σ dışbükey olduğundan dağılım ortalaması ortalama şutun değerinden yüksektir.
+   *   c = −0.89 (MAC_MOTORU §12.9 önerisi; aynı "ortalama şut" aritmetiğiyle türetildi) → ağaç 0.127,
+   *     penaltı dahil 0.133, ≈ 3.87 gol: hedefi tutmaz, bu yüzden kullanılmadı.
+   *   c = −1.34 → ağaç 0.0989, gol|isabet 0.291; penaltı dahil xG/şut 0.1053, 29 şut → 3.05 gol (K11 hedefi).
+   *     Maç ölçümü (tests/engine/calibration.test.ts): xG/şut ≈ 0.104, gol|isabet ≈ 0.30, kurtarış ≈ %70.
+   * Nitelik katsayıları (1.10 / 0.60 / 0.45) ve isabet düğümü (isabet/şut 0.34) değişmedi; yalnız sabit kaydı.
    */
   goal: { c: -1.34, zxg: 1.10, finishing: 0.60, goalkeeper: -0.45, min: 0.03, max: 0.92 },
   /** İsabetsizlerin %4'ü direk (§7.9). */
@@ -85,22 +94,56 @@ export const ELO_BRIDGE = {
    * telafi edilerek ölçülen lig ortalaması ≈ 3.03–3.05).
    */
   leagueTotalGoals: 3.14,
-  /** Maç-takım gamma çarpanı σ_m = 0.30 → şekil k = 1/σ² ≈ 11.1 (negatif binom). */
-  gammaSigma: 0.30,
+  /**
+   * Maç-takım gamma çarpanı σ_m (negatif binom; şekil k = 1/σ²). K3 başlangıcı 0.30 (k ≈ 11.1); K3'ün izin
+   * verdiği kol olarak 0.52'ye (k ≈ 3.7) çıkarıldı. Gerekçe: K3'ün kendi analitik modeli (eğim 0.0045, toplam
+   * ≈ 3.0–3.14) σ_m = 0.30'da ΔE=200 için S = 0.746–0.751 (G %64.7) verir; türetilmiş hedef 0.705–0.73
+   * (G %60–63) bununla üretilemez. S neredeyse yalnız σ_m'ye duyarlıdır: σ_m 0.50 → 200: 0.723, 400: 0.854;
+   * 0.52 → 0.721 / 0.851; 0.56 → 0.716 / 0.844 (400'ün türetilmiş alt sınırı 0.845). 0.52 iki bandın ortak
+   * aralığının ortasıdır. Dixon–Coles ρ (isteğe bağlı) S'yi kıpırdatmaz (ρ −0.05 → ΔS < 0.001), yalnız
+   * beraberliği ≈ +1 puan artırır; 400'de beraberlik zaten bandın üst ucuna yakın (%16–17 / üst 17.5)
+   * olduğundan ρ = 0 bırakıldı (uygulanmadı). Ölçüm: tests/engine/elo-*.test.ts.
+   */
+  gammaSigma: 0.52,
 } as const;
 
 /**
  * Pozisyon ağırlıkları (G = Σ w_i · RolEtkinYetenek_i; lineup içinde toplam 1'e normalize).
  * Kaleci ağırlığı bilinçli olarak küçük: kalecinin kurtarış etkisi şut ağacında (K2, tek yer);
  * G'de yalnız dağıtım/alan hâkimiyeti gibi yan bileşenler → kaleci 8→16 toplamı ≤ +50 Elo (K3).
+ *
+ * Hücum mevkilerinin (ST, AMC, ML/MR) G ağırlığı düşüktür, çünkü bu oyuncuların etkisinin büyük bölümü
+ * şut ağacından gelir (şut payı yüksek: bitiricilik/şut/uzaktan şut, ST'de ayrıca topsuz koşu → şut payı).
+ * Kalibrasyon (tests/engine/role-elo*.test.ts): "bir oyuncunun TÜM rol nitelikleri 8→16" G + ağaç toplamı
+ * her mevkide ≤ +45 Elo (K3). Eski değerler (GK 0.025, DC 0.088, DL/DR 0.085, DM/MC/AMC 0.095, ML/MR 0.09,
+ * ST 0.10) ile ölçüm: DC ≈ 50, MC ≈ 52, ML ≈ 55, AMC ≈ 58, ST ≈ 75 Elo idi.
  */
 export const POSITION_WEIGHT = {
-  GK: 0.025, DC: 0.088, DL: 0.085, DR: 0.085, DM: 0.095, MC: 0.095, ML: 0.09, MR: 0.09, AMC: 0.095, ST: 0.10,
+  GK: 0.030, DC: 0.108, DL: 0.110, DR: 0.110, DM: 0.105, MC: 0.099, ML: 0.092, MR: 0.092, AMC: 0.075, ST: 0.055,
 } as const;
 
 /**
+ * Genel nitelik payı γ: RolEtkinYetenek = 5 · [(1 − γ)·Σ_rol w_a·a + γ·ortalama(GENEL nitelikler)].
+ *
+ * NEDEN (K3 iç aritmetiği): Σw = 1, 1 nitelik puanı = 5 yetenek puanı, 1 G = 12 Elo ise 11 oyuncunun TÜM rol
+ * nitelikleri 8→16 toplamı G'den tam 8·5·12 = 480 Elo eder; buna ağaç katkıları (kaleci ≈ 24, saha
+ * oyuncularının şut/bitiricilik/kafa ≈ 80) eklenir ≈ 585 Elo. Oyuncu başı sınırların toplamı ise
+ * 10·45 + 50 = 500 Elo. Yani γ = 0 iken "saha oyuncusu ≤ +45" hiçbir ağırlık dağılımıyla sağlanamaz.
+ * Genel bileşen bu toplamı ≈ %70'e indirir; TEKDÜZE nitelik farkı yine 1 puan = 5 yetenek puanı verir
+ * (K3 ölçeği ve Elo 0/100/200/400 tablosu değişmez). Ağaç nitelikleri (şut/bitiricilik/uzaktan/penaltı) ve
+ * kaleci nitelikleri GENEL kümeye girmez (K2 çift sayım yasağı).
+ */
+export const ROLE_GENERAL_SHARE = { GK: 0, outfield: 0.50 } as const;
+export const GENERAL_ATTRIBUTES = [
+  'passing', 'first_touch', 'dribbling', 'technique', 'crossing', 'marking', 'tackling', 'aerial_ability',
+  'decision_making', 'vision', 'composure', 'anticipation', 'off_the_ball', 'positioning', 'concentration',
+  'work_rate', 'teamwork', 'acceleration', 'pace', 'agility', 'strength', 'stamina',
+] as const;
+
+/**
  * Rol nitelik ağırlıkları (G kanalı). Toplam 1; tek nitelik ağırlığı ≤ 0.25 (K3: tek nitelik 8→16 ≤ +25 Elo;
- * 40 × 0.22 × 0.10 × 12 ≈ 11 Elo). `shooting`, `finishing`, `long_shots` ve kalecinin kurtarış bileşenleri
+ * en büyük: DC marking ≈ +7.6 Elo — (1 − γ)·0.20 ağırlık × 40 yetenek puanı × pozisyon payı × 12; ölçüm tests/engine/attributes.test.ts).
+ * `shooting`, `finishing`, `long_shots` ve kalecinin kurtarış bileşenleri
  * G'ye GİRMEZ: bunların etkisi yalnız şut ağacındadır (K2), çift sayım olmaz.
  */
 export const ROLE_WEIGHTS = {

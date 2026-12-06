@@ -3,6 +3,7 @@ import { simulateMatch } from '../../src/engine/match';
 import { ATTACK_PLANS, DEFENCE_PLANS, TACTIC_MATRIX } from '../../src/engine/match/calibration';
 import type { TacticsInput } from '../../src/engine/match/types';
 import { fmt, makeTeam, neutral } from './helpers';
+import { sFromXg, tacticMetrics, type TacticMetrics } from './tacticSweep';
 
 describe('K6 taktik uyum matrisi (§9.1)', () => {
   it('sıfır toplamlı, ±0.08 içinde, zayıf baskınlık yok, maximin ≈ 0', () => {
@@ -41,5 +42,35 @@ describe('K6 taktik uyum matrisi (§9.1)', () => {
     expect(best - reference).toBeLessThan(0.40);
     expect(worst - reference).toBeLessThan(-0.10);
     expect(worst - reference).toBeGreaterThan(-0.40);
+  }, 120_000);
+});
+
+describe('T2 uç ayarlar bedelsiz değil (hepsi max / hepsi min)', () => {
+  it('hepsi max: yenen gol ve kondisyon bedeli; hepsi min: atılan gol bedeli; ikisi de baskın değil', () => {
+    const n = 3000;
+    const all = (v: number): TacticsInput => ({
+      attacking_commitment: v, tempo_intent: v, press_intensity: v, defensive_line_height: v, attack_width: v,
+      possession_patience: v, pass_length_bias: 2 * v - 1, counterattack_intent: v, challenge_intensity: v,
+    });
+    const base = tacticMetrics({}, {}, n, 't2-extreme');
+    const max = tacticMetrics(all(1), {}, n, 't2-extreme');
+    const min = tacticMetrics(all(0), {}, n, 't2-extreme');
+    const row = (name: string, m: TacticMetrics) => ({
+      ayar: name, 'xG atılan': fmt(m.xgFor), 'xG yenen': fmt(m.xgAgainst), 'kondisyon 90': fmt(m.condition, 1), faul: fmt(m.fouls, 2),
+      'S (beklenen gol)': fmt(sFromXg(m)), 'S (gerçek)': fmt(m.s),
+    });
+    console.table([row('varsayılan', base), row('hepsi max', max), row('hepsi min', min)]);
+    // Hepsi max: kazanç (atılan ↑) bedelsiz değil → yenen ↑, kondisyon en az 10 puan ↓, faul ↑.
+    expect(max.xgFor).toBeGreaterThan(base.xgFor);
+    expect(max.xgAgainst - base.xgAgainst).toBeGreaterThan(0.10);
+    expect(base.condition - max.condition).toBeGreaterThanOrEqual(10);
+    expect(max.fouls).toBeGreaterThan(base.fouls);
+    // Hepsi min: daha az yenen ama atılan da belirgin ↓ (bedel), kondisyon korunur.
+    expect(min.xgAgainst).toBeLessThan(base.xgAgainst);
+    expect(base.xgFor - min.xgFor).toBeGreaterThan(0.10);
+    expect(min.condition).toBeGreaterThan(base.condition);
+    // Hiçbiri "bedava galibiyet" değil: beklenen skor değişimi küçük (|ΔS| ≤ 0.05).
+    expect(Math.abs(sFromXg(max) - sFromXg(base))).toBeLessThanOrEqual(0.05);
+    expect(Math.abs(sFromXg(min) - sFromXg(base))).toBeLessThanOrEqual(0.05);
   }, 120_000);
 });

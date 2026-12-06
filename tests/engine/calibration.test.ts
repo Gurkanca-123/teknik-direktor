@@ -26,9 +26,9 @@ describe('Lig ortalaması kalibrasyonu (eşit güç + ev avantajı)', () => {
     console.table([
       { metrik: 'Gol/maç', hedef: '3.05 (bant 2.95–3.15)', olculen: fmt(m.goals) },
       { metrik: 'Şut/maç', hedef: '29 ± 1.5', olculen: fmt(m.shots, 2) },
-      { metrik: 'xG/şut', hedef: '0.105 ± 0.01', olculen: fmt(m.xgPerShot, 4) },
+      { metrik: 'xG/şut (penaltı DAHİL)', hedef: '0.105 ± 0.005', olculen: fmt(m.xgPerShot, 4) },
       { metrik: 'İsabet oranı', hedef: '0.34 ± 0.015', olculen: fmt(m.sotRate, 4) },
-      { metrik: 'Gol | isabet', hedef: '≈ 0.31 (0.28–0.33)', olculen: fmt(m.goalPerSot, 4) },
+      { metrik: 'Gol | isabet (penaltı dahil)', hedef: '0.30 ± 0.02 (kurtarış ≈ %70)', olculen: fmt(m.goalPerSot, 4) },
       { metrik: 'İsabetli şut/maç', hedef: '9.9 ± 0.7', olculen: fmt(m.sot, 2) },
       { metrik: 'Blok oranı', hedef: '≈ 0.26', olculen: fmt(m.blockRate, 3) },
       { metrik: 'Zincir/maç', hedef: '≈ 180', olculen: fmt(m.chains, 1) },
@@ -48,10 +48,10 @@ describe('Lig ortalaması kalibrasyonu (eşit güç + ev avantajı)', () => {
     expect(m.goals).toBeGreaterThanOrEqual(2.95);
     expect(m.goals).toBeLessThanOrEqual(3.15);
     expect(Math.abs(m.shots - 29)).toBeLessThanOrEqual(1.5);
-    expect(Math.abs(m.xgPerShot - 0.105)).toBeLessThanOrEqual(0.01);
+    // K2 tek hedef: penaltılar dahil xG/şut 0.105 (ağaç-içi 0.0986 türetilmiş; bkz. shots.test.ts).
+    expect(Math.abs(m.xgPerShot - 0.105)).toBeLessThanOrEqual(0.005);
     expect(Math.abs(m.sotRate - 0.34)).toBeLessThanOrEqual(0.015);
-    expect(m.goalPerSot).toBeGreaterThanOrEqual(0.28);
-    expect(m.goalPerSot).toBeLessThanOrEqual(0.33);
+    expect(Math.abs(m.goalPerSot - 0.30)).toBeLessThanOrEqual(0.02);
     expect(Math.abs(m.sot - 9.9)).toBeLessThanOrEqual(0.7);
     expect(m.corners).toBeGreaterThanOrEqual(9.2 - 0.7);
     expect(m.corners).toBeLessThanOrEqual(9.9 + 0.7);

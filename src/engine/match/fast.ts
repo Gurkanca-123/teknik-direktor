@@ -5,13 +5,15 @@
  *  1. Her takımın gücü G (K3: Σ pozisyon ağırlığı × rol etkin yeteneği × K4 çarpanı × kondisyon) hesaplanır.
  *  2. ΔE = 12·ΔG → ln(λ_ev/λ_dep) = 0.0045·ΔE + h·s; λ_ev + λ_dep = lig toplam gol parametresi.
  *     Taktik (K6 matrisi + talimatlar) ve skor durumu ln λ'ya küçük ofsetler ekler; maç-takım gamma
- *     çarpanı (σ_m = 0.30) λ'yı çarpar → gol sayısı negatif binom (gamma-karışımlı Poisson).
+ *     çarpanı (σ_m = 0.52; K3 başlangıcı 0.30, gerekçe calibration.ts ELO_BRIDGE) λ'yı çarpar → gol sayısı negatif binom (gamma-karışımlı Poisson).
  *  3. λ hedefi gol ÜRETMEZ; şut HACMİNE çevrilir: zincir başına şut olasılığı q, beklenen
  *     (açık oyun şutu × p̄ + korner şutu × p̄_korner) = λ_açık olacak şekilde seçilir. p̄, K1 şut dağılımında
- *     ortalama bitirici/kaleci (N = 0.5) için K2 ağacının beklenen gol/şut değeridir (≈ 0.099).
+ *     ortalama bitirici/kaleci (N = 0.5) için K2 ağacının beklenen gol/şut değeridir (penaltı hariç ≈ 0.099;
+ *     penaltılar dahil maç xG/şut = 0.105, bkz. calibration.ts SHOT_TREE.goal).
  *  4. Her şut K1 dağılımından örneklenir ve K2 ağacından gerçek şutçu + gerçek kaleci nitelikleriyle geçer.
  *     Böylece ortalama takımlarda gol ≈ λ; bitiricilik/şut/kaleci farkı ağaç üzerinden sonuca yansır
- *     (bu nitelikler G'ye girmez → çift sayım yok; kaleci yalnız ağacın 3. düğümünde).
+ *     (bu nitelikler G'ye girmez → çift sayım yok; kaleci şutlarda yalnız ağacın 3. düğümünde — tek istisna
+ *     penaltıdır: ağaç dışı ayrı lojit, kalecinin refleks + 1v1'i orada kullanılır, bkz. takePenalty).
  *  5. Penaltılar faullerden doğar; beklenen penaltı golü λ'nın ≈ %7'si kadar ayrılır (λ_açık = λ − penaltı payı).
  */
 import { Random } from '../../shared/random/random';
@@ -72,6 +74,8 @@ interface TeamRuntime {
   goals: number;
   /** Bu takımın şutları için ortalama faul olasılığı (penaltı oranı ölçeklemesi). */
   meanFoulProb: number;
+  /** Gerçek nitelikli beklenen gol toplamı (tanı; bkz. MatchDiagnostics.expectedGoals). */
+  expectedGoals: number;
   cornerShotProb: number;
 }
 
@@ -190,6 +194,7 @@ export function simulateFast(input: MatchInput): MatchOutput {
       offsets: { own: 0, conceded: 0, ownDz: 0, oppDz: 0 },
       strength: 0, dirty: true, stats: emptyStats(), goals: 0,
       meanFoulProb: foulSum / foulW,
+      expectedGoals: 0,
       cornerShotProb: EP.cornerShotBase + EP.cornerShotQuality * bestQ,
     };
   };
@@ -431,15 +436,19 @@ export function simulateFast(input: MatchInput): MatchOutput {
     const rt = attacker.runtime[shooter]!;
     attacker.stats.shots += 1; attacker.stats.xg += xg; rt.shots += 1; rt.xg += xg;
     let outcome: ShotOutcome;
-    if (rngShot.next() < pBlock(ctx.pressure, ctx.blockers)) {
+    const pb = pBlock(ctx.pressure, ctx.blockers);
+    const po = pOnTarget(technique, ctx.pressure, z);
+    const pg = pGoalGivenOnTarget(z, finishing, gkN);
+    attacker.expectedGoals += (1 - pb) * po * pg;
+    if (rngShot.next() < pb) {
       outcome = 'blocked'; attacker.stats.blocked += 1; rt.shotsOff += 1;
-    } else if (rngShot.next() >= pOnTarget(technique, ctx.pressure, z)) {
+    } else if (rngShot.next() >= po) {
       outcome = rngShot.next() < SHOT_TREE.postShareOfMisses ? 'post' : 'off_target';
       if (outcome === 'post') attacker.stats.posts += 1; else attacker.stats.offTarget += 1;
       rt.shotsOff += 1;
     } else {
       attacker.stats.shotsOnTarget += 1; rt.shotsOnTarget += 1;
-      if (rngShot.next() < pGoalGivenOnTarget(z, finishing, gkN)) outcome = 'goal';
+      if (rngShot.next() < pg) outcome = 'goal';
       else {
         outcome = 'saved';
         const gkIndex = defender.slots[defender.gkSlot]!.player;
@@ -453,6 +462,15 @@ export function simulateFast(input: MatchInput): MatchOutput {
     if (outcome === 'goal') resolveGoal(attacker, defender, shooter, minute, setPiece);
     return outcome;
   };
+  /**
+   * PENALTI — NORMAL ŞUT AĞACININ DIŞINDA AYRI YOL (§7.15). K2'nin "kaleci yalnız ağacın 3. düğümünde" kuralı
+   * açık oyun/duran top ŞUTLARI içindir; penaltı K1 konum dağılımından örneklenmez, blok/isabet düğümlerinden
+   * geçmez. Tek lojit: P_gol = σ(1.15 + 0.50·N(penaltı) + 0.25·N(soğukkanlılık) − 0.55·N(refleks) − 0.25·N(1v1))
+   * → kaleci BURADA da kullanılır, ama yalnız refleks ve 1v1 ile (kaleci bileşiği DEĞİL; konumlanma/çeviklik yok).
+   * Bu, penaltı başına tek kullanım olduğundan çift sayım değildir (aynı olay ağaçtan ayrıca geçmez).
+   * Ortalama oyuncu/kaleci ile P_gol ≈ 0.76 = raporlanan penaltı xG'si; kaçanların %65'i kurtarış sayılır.
+   * Penaltılar şut/isabet/gol sayımına ve xG'ye girer (§12.9).
+   */
   const takePenalty = (attacker: TeamRuntime, defender: TeamRuntime): void => {
     const minute = minuteNow();
     attacker.stats.penalties += 1;
@@ -476,6 +494,7 @@ export function simulateFast(input: MatchInput): MatchOutput {
       + pe.reflexes * (gk ? norm(gk.attrs[A.reflexes]!) : 0) + pe.oneOnOnes * (gk ? norm(gk.attrs[A.oneOnOnes]!) : 0));
     const rt = attacker.runtime[taker]!;
     attacker.stats.shots += 1; attacker.stats.xg += pe.xg; rt.shots += 1; rt.xg += pe.xg;
+    attacker.expectedGoals += prob;
     let outcome: ShotOutcome;
     if (rngShot.next() < prob) { outcome = 'goal'; attacker.stats.shotsOnTarget += 1; rt.shotsOnTarget += 1; }
     else if (rngShot.next() < pe.savedShareOfMisses) {
@@ -653,6 +672,7 @@ export function simulateFast(input: MatchInput): MatchOutput {
         leagueTotal * (1 - share0) * Math.exp(teams[1].offsets.own + teams[0].offsets.conceded),
       ],
       gamma: [teams[0].gamma, teams[1].gamma],
+      expectedGoals: [teams[0].expectedGoals, teams[1].expectedGoals],
       multiplier: [meanMultiplier(teams[0]), meanMultiplier(teams[1])],
       homeAdvantage: hMatch,
     },

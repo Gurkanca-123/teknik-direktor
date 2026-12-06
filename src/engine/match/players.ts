@@ -3,7 +3,7 @@
  * performans varyansı (§4.5) ve kondisyon parametreleri (K5).
  */
 import type { Random } from '../../shared/random/random';
-import { FAMILIARITY, FATIGUE, MULTIPLIERS, PERFORMANCE_VARIANCE, POSITION_WEIGHT, ROLE_WEIGHTS, SHOT_TREE, ELO_BRIDGE } from './calibration';
+import { FAMILIARITY, FATIGUE, GENERAL_ATTRIBUTES, MULTIPLIERS, PERFORMANCE_VARIANCE, POSITION_WEIGHT, ROLE_GENERAL_SHARE, ROLE_WEIGHTS, SHOT_TREE, ELO_BRIDGE } from './calibration';
 import { capMultiplier, clamp, norm } from './math';
 import { ENGINE_ATTRIBUTE_KEYS, type EngineAttributeKey, type EnginePlayer, type EnginePosition } from './types';
 
@@ -20,11 +20,22 @@ const ROLE_TABLE: Readonly<Record<EnginePosition, { idx: Int32Array; w: Float64A
   }),
 ) as Record<EnginePosition, { idx: Int32Array; w: Float64Array }>;
 
-/** Rol etkin yetenek (0–100; 1 nitelik puanı = 5 yetenek puanı), mevki aşinalığı hariç. */
+const GENERAL_IDX = Int32Array.from(GENERAL_ATTRIBUTES.map((key) => ATTRIBUTE_INDEX[key]));
+
+/**
+ * Rol etkin yetenek (0–100; 1 nitelik puanı = 5 yetenek puanı), mevki aşinalığı hariç.
+ * = 5·[(1 − γ)·Σ_rol w·a + γ·ortalama(GENEL)]; γ saha oyuncusunda ROLE_GENERAL_SHARE.outfield, kalecide 0.
+ */
 export function roleSkill(attrs: Float64Array, position: EnginePosition): number {
   const table = ROLE_TABLE[position];
   let sum = 0;
   for (let i = 0; i < table.idx.length; i += 1) sum += table.w[i]! * attrs[table.idx[i]!]!;
+  const gamma = position === 'GK' ? ROLE_GENERAL_SHARE.GK : ROLE_GENERAL_SHARE.outfield;
+  if (gamma > 0) {
+    let general = 0;
+    for (let i = 0; i < GENERAL_IDX.length; i += 1) general += attrs[GENERAL_IDX[i]!]!;
+    sum = (1 - gamma) * sum + gamma * (general / GENERAL_IDX.length);
+  }
   return sum * ELO_BRIDGE.skillPerAttributePoint;
 }
 
