@@ -22,8 +22,8 @@ Maç motoru ayrı modüldür. Bu belge, motora girecek gizli özelliklerin ve ar
 
 ### 2.1 Nitelik ve karakter ölçekleri
 
-- Görünür futbol nitelikleri: 1–20.
-- Gizli karakter özellikleri: 1–20.
+- Görünür futbol nitelikleri: 1–20 (kanonik 49 anahtar; `docs/SOZLUK_ARAYUZ.md` A.1).
+- Gizli karakter özellikleri: 1–20 (kanonik **16** saklanan alan; `docs/SOZLUK_ARAYUZ.md` A.2). Formüllere yalnız `N(a)=(a−1)/19` ile [0,1] olarak girer; ham 1–20 değer formülde kullanılmaz.
 - Moral, güven, ilişki, olgunluk ve takım uyumu: 0–100.
 - Sakatlık yatkınlığı özellik olarak 1–20 tutulur; yüksek değer daha sık/kolay sakatlanma eğilimini ifade eder.
 - Özelliklerin çoğunda yüksek değer olumlu davranışa işaret eder. Agresiflik, paragözlük, hassasiyet ve öfke gibi özellikler tek yönlü iyi/kötü sayılmaz.
@@ -40,6 +40,8 @@ Formüllerde:
 - `S`, 0–100 göstergenin 0–1 karşılığıdır: `değer/100`.
 - `clip(x, a, b)`, sonucu `a` ve `b` arasında sınırlar.
 - `Δ`, ilgili özelliğin 10 üzerinden farkıdır.
+- Bu belgedeki formüllerde özellik adı tek başına yazıldığında (ör. `Profesyonellik`) her zaman `N(Profesyonellik)` ∈ [0,1] kastedilir; maç önemi, baskı gibi bağlam değişkenleri [0,1]’dir.
+- Maça giren bütün bağlam çarpanları (uyum, form, moral/mental, seyirci) `td-report/calib/KARARLAR.md` K4’e uyar: her biri en fazla ±%4 (seyirci ±%2,5), çarpımları birleşik tavandan geçer: `M_toplam = 1 + 0,10 × tanh((ΠM_i − 1) / 0,10)` → 0,90–1,10.
 - Yüzdeler ve katsayılar tasarım başlangıçlarıdır; sezon simülasyonuyla dengelenir.
 - Formül, oyuncu kaderini kesinleştirmez. Durum, rakip, rol, takım ve rastlantısal maç değişkenleri ayrıca etkilidir.
 - Bir gizli özellik aynı sonucu her zaman üretmez; olasılık veya davranış tercihi değiştirir.
@@ -47,40 +49,40 @@ Formüllerde:
 
 ## 3. Gizli karakter özellikleri
 
-İlk sürümde en az 16 gizli karakter özelliği bulunur. Sistem, sonraki sürümlerde yeni özellik eklemeyi destekler; mevcut kayıtların özellik eksikliği güvenli varsayılanla doldurulur.
+Kanonik gizli karakter sözlüğü **16 saklanan alandır** (`docs/SOZLUK_ARAYUZ.md` A.2); V0.1’de **12’si etkin, 4’ü pasif**tir (pasif = üretilir ve saklanır, V0.1 formüllerinde nötr N = 0,5 kabul edilir). Aşağıdaki 20 satırlık tasarım listesinin 4 satırı (Liderlik, Agresiflik, Çok yönlülük, Takımcılık) ayrı gizli alan **değildir**; aynı adlı görünür nitelikleri (`leadership`, `aggression`, `versatility`, `teamwork`) kullanır, scout belirsizliği onlara da uygulanabilir. Sistem sonraki sürümlerde yeni özellik eklemeyi destekler; mevcut kayıtların eksik alanı güvenli varsayılanla (10) doldurulur.
 
 ### 3.1 Tam liste ve kısa tanımlar
 
-| Özellik | Yüksek değer ne anlatır? | Düşük değer ne anlatır? |
-|---|---|---|
-| Baskı yönetimi | Baskı altında karar kalitesini daha iyi korur | Hata ve acele karar ihtimali artabilir |
-| Büyük maç dayanımı | Önemli maçlarda normal düzeyini koruma eğilimi | Büyük maç stresinden daha çok etkilenebilir |
-| Tutarlılık | Haftadan haftaya performans dalgalanması daha küçüktür | İyi ve kötü performans serileri daha oynaktır |
-| Sakatlık yatkınlığı | Sakatlanma riski daha yüksektir | Sağlık bakımından daha dayanıklıdır |
-| Profesyonellik | Antrenman, dinlenme ve yaşam disiplini daha iyidir | Yük yönetimi ve devamlılık zorlaşabilir |
-| Hırs | Gelişim, forma ve hedefler için daha çok çaba gösterir | Mevcut durumla yetinme eğilimi artabilir |
-| Sadakat | Kulübe ve takım arkadaşlarına bağlılık daha yüksektir | Daha iyi fırsat için ayrılma ihtimali artabilir |
-| Liderlik | Takım arkadaşlarına güven ve yön verme kapasitesi yüksektir | Grup davranışında etkisi sınırlıdır |
-| Agresiflik | İkili mücadeleye ve baskıya daha istekli girer | Teması ve sert mücadeleyi azaltabilir |
-| Disiplin | Talimatlara uyma ve duyguyu kontrol etme eğilimi yüksektir | Kart, tartışma veya talimat dışına çıkma riski artabilir |
-| Adaptasyon | Yeni ülke, dil, rol ve taktik çevresine daha hızlı alışır | Değişim süreci daha uzun sürebilir |
-| Çok yönlülük | Birden çok pozisyon ve rol arasında geçişi daha kolay yapar | En iyi olduğu rol dışındaki geçişlerde verim düşebilir |
-| Paragözlük | Maaş ve maddi koşullara daha yüksek ağırlık verir | Maddi koşul dışındaki hedefleri daha çok önemseyebilir |
-| Dışlanma hassasiyeti | Yedek kalma, eleştiri ve grup dışı kalmaya daha duyarlıdır | Bu olaylardan daha az etkilenir |
-| Öfke/mizaç | Duygusal tepkiler daha hızlı ve yoğun olabilir | Tepkiler daha sakin ve sınırlıdır |
-| Öğrenme açıklığı | Geri bildirim ve yeni çalışma yöntemlerini daha hızlı benimser | Değişiklik ve düzeltmelere daha yavaş uyum sağlayabilir |
-| Öz güven istikrarı | Başarısızlıktan sonra güveni daha kolay toparlar | Güven dalgalanması performansa daha kolay yansır |
-| Takımcılık | Kolektif görevi ve takım arkadaşına desteği önemser | Bireysel hedef ve eyleme daha çok yönelebilir |
-| Rekabetçilik | Forma rekabetinden ve zorlu görevlerden enerji alır | Rekabet ortamı daha çok baskı yaratabilir |
-| Söz hassasiyeti | Verilen sözleri ve beklenti açıklamalarını yakından izler | Sözlerin tutulmaması daha sınırlı tepki doğurur |
+| Özellik | Kanonik anahtar | Tür | V0.1 | Yüksek değer ne anlatır? | Düşük değer ne anlatır? |
+|---|---|---|---|---|---|
+| Baskı dayanımı | `pressure_resilience` | Gizli #1 | Etkin | Baskı altında karar kalitesini daha iyi korur | Hata ve acele karar ihtimali artabilir |
+| Büyük maç dayanımı | `big_match_temperament` | Gizli #2 | Etkin | Önemli maçlarda normal düzeyini koruma eğilimi | Büyük maç stresinden daha çok etkilenebilir |
+| Tutarlılık | `consistency` | Gizli #3 | Etkin | Haftadan haftaya performans dalgalanması daha küçüktür | İyi ve kötü performans serileri daha oynaktır |
+| Sakatlık yatkınlığı | `injury_proneness` | Gizli #4 | Etkin | Sakatlanma riski daha yüksektir | Sağlık bakımından daha dayanıklıdır |
+| Profesyonellik | `professionalism` | Gizli #5 | Etkin | Antrenman, dinlenme ve yaşam disiplini daha iyidir | Yük yönetimi ve devamlılık zorlaşabilir |
+| Hırs | `ambition` | Gizli #6 | Etkin | Gelişim, forma ve hedefler için daha çok çaba gösterir | Mevcut durumla yetinme eğilimi artabilir |
+| Sadakat | `loyalty` | Gizli #7 | Etkin (motor dışı) | Kulübe ve takım arkadaşlarına bağlılık daha yüksektir | Daha iyi fırsat için ayrılma ihtimali artabilir |
+| Disiplin | `discipline` | Gizli #8 | Etkin | Talimatlara uyma ve duyguyu kontrol etme eğilimi yüksektir | Kart, tartışma veya talimat dışına çıkma riski artabilir |
+| Öfke/mizaç | `temperament` | Gizli #9 | Etkin | Duygusal tepkiler daha hızlı ve yoğun olabilir | Tepkiler daha sakin ve sınırlıdır |
+| Dışlanma hassasiyeti | `exclusion_sensitivity` | Gizli #10 | Etkin (motor dışı) | Yedek kalma, eleştiri ve grup dışı kalmaya daha duyarlıdır | Bu olaylardan daha az etkilenir |
+| Öz güven istikrarı | `confidence_stability` | Gizli #11 | Etkin (motor dışı) | Başarısızlıktan sonra güveni daha kolay toparlar | Güven dalgalanması performansa daha kolay yansır |
+| Öğrenme açıklığı | `openness_to_learning` | Gizli #12 | Etkin (motor dışı) | Geri bildirim ve yeni çalışma yöntemlerini daha hızlı benimser | Değişiklik ve düzeltmelere daha yavaş uyum sağlayabilir |
+| Paragözlük | `greed` | Gizli #13 | Pasif (V0.2) | Maaş ve maddi koşullara daha yüksek ağırlık verir | Maddi koşul dışındaki hedefleri daha çok önemseyebilir |
+| Adaptasyon | `adaptability` | Gizli #14 | Pasif (V0.2) | Yeni ülke, dil, rol ve taktik çevresine daha hızlı alışır | Değişim süreci daha uzun sürebilir |
+| Rekabetçilik | `competitiveness` | Gizli #15 | Pasif (V0.2) | Forma rekabetinden ve zorlu görevlerden enerji alır | Rekabet ortamı daha çok baskı yaratabilir |
+| Söz hassasiyeti | `promise_sensitivity` | Gizli #16 | Pasif (V0.2) | Verilen sözleri ve beklenti açıklamalarını yakından izler | Sözlerin tutulmaması daha sınırlı tepki doğurur |
+| Liderlik | `leadership` | Görünür zihinsel nitelik | Etkin | Takım arkadaşlarına güven ve yön verme kapasitesi yüksektir | Grup davranışında etkisi sınırlıdır |
+| Agresiflik | `aggression` | Görünür zihinsel nitelik | Etkin | İkili mücadeleye ve baskıya daha istekli girer | Teması ve sert mücadeleyi azaltabilir |
+| Çok yönlülük | `versatility` | Görünür teknik nitelik | Etkin | Birden çok pozisyon ve rol arasında geçişi daha kolay yapar | En iyi olduğu rol dışındaki geçişlerde verim düşebilir |
+| Takımcılık | `teamwork` (“Takım oyunu”) | Görünür zihinsel nitelik | Etkin | Kolektif görevi ve takım arkadaşına desteği önemser | Bireysel hedef ve eyleme daha çok yönelebilir |
 
-16 özellik taban gereksinimdir; yukarıdaki geniş liste ilk tasarımda 20 özellik önerir. Oyuncu oluşturucu tüm özellikleri üretir. İlk sürümde davranış kalibrasyonu en yüksek etkili 16 özellikte tamamlanabilir; kalanları geriye uyumlu şekilde pasif veya düşük etkili tutmak mümkündür.
+**Sayım (kesin, `SOZLUK_ARAYUZ.md` A.2 ile aynı):** 16 saklanan gizli özellik (V0.1’de 12 etkin + 4 pasif) + yukarıdaki 4 görünür nitelik (+ görünür `determination`, Kararlılık; karakter davranışında “gerideyken çaba” olarak kullanılır). Türetilmiş ve saklanmayan alanlar: **Kart eğilimi** `card_tendency = 1 + 19 × clip(0,60 × (1 − N(Disiplin)) + 0,40 × N(Öfke), 0, 1)` (1–20) ve **Tecrübe** `experience` (kariyer maç sayısından; V0.1 pasif). Eski “en az 16 / 20 öneri / 16 etkin” ifadeleri bu tabloyla değiştirildi. Oyuncu oluşturucu 16 gizli alanın hepsini üretir.
 
 ### 3.2 Kullanılan alanlar
 
 | Özellik | Maç | Antrenman | Moral | Transfer | Sözleşme | Soyunma odası |
 |---|---|---|---|---|---|---|
-| Baskı yönetimi | Baskı altı karar ve hata olasılığı | Maç analizi geri bildirimine dayanma | Kritik hata sonrası güven kaybı | Büyük maç rolü beklentisi | Önemli maç primi ilgisi | Baskı altındaki takım arkadaşına destek |
+| Baskı dayanımı | Baskı altı karar ve hata olasılığı | Maç analizi geri bildirimine dayanma | Kritik hata sonrası güven kaybı | Büyük maç rolü beklentisi | Önemli maç primi ilgisi | Baskı altındaki takım arkadaşına destek |
 | Büyük maç dayanımı | Yüksek önem katsayılı maçlarda istikrar | Maç hazırlığına tepki | Önemli maç sonucu moral değişimi | Prestijli kulübe/maça ilgi | Başarı primi tercihi | Kritik maç öncesi grup davranışı |
 | Tutarlılık | Maç performans varyansı | Haftalık çalışma istikrarı | Form dalgalanmasını yumuşatma | Scout performans değerlendirmesi | Düzenli oynama beklentisi | Takımın istikrar algısı |
 | Sakatlık yatkınlığı | Sakatlık olasılık girdisi | Yük sonrası sakatlık riski | Uzun sakatlıkta moral kaybı | Sağlık raporunda risk | Sözleşme süresi ve sağlık şartları | Uzun sakatlığın grup etkisi |
@@ -107,26 +109,31 @@ Formüller simülasyon bileşenleri için başlangıç değerleridir. Maç motor
 
 ### 4.1 Baskı altındaki karar
 
-`BaskıKoruma = 0,60 × BaskıYönetimi + 0,25 × ÖzGüvenİstikrarı + 0,15 × BüyükMaçDayanımı`
+Motor yalnız baskı dayanımını okur (`MAC_MOTORU.md` §4.5 ve §6.4):
 
-Özellikler 0–1’e çevrildikten sonra, rakip baskısı ve maç önemiyle etkileştirilir. Düşük değer, hata olasılığını artırabilir; her baskılı pozisyonda hata yaptırmaz.
+`b_p = 0,12 × (1 − N(BaskıDayanımı))` → 0 (20 değer) … 0,12 (1 değer); baskı kaynaklı hata cezası ölçeği.
+`B_personality` içinde: `− b_pressure(a) × (1 − N(BaskıDayanımı))` (fayda ölçeği; gizli özellik katkılarının toplamı ±0,15 ile sınırlı).
+
+Değişkenler: `N(BaskıDayanımı)` ∈ [0,1]; rakip baskısı `Pressure` ∈ [0,1] motor içinde ayrıca hesaplanır. Eski bileşik formül (`0,60×BY + 0,25×ÖGİ + 0,15×BMD`) kaldırıldı: büyük maç dayanımı §4.2’de zaten sayılıyordu (çift sayım). Öz güven istikrarı motora doğrudan girmez; kötü performans sonrası `teamState.confidence` düşüşünü `× (1 − 0,5 × N(ÖzGüvenİstikrarı))` ile ölçekler ve oradan K4 mental çarpanına (±%4) yansır. Düşük değer hata olasılığını artırabilir; her baskılı pozisyonda hata yaptırmaz.
 
 ### 4.2 Büyük maç etkisi
 
-`MaçÖnemi = 0–1`
-`BüyükMaçDesteği = (BüyükMaçDayanımı - 0,5) × MaçÖnemi × 0,06`
+`MaçÖnemi` = `environment.matchImportance` ∈ [0,1]
+`b_m = 0,06 × (N(BüyükMaçDayanımı) − 0,5) × MaçÖnemi` → −0,03 … +0,03
 
-Bu katkı oyuncunun zihinsel istikrarına uygulanabilecek küçük bir düzeltme önerisidir. Etkinin 1–20 nitelik ölçeğinde ±0,5 puanı aşmaması hedeflenir.
+Bu katkı oyuncunun mental/uygulama çarpanına eklenen merkezli bir düzeltmedir (`MAC_MOTORU.md` §4.5 ile aynı). En fazla ±%3’tür, K4 mental kanalının (±%4) içinde kalır ve birleşik tavandan (0,90–1,10) geçer. Ortalama oyuncu (N = 0,5) ve önemsiz maç (MaçÖnemi = 0) için etki tam sıfırdır.
 
 ### 4.3 Tutarlılık ve varyans
 
-`PerformansVaryansı = TemelVaryans × (1,25 - 0,50 × Tutarlılık)`
+`σ_ε = 0,08 × (1,25 − 0,50 × N(Tutarlılık))` → 0,10 (tutarlılık 1) … 0,06 (tutarlılık 20)
 
-`Tutarlılık` 0–1 aralığındadır. Yüksek tutarlılık kötü formu silmez; maçtan maça rastlantısal sapmayı azaltır. Düşük tutarlılık oyuncunun iyi maç oynayamayacağı anlamına gelmez.
+`TemelVaryans = 0,08` (K7). `N(Tutarlılık)` ∈ [0,1]. Yüksek tutarlılık kötü formu silmez; maçtan maça rastlantısal sapmayı azaltır. Düşük tutarlılık oyuncunun iyi maç oynayamayacağı anlamına gelmez.
 
 ### 4.4 Antrenman verimi
 
-`NetAntrenmanVerimi = TemelVerim × (0,75 + 0,50×Profesyonellik) × (0,85 + 0,30×ÖğrenmeAçıklığı) × Devamlılık`
+`NetAntrenmanVerimi = TemelVerim × (0,75 + 0,50×N(Profesyonellik)) × (0,85 + 0,30×N(ÖğrenmeAçıklığı)) × Devamlılık`
+
+(Çarpan aralıkları: profesyonellik 0,75–1,25; öğrenme açıklığı 0,85–1,15.)
 
 - `Devamlılık`, katılım, dinlenme ve yükten hesaplanır; 0–1.
 - Profesyonellik yüksek oyuncu aynı seans süresinden daha fazla kazanım alabilir.
@@ -138,7 +145,7 @@ Bu katkı oyuncunun zihinsel istikrarına uygulanabilecek küçük bir düzeltme
 
 `ΔMoral = OlayAğırlığı × Hassasiyet × ZamanAzaltımı × Güven`
 
-`Hassasiyet = 0,70 + 0,60 × DışlanmaHassasiyeti`
+`Hassasiyet = 0,70 + 0,60 × N(DışlanmaHassasiyeti)` → 0,70–1,30
 
 - `OlayAğırlığı` olay türüne göre örneğin -8…+8.
 - `ZamanAzaltımı`, eski olayların etkisini haftalık olarak küçültür.
@@ -154,7 +161,8 @@ Oyuncu bir teklifin değerini tek bir maaş rakamına göre değerlendirmez.
 
 `MaaşUyumu = clip(1 - |TeklifMaaşı - Beklenti| / max(Beklenti, 1), 0, 1)`
 
-- Paragözlük, maaş ve imza parasının ağırlığını 0,30’dan en fazla 0,45’e çıkarabilir.
+- Paragözlük, maaş ve imza parasının ağırlığını 0,30’dan en fazla 0,45’e çıkarabilir: `w_maaş = 0,30 + 0,15 × N(Paragözlük)` (diğer ağırlıklar oransal küçülür). **V0.1’de paragözlük pasif: `w_maaş = 0,30` sabit.**
+- `SadakatUyumu` (0–1) mevcut kulüp için `N(Sadakat)`, başka kulüp için `1 − 0,5 × N(Sadakat)` alınır (V0.1 etkin).
 - Sadakat, mevcut kulüpte kalma değerini yükseltebilir.
 - Hırs ve büyük maç dayanımı, üst seviye rekabet ve kupa hedeflerine ağırlık verir.
 - Adaptasyon, yabancı dil ve farklı futbol kültürüne geçiş maliyetini azaltır.
@@ -164,17 +172,26 @@ Oyuncu bir teklifin değerini tek bir maaş rakamına göre değerlendirmez.
 
 Karakter modülünün önerdiği davranış girdisi:
 
-`DisiplinRiski = 0,45×Agresiflik + 0,35×(1-Disiplin) + 0,20×Öfke`
+Karakter modülü motora üç girdi verir; her biri ayrı terimdir (çift sayım yok):
 
-Bu değer doğrudan kart olasılığı değildir. Hakem eğilimi, mücadele türü, oyuncunun müdahale niteliği ve maç durumu maç motorunda hesaba katılır. Yüksek agresiflik başarılı top kazanma davranışını da artırabilir.
+| Girdi | Ölçek | Motor kullanımı |
+|---|---|---|
+| `N(Agresiflik)` (görünür nitelik) | [0,1] | Faul lojiti `+0,75 × Aggression`, kart lojiti `+0,70 × N(agresiflik)` (`MAC_MOTORU.md` §7.11, K7) |
+| `N(Disiplin)` | [0,1] | Faul lojiti `−0,70 × N(disiplin)` |
+| `KartEğilimi` (türetilmiş, saklanmaz) | 1–20 | `card_tendency = 1 + 19 × clip(0,60 × (1 − N(Disiplin)) + 0,40 × N(Öfke), 0, 1)`; kart lojitinde `+0,90 × N(kart_eğilimi)` (K7: `P_sarı|faul = σ(−1,85 + 1,20·Tehlike + 0,90·N(kart_eğilimi) + 0,70·N(agresiflik) + 0,80·HakemKatılığı − 0,60·AvantajOynandı)`, Tehlike ve Hakem [0,1]) |
+
+Ortalama oyuncu (disiplin 11, öfke 9) için kart eğilimi ≈ 9,6. Eski `DisiplinRiski = 0,45×Agresiflik + 0,35×(1−Disiplin) + 0,20×Öfke` kaldırıldı: agresiflik K7 lojitinde ayrıca bulunduğu için iki kez sayılıyordu. Bu girdiler doğrudan kart olasılığı değildir; hakem, mücadele türü ve maç durumu motorda hesaba katılır. Yüksek agresiflik başarılı top kazanma davranışını da artırabilir.
 
 ### 4.8 Sakatlık riski girdisi
 
-`RiskGirdisi = SakatlıkYatkınlığı × YükEtmeni × YorgunlukEtmeni × TemasEtmeni`
+Karakter modülü yalnız toplamsal lojit terimini sağlar; sakatlık olasılığının biçimi `MAC_MOTORU.md` §10.2’dir:
 
-- `YükEtmeni` antrenman ve maç yükünden gelir.
-- `YorgunlukEtmeni` kondisyon ve toparlanma durumuna bağlıdır.
-- `TemasEtmeni` maç içindeki temas ve müdahale bağlamını temsil eder.
+`P_sakatlık,10dk = σ(−7,0 + 0,025·Yük + 0,90·N(SakatlıkYatkınlığı) + 0,65·Yorgunluk + 0,40·TemasRiski − 0,75·N(SakatlanmaDayanıklılığı))`
+
+- `N(SakatlıkYatkınlığı)` ∈ [0,1] (gizli #4); `N(SakatlanmaDayanıklılığı)` ∈ [0,1] (görünür fiziksel `injury_resistance`); `Yorgunluk = 1 − kondisyon/100` ∈ [0,1]; `TemasRiski` ∈ [0,1]; `Yük` motor içi normalize birim.
+- Yatkınlık 1 → 20: oran ≈ e^0,90 ≈ ×2,46 (düşük olasılık bölgesinde risk ≈ 2,4 kat).
+- Antrenman sakatlığı aynı toplamsal yapıyı kullanır (antrenman yükü ve antrenman temas riskiyle); eski çarpımsal `SY × Yük × Yorgunluk × Temas` biçimi kaldırıldı.
+- Yüksek pres + yüksek tempo planı 4–6 hafta sürdürülürse sakatlık riski +%20 (K5; `TAKTIK.md` §14.0).
 - Formül risk girdisidir; sakatlık kesinliği değildir.
 - Profesyonellik toparlanma davranışını iyileştirebilir, yatkınlığı silmez.
 - Tekrarlanan sakatlığın yatkınlığı kalıcı artırıp artırmayacağı ayrı sakatlık sistemi ayarıdır; başlangıç önerisi olarak en fazla küçük ve geçici doku riski eklenir.
@@ -188,7 +205,7 @@ Arketipler, oyuncu üretimini çeşitlendirmek için kullanılan ağırlık merk
 | Arketip | Özellik eğilimi | Muhtemel davranış |
 |---|---|---|
 | Düzenli profesyonel | Profesyonellik, disiplin, tutarlılık yüksek | Antrenman ve maç hazırlığı dengeli |
-| Büyük gün oyuncusu | Büyük maç dayanımı, baskı yönetimi yüksek | Önemli maçta performansını koruma |
+| Büyük gün oyuncusu | Büyük maç dayanımı, baskı dayanımı yüksek | Önemli maçta performansını koruma |
 | Hırslı yükselen | Hırs, rekabetçilik yüksek; sabır düşük olabilir | Süre ve gelişim fırsatı ister |
 | Sadık kulüp insanı | Sadakat, takımcılık ve söz hassasiyeti yüksek | Kulüp projesine uzun süre bağlı kalabilir |
 | Soyunma odası lideri | Liderlik, takımcılık, profesyonellik yüksek | Grup uyumuna olumlu katkı sunabilir |
@@ -239,7 +256,7 @@ CA, oyuncunun futbol niteliklerinden türetilen mevcut yetenek toplamıdır. Kar
 
 | Özellik | Oyuncu A: Sakin düzenleyici | Oyuncu B: Hırslı ama kırılgan |
 |---|---:|---:|
-| Baskı yönetimi | 17 | 8 |
+| Baskı dayanımı | 17 | 8 |
 | Büyük maç dayanımı | 15 | 10 |
 | Öz güven istikrarı | 16 | 7 |
 | Hırs | 12 | 18 |
@@ -281,7 +298,7 @@ CA, oyuncunun futbol niteliklerinden türetilen mevcut yetenek toplamıdır. Kar
 | Öğrenme açıklığı | 16 | 10 |
 | Hırs | 15 | 13 |
 | Devamlılık | %94 | %78 |
-| Aylık antrenman verimi çarpanı | 1,18 | 0,82 |
+| Aylık antrenman verimi çarpanı (§4.4, N ölçekli) | 1,22 | 0,72 |
 
 - E aynı dönemde daha fazla verimli antrenman dakikası tamamlar.
 - F daha düşük verim gösterse de maç tecrübesi ve doğru bireysel planla gelişebilir.
@@ -451,16 +468,22 @@ Motorun okuyacağı uyum girdileri:
 - Hata sonrası takım arkadaşına destek davranışı.
 - Birlikte uygulanan taktik alt olgunluğu.
 
-Örnek, ölçülü katsayı hedefleri:
+Uyum çarpanı (K4, ±%4):
 
-| Uyum aralığı | Pas bağlantısı düzeltmesi | Pozisyon çakışması düzeltmesi |
+`Chemistry = 0,96 + 0,08 × S(Uyum)`  →  0,96 (Uyum 0) … 1,00 (Uyum 50) … 1,04 (Uyum 100)
+
+- `S(Uyum) = Uyum/100` ∈ [0,1]; `Uyum` = §8.3 takım uyumu, motora `teamState.cohesion` (0–100) olarak gider.
+- Motor ilişki girdisi `relationshipVector` 0–100’dür; §8.1’in −100…+100 ilişki değeri `(r + 100)/2` ile dönüştürülür.
+- Eski motor aralığı 0,92–1,08 idi; K4 ile 0,96–1,04’e indirildi (`MAC_MOTORU.md` §8.9 düzeltmesi `SOZLUK_ARAYUZ.md` D-21’de işaretli).
+
+| Uyum aralığı | Chemistry (pas bağlantısı / koordinasyon) | Pozisyon çakışması riski |
 |---|---:|---:|
-| 0–24 | -%2,0…-%4,0 | +%2,0…+%4,0 çakışma riski |
-| 25–49 | -%1,0…-%2,0 | +%1,0…+%2,0 |
-| 50–74 | -%0,5…+%0,5 | -%0,5…+%0,5 |
-| 75–100 | +%0,5…+%2,0 | -%1,0…-%2,0 |
+| 0–24 | 0,960–0,979 (−%4,0…−%2,1) | +%4,0…+%2,1 |
+| 25–49 | 0,980–0,999 (−%2,0…−%0,1) | +%2,0…+%0,1 |
+| 50–74 | 1,000–1,019 (0…+%1,9) | 0…−%1,9 |
+| 75–100 | 1,020–1,040 (+%2,0…+%4,0) | −%2,0…−%4,0 |
 
-Bunlar pasın veya şutun kesin sonucuna uygulanmaz; uyum girdisi motorun uygun eylem aşamasında kullanılır. Toplam takım uyumu düzeltmesinin tek bir eyleme etkisi ±%4 ile sınırlandırılmalıdır.
+Bunlar pasın veya şutun kesin sonucuna uygulanmaz; uyum karar koordinasyonu, destek mesafesi ve pas alıcısı algısında kullanılır. Uyum, form ve moral çarpanlarının çarpımı birleşik tavandan geçer (`M_toplam` 0,90–1,10; §2.2).
 
 ### 8.5 Liderlik, hiyerarşi ve gruplar
 
@@ -495,10 +518,10 @@ Bir maçlık performans, oyuncunun olağan düzeyi etrafında dağılım göster
 
 `MaçSapması ~ Normal(0, σ)`
 
-`σ = TemelDalgalanma × (1,25 - 0,50×Tutarlılık) × MaçBağlamı`
+`σ = 0,08 × (1,25 − 0,50 × N(Tutarlılık))` → 0,10…0,06 (K7; `MAC_MOTORU.md` §4.5 ile aynı)
 
 - Ortalama sapma 0’dır; iyi ve kötü gün olasılığı dengelidir.
-- Büyük maç dayanımı, yalnızca yüksek maç öneminde `MaçBağlamı` üzerinden sapmayı küçültür.
+- Eski `MaçBağlamı` çarpanı kaldırıldı (= 1): büyük maç dayanımı yalnız §4.2 `b_m` ortalama kaymasıyla etki eder; varyansı ayrıca küçültmez (çift sayım önlendi).
 - Baskı yönetimi, baskı altındaki olayları etkiler; tüm performans puanını sabit artırmaz.
 - Sonuç ve takım puanı formun tek kaynağı değildir. Oynanan pozisyon, rakip zorluğu, rol ve olay kalitesi dikkate alınır.
 - Maç puanı karakter özelliklerinin tamamını ölçmez; savunma işi yapan oyuncu şut katkısı az diye otomatik düşük form almaz.
@@ -521,12 +544,12 @@ Form özeti:
 
 `Form10 = 0,25×M1 + 0,18×M2 + 0,15×M3 + …`
 
-En yeni maç daha yüksek ağırlık alır; toplam ağırlık 1’e normalize edilir. Sakatlık veya çok kısa süreli maçlar düşük ağırlıkla hesaba katılır.
+En yeni maç daha yüksek ağırlık alır; toplam ağırlık 1’e normalize edilir. Sakatlık veya çok kısa süreli maçlar düşük ağırlıkla hesaba katılır. `Form10` 0–100 ölçeğindedir (maç puanları 0–100’e çevrilerek); motora giden `form` (1–20) = `1 + 19 × Form10/100`. Kalıcı kayıt `formHistory`, motor girdisi `form` adını taşır (`SOZLUK_ARAYUZ.md` C.3).
 
 ### 9.3 Formun etkileri
 
 - Formun maç performansına etkisi sınırlı ve geçici olmalıdır.
-- Önerilen üst sınır: oyuncunun karar/öz güven bağlamında ±%3–5.
+- Üst sınır (K4, bağlayıcı): `FormFactor = 0,96 + 0,08 × N(form)` → 0,96–1,04 (±%4); `N(form)` = (form − 1)/19 ∈ [0,1]. Eski “±%3–5” ve motorun eski 0,94–1,06 aralığı yerine geçer; uyum ve moral çarpanlarıyla birlikte birleşik tavandan geçer.
 - Form antrenman gelişimini doğrudan artırmaz.
 - Yüksek tutarlılık form çan eğrisini daraltır.
 - Öz güven istikrarı, kötü formun güveni ne kadar düşürdüğünü etkiler.
@@ -551,8 +574,22 @@ Profesyonellik, eğitim ve toparlanma süreçlerine devamlılık verir. Etkisi s
 
 `EtkinGelişim = AntrenmanKalitesi × AntrenörKalitesi × Devamlılık × KarakterKatsayısı × PotansiyelPayı`
 
-`KarakterKatsayısı = 0,75 + 0,50×Profesyonellik`
+`KarakterKatsayısı = 0,75 + 0,50×N(Profesyonellik)` → 0,75–1,25
 `PotansiyelPayı = clip((PA-CA)/25, 0,15, 1)`
+
+**Gelişim takvimi (K9, bağlayıcı):** sezon 46 haftalık çerçevedir, fakat antrenman gelişimi yalnız **1–38. haftalarda (38 aktif hafta)** işler; 39–46 tatildir ve gelişim üretmez. Yıllık gelişim hedefleri (yaş eğrisi, CA artışı) **aynen korunur**; bu yüzden haftalık katsayılar **× 46/38 = × 1,21** yukarı ölçeklenir. Formül: `HaftalıkKatsayı_yeni = HaftalıkKatsayı_eski × 46/38`, `Yıllık = HaftalıkKatsayı_yeni × 38 = HaftalıkKatsayı_eski × 46` (değişmez). “Sezonluk (~46 hafta)” ifadeleri “38 aktif hafta” olarak okunur.
+
+Yeniden hesaplanmış örnek tablo (haftalık CA artışı; kaynak örnekler `TASARIM.md` G.3 iyi koşul tablosu, temel katsayı 0,08 → 0,08 × 1,21 ≈ 0,097):
+
+| Oyuncu | Eski haftalık ΔCA (46 h) | Yeni haftalık ΔCA (×1,21) | Yıllık ΔCA (yeni × 38) | Eski yıllık (eski × 46) |
+|---|---:|---:|---:|---:|
+| 17 yaş, CA 55, PA 80, A takımda %30 süre | 0,154 | 0,186 | ≈ +7,1 | ≈ +7,1 |
+| 19 yaş, ikinci ligde kiralık, %70 süre | 0,146 | 0,177 | ≈ +6,7 | ≈ +6,7 |
+| 19 yaş, birinci ligde %10 süre | 0,099 | 0,120 | ≈ +4,6 | ≈ +4,6 |
+| 23 yaş, CA 66, PA 72 (PA payı 0,3) | 0,034 | 0,041 | ≈ +1,6 | ≈ +1,6 |
+| 28 yaş, potansiyelinde | ≈ 0 | ≈ 0 | 0 … −0,5 | 0 … −0,5 |
+
+Senaryo 3’teki “12 ay sonraki CA farkı 3–7 puan” yıllık hedeftir ve değişmez. Aylık gösterimde aktif ay ≈ 8,8 (38 hafta / 4,33); tatil haftalarında “aylık verim” gösterilmez.
 
 - PA’ya yaklaştıkça artış yavaşlar.
 - Profesyonellik yüksek oyuncunun potansiyeli aşma imkânı yaratmaz.
@@ -669,7 +706,7 @@ Dünya simülasyonunun her sezon başında şu denge hesabını çalıştırmas�
 
 `YeniÜretim = EmekliOlan + KalıcıAyrılan + HedefeGöreEksikOyuncu`
 
-- Her kulübün hedef profesyonel kadro büyüklüğü 23–28 oyuncu aralığında tutulabilir.
+- Her kulübün hedef profesyonel kadro büyüklüğü V0.1’de 20–24 oyuncudur (ort. 22; K8). Daha büyük kadrolar (23–28) sonraki sürümlerde çok yarışmalı ligler için açılabilir.
 - Akademi oyuncuları ve sözleşmesiz oyuncular profesyonel toplamdan ayrı izlenir.
 - Yaş grubu başına nüfus, 15–20 sezon simülasyonunda gözlemlenir.
 - Oyuncu üretimi, emeklilikleri birebir aynı sezonda kopyalamaz; 2–3 sezonluk hareketli ortalama kullanır.
@@ -702,7 +739,7 @@ Dağılım bütün özellikler için aynı olmak zorunda değildir. Örneğin sa
 
 | Özellik | Ortalama | Standart sapma | Üretim notu |
 |---|---:|---:|---|
-| Baskı yönetimi | 10,5 | 3,0 | Büyük maç deneyimiyle zaman içinde gelişebilir |
+| Baskı dayanımı | 10,5 | 3,0 | Büyük maç deneyimiyle zaman içinde gelişebilir |
 | Büyük maç dayanımı | 10,0 | 3,0 | Deneyim ve bireysel fark geniş |
 | Tutarlılık | 11,0 | 2,8 | Orta değer çevresinde dar dağılım |
 | Sakatlık yatkınlığı | 10,0 | 3,0 | Yüksek değer risk anlamına gelir |
@@ -729,12 +766,12 @@ Aşağıdaki farklar ülke veya kulüp sabiti değildir; rol dağılımı için 
 
 | Pozisyon grubu | Görece yüksek üretilebilen özellikler | Dikkat |
 |---|---|---|
-| Kaleci | Baskı yönetimi, tutarlılık, profesyonellik | Liderlik olasılığı hafif artabilir |
+| Kaleci | Baskı dayanımı, tutarlılık, profesyonellik | Liderlik olasılığı hafif artabilir |
 | Stoper | Disiplin, profesyonellik, tutarlılık | Agresiflik ve öfke birbirinden bağımsız |
 | Bek | Hırs, dayanıklılığa çalışma isteği, adaptasyon | Çok yönlülük rol geçmişine bağlı |
 | Merkez orta saha | Öğrenme açıklığı, takımcılık, tutarlılık | Liderlik pozisyon nedeniyle otomatik yüksek olmaz |
 | Kanat | Hırs, rekabetçilik, öz güven dalgalanması | Paragözlük ve hassasiyet sabitlenmez |
-| Forvet | Hırs, baskı yönetimi çeşitliliği, rekabetçilik | Yüksek skorcu olmak yüksek öfke anlamına gelmez |
+| Forvet | Hırs, baskı dayanımı çeşitliliği, rekabetçilik | Yüksek skorcu olmak yüksek öfke anlamına gelmez |
 
 Pozisyon üretim eğilimi özelliğe en fazla ±0,5 ortalama puan ekler; karakter dağılımını tek tipe dönüştürmez.
 
@@ -777,7 +814,7 @@ Rapor “oyuncunun karakteri kesin böyledir” diliyle verilmez. Örnek: “Son
 
 | Sistem | Okuyacağı karakter verisi | Üreteceği sonuç |
 |---|---|---|
-| Maç motoru | Baskı yönetimi, büyük maç dayanımı, tutarlılık, agresiflik, disiplin, takımcılık, öz güven istikrarı | Davranış olasılığı ve karar girdileri |
+| Maç motoru | `hiddenTraits` (V0.1 etkin olanlar): baskı dayanımı, büyük maç dayanımı, tutarlılık, sakatlık yatkınlığı, profesyonellik, hırs, disiplin, türetilmiş kart eğilimi (disiplin + öfke); görünür nitelik olarak agresiflik, liderlik, kararlılık, takım oyunu. Öz güven istikrarı motora doğrudan değil `teamState.confidence` üzerinden girer | Davranış olasılığı ve karar girdileri (`MAC_MOTORU.md` §4.5 ölçekli formüller) |
 | Antrenman | Profesyonellik, hırs, öğrenme açıklığı, disiplin, sakatlık yatkınlığı | Katılım, verim ve yük toleransı |
 | Moral | Süre beklentisi, dışlanma hassasiyeti, öz güven, söz hassasiyeti | Olay sonrası moral değişim katsayısı |
 | Transfer | Hırs, sadakat, adaptasyon, paragözlük, büyük maç dayanımı | Teklif tercih ağırlıkları |
@@ -811,7 +848,7 @@ Karakter sistemi bu sonuçları diğer sistemler adına karara bağlamaz. Örne�
 | Ölçüm | Tasarım hedefi |
 |---|---:|
 | Karakter özelliklerinin maçta tek başına oluşturduğu beklenen performans farkı | CA eşit oyuncular arasında çoğu maçta küçük; ±0,3–0,7 maç puanı bandı |
-| Karakter kaynaklı tek eylem düzeltmesi | Genel olarak ±%5’in altında |
+| Karakter kaynaklı tek eylem düzeltmesi | Gizli özellik fayda katkıları toplamı ±0,15 (motor §6.4); çarpan kanalında büyük maç ±%3, form/uyum/moral her biri ±%4, birleşik tavan 0,90–1,10 (K4) |
 | Moral değişimi | Olağan olay başına 1–8 puan |
 | Huzursuzluk gelişimi | Tek bir yedek maçla transfer talebi oluşmamalı |
 | İlişki grafı güncellemesi | Maç/antrenman/olay sonrası kademeli; günlük ani sıçrama yok |
@@ -825,7 +862,7 @@ Karakter sistemi bu sonuçları diğer sistemler adına karara bağlamaz. Örne�
 
 İlk oynanabilir sürümde:
 
-- 16 temel karakter özelliği etkin kullanılabilir; tasarım tablosundaki diğer özellikler veri uyumunu koruyacak şekilde eklenebilir.
+- 16 gizli karakter özelliğinin tamamı üretilir ve saklanır; bunlardan **12’si etkin** (baskı dayanımı, büyük maç dayanımı, tutarlılık, sakatlık yatkınlığı, profesyonellik, hırs, sadakat, disiplin, öfke/mizaç, dışlanma hassasiyeti, öz güven istikrarı, öğrenme açıklığı), **4’ü pasif** (paragözlük, adaptasyon, rekabetçilik, söz hassasiyeti; V0.1 formüllerinde N = 0,5). Liderlik, agresiflik, çok yönlülük, takım oyunu ve kararlılık görünür nitelik olarak etkindir. Her etkin özelliğin yönlü testi `SOZLUK_ARAYUZ.md` A.2’de adlandırılmıştır.
 - Moral bileşenleri, süre beklentisi ve teknik direktör ilişkisi çalışır.
 - Yedek kalma huzursuzluğu görüşme, şikâyet ve transfer isteği basamaklarını destekler.
 - Oyuncu ilişkileri için dostluk, rekabet, mentorluk ve liderlik kenarları bulunur.

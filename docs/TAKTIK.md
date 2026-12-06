@@ -37,6 +37,20 @@ Taktik planı, maç başlamadan önce sürümlenmiş ve doğrulanmış bir `Takt
 | Takım dengesi/akışkanlığı | Takım dizilişinden türetilir | Hatlar arası destek ve görev dağılımı göstergesi; 0–100 |
 | Aktif maç durumu | Maç motoru | Skor, dakika, kart, kondisyon ve saha koşulları gibi bağlam |
 
+**`TacticsInput` alan yolları (kanonik; `docs/SOZLUK_ARAYUZ.md` B.1a, B.2, B.3, C.1):** taktik paketi motor girdisinde `MatchInput.homeTeam.tactics` / `awayTeam.tactics` altına girer.
+
+| Girdi | `TacticsInput` yolu | Tip |
+|---|---|---|
+| Hücum / savunma dizilişi | `tactics.attacking_shape[11]`, `tactics.defending_shape[11]` | `{slot_id, x, y, koridor}`; x, y ∈ [0,100] → motor §5.4 \(P_i^{att}\), \(P_i^{def}\) |
+| Oyuncu rolü ve görevi | `tactics.role_assignments[].role_id`, `.duty` | enum (§4.1–4.2) → motor \(R_i\) |
+| Takım talimatları | `tactics.team.<alan>` | `{raw, value}` (§5.2) |
+| Oyuncu talimatları | `tactics.players[playerId].<alan>` | enum/override (§6) |
+| Markaj | `tactics.team.marking_scheme`, `tactics.marking_plan[]` | enum + liste (§7) |
+| Duran toplar | `tactics.set_pieces.*` | alt şema (§8.6) |
+| Maç içi kurallar | `tactics.substitution_rules[]` → `MatchInput.homeTeam.benchPlan` | kural listesi (§9.2) |
+| Olgunluk / uygunluk | `tactics.tactical_maturity_snapshot`, `role_assignments[].role_fit`, `.position_familiarity` | 0–100 |
+| Sürüm | `tactics.version` (paket), `formationVersion` (motor kopyası) | tam sayı |
+
 ### 2.2 Motorun geri bildirim alanları
 
 Maç motoru, taktik arayüzüne en az şu olay etiketlerini döndürür:
@@ -60,7 +74,8 @@ Motor, taktik arayüzüne nihai gol olasılığını veya maç sonucunu tek bir 
 - Motor parametreleri 0–1, -1–1 veya açıkça adlandırılmış kategorilerle aktarılır.
 - Takım talimatı ham değeri ile motorun normalize edilmiş değeri birlikte kaydedilir.
 - Parametre sürüm numarası maç kaydında tutulur. Eski maç, o maçta kullanılan taktik sürümüyle tekrar açıklanabilir.
-- Eksik veya geçersiz talimat için güvenli varsayılan kullanılır; maçın başlaması engellenmeden kullanıcıya uyarı gösterilir.
+- Eksik veya geçersiz talimat için güvenli varsayılan kullanılır; maçın başlaması engellenmeden kullanıcıya uyarı gösterilir. Varsayılanlar §5.2 ve §6 tablolarındaki "Varsayılan" sütunudur; **her kayıtlı pakette `version`, her talimat için `raw`, `value` ve dönüştürme sürümü (`conversion_version`) zorunludur.**
+- Ölçek dönüşümleri tek tiptir: 0–100 kaydırıcı → [0,1] için `value = raw/100`; yön bildiren kaydırıcı → [−1,1] için `value = (raw − 50)/50`; üç seçenekli kategoriler → {0; 0,5; 1} veya {−1; 0; 1}. Oyuncu nitelikleri formüllerde `N(a) = (a − 1)/19`, 0–100 göstergeler `S(x) = x/100` ile girer.
 - Uygunluğu düşük oyuncu otomatik olarak kadrodan çıkarılmaz. Taktik ekranı etkisini görünür kılar; son tercih teknik direktöre aittir.
 
 ## 3. Taktik paketi veri yapısı
@@ -80,8 +95,8 @@ Bir taktik paketi, tek takım için maç öncesi planın tamamıdır. Paket; iki
 | `defending_shape` | Konum listesi | 11 oyuncu yuvası; kaleci dahil |
 | `slot_mapping` | Oyuncu kimliği listesi | Her maçta ilk 11 ile eşlenir |
 | `role_assignments` | Rol/görev listesi | Her saha oyuncusu için ayrı |
-| `team_instructions` | Ayar haritası | Her talimatın ham değeri ve modu |
-| `player_instructions` | Oyuncu kimliğine bağlı liste | Oyuncu başına sıfır veya daha çok ayar |
+| `team_instructions` | Ayar haritası | Her talimatın `raw`, `value`, `conversion_version` alanları; motor yolu `tactics.team` |
+| `player_instructions` | Oyuncu kimliğine bağlı liste | Oyuncu başına sıfır veya daha çok ayar; motor yolu `tactics.players[playerId]`; boş alan takım/rol varsayılanını devralır |
 | `marking_plan` | Eşleşme listesi | Alan, oyuncu veya karma |
 | `set_pieces` | Rutin listesi | Hücum ve savunma varyantları |
 | `substitution_rules` | Kural listesi | Otomatik değişiklik tetikleyicileri |
@@ -142,57 +157,63 @@ Rol, oyuncunun top ve rakip hareketlerine göre hangi davranışları aradığı
 
 ### 4.1 Görev seviyeleri
 
-| Görev | Hücum davranışı | Topsuz davranış | Tipik bedel |
-|---|---|---|---|
-| Koruma | Daha az ileri koşu, güvenli pas | Alanını terk etmez, geçişte geride kalır | Hücumda daha az oyuncu |
-| Destek | Pas seçeneği olur, duruma göre ileri çıkar | Hatlar arasında bağlantı sağlar | Rol davranışı daha az keskinleşir |
-| İleri | Daha sık koşu, riskli pas/şut tercihleri | Önde baskı veya hücum dönüşü | Arkada boşluk ve daha yüksek yük |
+| Görev | `duty` anahtarı | Hücum davranışı | Topsuz davranış | Tipik bedel |
+|---|---|---|---|---|
+| Koruma | `defend` | Daha az ileri koşu, güvenli pas | Alanını terk etmez, geçişte geride kalır | Hücumda daha az oyuncu |
+| Destek | `support` | Pas seçeneği olur, duruma göre ileri çıkar | Hatlar arasında bağlantı sağlar | Rol davranışı daha az keskinleşir |
+| İleri | `attack` | Daha sık koşu, riskli pas/şut tercihleri | Önde baskı veya hücum dönüşü | Arkada boşluk ve daha yüksek yük (90. dk kondisyonu ≈ −3…−5 puan, §14.0) |
 
-Kaleci görevleri “savunma”, “denge” ve “süpürücü” olarak adlandırılır. Bunlar saha oyuncusu görevleriyle aynı hareket profilini kullanmaz.
+Kaleci görevleri “savunma” (`gk_defend`), “denge” (`gk_balance`) ve “süpürücü” (`gk_sweeper`) olarak adlandırılır. Bunlar saha oyuncusu görevleriyle aynı hareket profilini kullanmaz. Görev, motorun rol/görev vektörü \(R_i\)’ye (`MAC_MOTORU.md` §5.5, ağırlık \(w_r=0,25\)) ve \(B_{role}(a)\) fayda bonusuna (§6.2; rol+talimat toplamı ±0,35) girer.
 
 ### 4.2 Rol kataloğu
 
 Aşağıdaki adlar kurgusal ve jenerik tasarım etiketleridir. Temel futbol terimleri kullanılabilir; belirli bir oyunun rol adları birebir aktarılmaz. “Davranış kayması”, rolün varsayılan konuma ve takım talimatına göre hangi yönde farklı hareket aradığını belirtir.
 
-| Rol adı | Pozisyon | Görev | Öncelikli nitelikler | Davranış kayması |
-|---|---|---|---|---|
-| Güvenli kaleci | K | Savunma | Refleks, tutuş, pozisyon alma, karar verme | Çizgiyi korur; kısa ve risksiz dağıtır |
-| Başlatıcı kaleci | K | Denge | Pas, soğukkanlılık, görüş, karar verme | İlk pas için ceza alanı dışına yaklaşır |
-| Süpürücü kaleci | K | İleri | Hız, öngörü, pas, bire bir | Derin toplara karşı çizgisinden çıkar |
-| Sabit stoper | ST | Koruma | Markaj, kafa, pozisyon alma, güç | Merkez koridorunu ve ceza alanını tutar |
-| Öne çıkan stoper | ST | Destek | Müdahale, hızlanma, karar verme, markaj | Rakip top alıcısına öne çıkar |
-| Pasör stoper | ST | Destek | Pas, soğukkanlılık, görüş, ilk kontrol | Geriden oyun kurarken dikey pas arar |
-| Taşıyıcı stoper | ST | Destek | Top sürme, hız, denge, pas | Önünde boşluk varsa topla öne çıkar |
-| Geniş bek | B | Destek | Dayanıklılık, orta, hız, pozisyon alma | Dış koridorda çizgiye yakın kalır |
-| İleri bek | B | İleri | Hız, orta, dayanıklılık, topsuz alan | Hücumda çizgi boyunca derin koşu yapar |
-| İç bek | B | Destek | Pas, karar verme, pozisyon alma, ilk kontrol | Top takımdayken merkeze yaklaşır |
-| Koruyucu bek | B | Koruma | Markaj, müdahale, pozisyon alma, dayanıklılık | Rakip kanat tehdidine karşı geride kalır |
-| Çakışan bek | B | İleri | Hız, dayanıklılık, topsuz alan, orta | Kanat oyuncusunun dışından koşu atar |
-| Kapanan bek | B | Destek | Pozisyon alma, pas, markaj, karar verme | Topsuzken stoper hattına yaklaşır |
-| Alan tutucu orta saha | O | Koruma | Pozisyon alma, müdahale, dayanıklılık, karar verme | Merkezde savunma sigortası olarak kalır |
-| Pas istasyonu | O | Destek | Pas, ilk kontrol, soğukkanlılık, görüş | Topu alıp güvenli bağlantı kurar |
-| Derin kurucu | O | Destek | Pas, görüş, karar verme, duran top | Geriden yön değiştirir ve dikey pas dener |
-| Baskı kırıcı | O | Destek | İlk kontrol, pas, çeviklik, soğukkanlılık | Baskı altında top alıp ilk presi aşar |
-| Geçiş toplayıcı | O | Koruma | Pozisyon alma, müdahale, dayanıklılık, öngörü | Top kaybı sonrası merkezde ikinci top arar |
-| İki yönlü orta saha | O | Destek | Dayanıklılık, topsuz alan, pas, müdahale | İki ceza alanı arasında gidip gelir |
-| Ceza alanına koşucu | O | İleri | Topsuz alan, hızlanma, bitiricilik, dayanıklılık | Hücumda ikinci dalga ceza alanına girer |
-| Bağlantı oyuncusu | O | Destek | İlk kontrol, pas, karar verme, takım oyunu | Orta saha ile hücum arasında boş alana gelir |
-| Geniş oyun kurucu | K | Destek | Pas, görüş, orta, ilk kontrol | Kanatta top alıp iç koridora servis yapar |
-| Çizgi kanatçısı | K | İleri | Hız, top sürme, orta, çeviklik | Çizgiye basar ve dışarıdan orta arar |
-| İçe kat eden hücumcu | K | İleri | Top sürme, şut, hızlanma, ilk kontrol | Topu alıp iç koridora ve şut alanına yönelir |
-| Kanat destekçisi | K | Destek | Dayanıklılık, pas, orta, topsuz alan | Bekle dönüşümlü konum alır, savunmaya yardım eder |
-| Yaratıcı kanat | K | Destek | Görüş, pas, teknik, ilk kontrol | Dış koridor ile yarı alan arasında dolaşır |
-| Ön alan avcısı | H | İleri | Hız, baskı, topsuz alan, dayanıklılık | İlk pas hattına yönelir, savunmayı rahatsız eder |
-| Derin bağlantı forveti | H | Destek | İlk kontrol, pas, güç, karar verme | Topu almak için orta sahaya yaklaşır |
-| Savunma arkası koşucusu | H | İleri | Hız, hızlanma, topsuz alan, bitiricilik | Savunma çizgisinin arkasına sık koşu atar |
-| Hedef santrfor | H | Destek | Güç, kafa, sırtı dönük oyun, ilk kontrol | Uzun pası saklar ve çevresine indirir |
-| Ceza alanı bitiricisi | H | İleri | Bitiricilik, soğukkanlılık, topsuz alan | Ceza alanında son vuruş pozisyonu arar |
-| Hareketli santrfor | H | İleri | Hız, topsuz alan, çeviklik, bitiricilik | Merkezden kanada ve tekrar merkeze koşu yapar |
-| İkinci forvet | H | Destek | Pas, bitiricilik, karar verme, teknik | Ana santrforun arkasında bağlantı ve şut tehdidi olur |
-| Ön direk hücumcusu | H | İleri | Hızlanma, kafa, topsuz alan, cesaret | Ortalarda ön direğe erken koşu yapar |
-| Geri dönüş kanadı | K | Koruma | Dayanıklılık, pozisyon alma, müdahale, hız | Top kaybında bekle aynı koridora geri döner |
+Rol alanı tekil `role_assignments[].role_id` enumudur (`SOZLUK_ARAYUZ.md` B.3). Katalogda **35 rol** vardır (kaleci 3, stoper 4, bek 6, orta saha 8, kanat 6, forvet 8; eski "32 rol" sayımı hatalıydı). Her rolün kabul testi aynı kalıptadır: `role_<role_id>_shows_signature_action` — sabit seed setinde (≥ 1 000 maç) rolün "Davranış kayması" sütunundaki imza davranışı, aynı oyuncu aynı konumda varsayılan rolde oynadığında olduğundan anlamlı ölçüde (≥ +%15 göreli) daha sık görülmeli; diğer roller aynı noktada toplanmamalı (`MAC_MOTORU.md` §14.4).
 
-**Pozisyon kısaltmaları:** K: kaleci; ST: stoper; B: bek; O: merkez/ön libero/10 numara dâhil orta saha; K (rol tablosunda): kanat; H: forvet. Rol seçiminde ekran, aynı kısaltmanın kaleci ve kanat anlamlarını bağlam etiketiyle ayırır.
+| Rol adı | `role_id` | Pozisyon | Görev | Öncelikli nitelikler | Davranış kayması |
+|---|---|---|---|---|---|
+| Güvenli kaleci | `safe_goalkeeper` | K | Savunma | Refleks, tutuş, pozisyon alma, karar verme | Çizgiyi korur; kısa ve risksiz dağıtır |
+| Başlatıcı kaleci | `initiating_goalkeeper` | K | Denge | Pas, soğukkanlılık, görüş, karar verme | İlk pas için ceza alanı dışına yaklaşır |
+| Süpürücü kaleci | `sweeper_goalkeeper` | K | İleri | Hız, öngörü, pas, bire bir | Derin toplara karşı çizgisinden çıkar |
+| Sabit stoper | `fixed_centre_back` | ST | Koruma | Markaj, kafa, pozisyon alma, güç | Merkez koridorunu ve ceza alanını tutar |
+| Öne çıkan stoper | `stepping_centre_back` | ST | Destek | Müdahale, hızlanma, karar verme, markaj | Rakip top alıcısına öne çıkar |
+| Pasör stoper | `passing_centre_back` | ST | Destek | Pas, soğukkanlılık, görüş, ilk kontrol | Geriden oyun kurarken dikey pas arar |
+| Taşıyıcı stoper | `carrying_centre_back` | ST | Destek | Top sürme, hız, denge, pas | Önünde boşluk varsa topla öne çıkar |
+| Geniş bek | `wide_fullback` | B | Destek | Dayanıklılık, orta, hız, pozisyon alma | Dış koridorda çizgiye yakın kalır |
+| İleri bek | `attacking_fullback` | B | İleri | Hız, orta, dayanıklılık, topsuz alan | Hücumda çizgi boyunca derin koşu yapar |
+| İç bek | `inverted_fullback` | B | Destek | Pas, karar verme, pozisyon alma, ilk kontrol | Top takımdayken merkeze yaklaşır |
+| Koruyucu bek | `protective_fullback` | B | Koruma | Markaj, müdahale, pozisyon alma, dayanıklılık | Rakip kanat tehdidine karşı geride kalır |
+| Çakışan bek | `overlapping_fullback` | B | İleri | Hız, dayanıklılık, topsuz alan, orta | Kanat oyuncusunun dışından koşu atar |
+| Kapanan bek | `narrowing_fullback` | B | Destek | Pozisyon alma, pas, markaj, karar verme | Topsuzken stoper hattına yaklaşır |
+| Alan tutucu orta saha | `holding_midfielder` | O | Koruma | Pozisyon alma, müdahale, dayanıklılık, karar verme | Merkezde savunma sigortası olarak kalır |
+| Pas istasyonu | `passing_option` | O | Destek | Pas, ilk kontrol, soğukkanlılık, görüş | Topu alıp güvenli bağlantı kurar |
+| Derin kurucu | `deep_playmaker` | O | Destek | Pas, görüş, karar verme, duran top | Geriden yön değiştirir ve dikey pas dener |
+| Baskı kırıcı | `press_resistant_midfielder` | O | Destek | İlk kontrol, pas, çeviklik, soğukkanlılık | Baskı altında top alıp ilk presi aşar |
+| Geçiş toplayıcı | `transition_collector` | O | Koruma | Pozisyon alma, müdahale, dayanıklılık, öngörü | Top kaybı sonrası merkezde ikinci top arar |
+| İki yönlü orta saha | `box_to_box_midfielder` | O | Destek | Dayanıklılık, topsuz alan, pas, müdahale | İki ceza alanı arasında gidip gelir |
+| Ceza alanına koşucu | `box_runner` | O | İleri | Topsuz alan, hızlanma, bitiricilik, dayanıklılık | Hücumda ikinci dalga ceza alanına girer |
+| Bağlantı oyuncusu | `link_player` | O | Destek | İlk kontrol, pas, karar verme, takım oyunu | Orta saha ile hücum arasında boş alana gelir |
+| Geniş oyun kurucu | `wide_playmaker` | KN | Destek | Pas, görüş, orta, ilk kontrol | Kanatta top alıp iç koridora servis yapar |
+| Çizgi kanatçısı | `touchline_winger` | KN | İleri | Hız, top sürme, orta, çeviklik | Çizgiye basar ve dışarıdan orta arar |
+| İçe kat eden hücumcu | `inverted_attacker` | KN | İleri | Top sürme, şut, hızlanma, ilk kontrol | Topu alıp iç koridora ve şut alanına yönelir |
+| Kanat destekçisi | `supporting_winger` | KN | Destek | Dayanıklılık, pas, orta, topsuz alan | Bekle dönüşümlü konum alır, savunmaya yardım eder |
+| Yaratıcı kanat | `creative_winger` | KN | Destek | Görüş, pas, teknik, ilk kontrol | Dış koridor ile yarı alan arasında dolaşır |
+| Ön alan avcısı | `pressing_forward` | H | İleri | Hız, baskı, topsuz alan, dayanıklılık | İlk pas hattına yönelir, savunmayı rahatsız eder |
+| Derin bağlantı forveti | `linking_forward` | H | Destek | İlk kontrol, pas, güç, karar verme | Topu almak için orta sahaya yaklaşır |
+| Savunma arkası koşucusu | `channel_runner` | H | İleri | Hız, hızlanma, topsuz alan, bitiricilik | Savunma çizgisinin arkasına sık koşu atar |
+| Hedef santrfor | `target_forward` | H | Destek | Güç, kafa, sırtı dönük oyun, ilk kontrol | Uzun pası saklar ve çevresine indirir |
+| Ceza alanı bitiricisi | `box_finisher` | H | İleri | Bitiricilik, soğukkanlılık, topsuz alan | Ceza alanında son vuruş pozisyonu arar |
+| Hareketli santrfor | `mobile_striker` | H | İleri | Hız, topsuz alan, çeviklik, bitiricilik | Merkezden kanada ve tekrar merkeze koşu yapar |
+| İkinci forvet | `second_striker` | H | Destek | Pas, bitiricilik, karar verme, teknik | Ana santrforun arkasında bağlantı ve şut tehdidi olur |
+| Ön direk hücumcusu | `near_post_attacker` | H | İleri | Hızlanma, kafa, topsuz alan, cesaret | Ortalarda ön direğe erken koşu yapar |
+| Geri dönüş kanadı | `recovering_winger` | KN | Koruma | Dayanıklılık, pozisyon alma, müdahale, hız | Top kaybında bekle aynı koridora geri döner |
+
+**Pozisyon kısaltmaları:** K: kaleci; ST: stoper; B: bek; O: merkez/ön libero/10 numara dâhil orta saha; KN: kanat; H: forvet. (Eski tabloda kanat da "K" ile yazılıyordu; karışıklık giderildi.)
+
+**Nitelik adı eşlemesi (kanonik anahtar, `SOZLUK_ARAYUZ.md` A.1):** "Hız" = türetilmiş `speed` (`acceleration`+`pace`)/2; "Kafa" = `aerial_ability` (+ `jumping`); "Güç" = `strength`; "Tutuş" = `handling`; "Baskı" (pres) = `work_rate`; "Sırtı dönük oyun" = `first_touch` + `strength` bileşiği; kaleci satırlarındaki "pozisyon alma" ve "karar verme" = `goalkeeper_positioning`, `goalkeeper_decision_making`.
+
+**V0.1 rol alt kümesi (`DENETIM.md` §3.3 kırpma önerisi):** 35 rolün tamamı katalogda kalır; V0.1’de seçilebilir ve kabul testi zorunlu olan aday alt küme 14 roldür: `safe_goalkeeper`, `sweeper_goalkeeper`, `fixed_centre_back`, `passing_centre_back`, `wide_fullback`, `attacking_fullback`, `holding_midfielder`, `box_to_box_midfielder`, `deep_playmaker`, `touchline_winger`, `inverted_attacker`, `target_forward`, `channel_runner`, `box_finisher`. İmza davranış testini geçemeyen rol V0.1’den çıkarılır; diğer 21 rol V0.2’de testleri geçtikçe açılır.
 
 ### 4.3 Rol uygunluğu
 
@@ -223,35 +244,35 @@ Rol uygunluğu, oyuncunun rolün temel niteliklerini ne ölçüde taşıdığın
 
 ### 5.2 Talimat kataloğu
 
-Aşağıdaki motor alan adları önerilen sözleşme adlarıdır. Maç motoru belgesinde nihai adlandırma sabitlenir; alanların anlamı korunur.
+Alan adları kanonik `TacticsInput` adlarıdır (`tactics.team.<alan>`; `SOZLUK_ARAYUZ.md` B.1/B.1a). "Motor değişkeni" sütunu `MAC_MOTORU.md`’nin formülde okuduğu adı verir; motorda karşılığı henüz olmayanlar `SOZLUK_ARAYUZ.md` D bölümünde (U-01…U-08) uyuşmazlık olarak kayıtlıdır ve motor belgesine eklenecektir. "Varsayılan" sütunu bağlayıcıdır (yeni paket ve eksik/geçersiz alan için).
 
-| Talimat | UI ölçeği / seçenek | Motor parametresi | 0–100 dönüşümü ve muhtemel etki |
-|---|---|---|---|
-| Topa sahip olma anlayışı | 0: doğrudan; 50: dengeli; 100: sabırlı | `possession_patience` | 0–1; kısa pas, destek açısı ve risk tercihine girdi |
-| Pas uzunluğu | 0: kısa; 50: karışık; 100: uzun | `pass_length_bias` | `(değer-50)/50`; hedef mesafe ve direktlik eğilimi |
-| Tempo | 0: yavaş; 50: dengeli; 100: hızlı | `tempo_intent` | 0–1; karar süresi, top dolaşımı ve risk temposu |
-| Hücum genişliği | 0: dar; 50: dengeli; 100: geniş | `attack_width` | 0–1; yatay oyuncu dağılımı ve kanat kullanım sıklığı |
-| Pres yoğunluğu | 0: geri çekil; 50: ölçülü; 100: yoğun | `press_intensity` | 0–1; baskıya katılan oyuncu sayısı ve baskı eşiği |
-| Savunma çizgisi | 0: derin; 50: dengeli; 100: önde | `defensive_line_height` | 0–1; savunma başlangıç x koordinatı |
-| Karşı pres | Kapalı / ölçülü / yoğun | `counterpress_intent` | 0 / 0,5 / 1; top kaybı sonrası kısa süreli baskı niyeti |
-| Hızlı geçiş | Kapalı / dengeli / açık | `transition_speed` | 0–1; top kazanımından sonra ileri hareket ve ilk pas önceliği |
-| Yavaş geçiş | Kapalı / dengeli / açık | `transition_control` | 0–1; top kazanımında yerleşim ve güvenli pas tercihi |
-| Kanat organizasyonları | Çizgi / dengeli / iç koridor | `wing_route_bias` | -1…1; genişlik ve dış/yarı alan pas yönü |
-| Merkezden hücum | 0: düşük; 50: dengeli; 100: öncelikli | `central_attack_bias` | 0–1; merkezde bağlantı ve dikey pas arama eğilimi |
-| Kontra atak | Kapalı / seçici / sık | `counterattack_intent` | 0 / 0,5 / 1; rakip yerleşmeden hızlı ileri yönelme |
-| Ofsayt tuzağı | Kapalı / ölçülü / sık | `offside_trap_intent` | 0–1; savunma hattı eş zamanlı öne çıkma isteği |
-| Zaman geçirme | 0: asgari; 50: duruma bağlı; 100: yüksek | `time_waste_intent` | 0–1; oyunun durduğu anlarda yeniden başlama gecikmesi |
-| Markaj yaklaşımı | Bireysel / bölgesel / karma | `marking_scheme` | Kategori; savunma eşleşme mantığına girdi |
-| Rakibe özel markaj | Kapalı veya eşleşme listesi | `opponent_marking` | Oyuncu kimliği, hedef rakip kimliği, öncelik ve takip sınırı |
-| Hücum geçiş riski | 0: güvenli; 100: riskli | `transition_risk` | 0–1; top kazanıldığında denenen pas/koşu riski |
-| Savunma blok yüksekliği | 0: derin; 100: önde | `block_height` | 0–1; orta saha ve savunma hattı arası temel derinlik |
-| Savunma blok genişliği | 0: dar; 100: geniş | `block_width` | 0–1; merkez koruma ile kenar alanı arasındaki tercih |
-| Baskı tetikleyicisi | Kaleci pası / geri pas / kenar çizgisi / zayıf ayak | `press_triggers[]` | Seçilen olay etiketleri; baskı kararına bağlam sağlar |
-| Top kazanma riski | 0: pozisyon koru; 100: müdahaleye çık | `challenge_risk` | 0–1; müdahaleye çıkma niyeti ve alan koruma dengesi |
-| Hücumda oyuncu sayısı | 0: az; 100: çok | `attacking_commitment` | 0–1; hücum fazında ileri katılma niyeti |
-| Kale vuruşu dağıtımı | Kısa / karışık / uzun | `goal_kick_route` | Kategori; ilk pas hedef koridoru |
-| Taç kullanımı | Hızlı / güvenli / ileri | `throw_in_intent` | Kategori; yeniden başlama temposu ve hedef bölge |
-| Hücum faul çizgisi | Düşük / dengeli / sert | `challenge_intensity` | 0–1; faul ve kart riskini etkileyen niyet girdisi |
+| Talimat | UI ölçeği / seçenek | `tactics.team.` alanı | Motor değeri | Varsayılan | Motor değişkeni (`MAC_MOTORU.md` §) | Muhtemel etki | Test |
+|---|---|---|---|---|---|---|---|
+| Topa sahip olma anlayışı | 0: doğrudan; 50: dengeli; 100: sabırlı | `possession_patience` | [0,1] = raw/100 | 50 → 0,50 | \(B_{instruction}\)(kısa/geri pas) §6.2, §8.7 (U-07) | Kısa pas, destek açısı, risk | `possession_patience_changes_pass_choice` |
+| Pas uzunluğu | 0: kısa; 50: karışık; 100: uzun | `pass_length_bias` | [−1,1] = (raw−50)/50 | 50 → 0 | \(B_{instruction}\)(uzun top) §6.2 (U-07) | Hedef mesafe, direktlik | `pass_length_changes_target_distance` |
+| Tempo | 0: yavaş; 50: dengeli; 100: hızlı | `tempo_intent` | [0,1] | 50 → 0,50 | `Tempo` §8.6 \(\Delta C_i\) | Karar süresi, dolaşım; kondisyon bedeli §14.0 | `tempo_changes_action_rate` |
+| Hücum genişliği | 0: dar; 50: dengeli; 100: geniş | `attack_width` | [0,1] | 50 → 0,50 | `W` §5.6 | Yatay dağılım, kanat kullanımı | `attack_width_changes_player_spread` |
+| Pres yoğunluğu | 0: geri çekil; 50: ölçülü; 100: yoğun | `press_intensity` | [0,1] | 50 → 0,50 | `Press` §8.6; `Effort` §8.2 | Pres katılımı, PPDA; kondisyon bedeli §14.0 | `press_intensity_changes_press_rate` |
+| Savunma çizgisi | 0: derin; 50: dengeli; 100: önde | `defensive_line_height` | [0,1] | 50 → 0,50 | `L` §5.6 (\(x_{line}=15+68L\) m) ≡ `HighLine` §8.3 (U-01) | Hat x konumu, arkaya pas riski | `line_height_changes_defensive_x` |
+| Karşı pres | Kapalı / ölçülü / yoğun | `counterpress_intent` | {0; 0,5; 1} | ölçülü → 0,5 | §8.5 pencere = 4 + 4·değer s (U-02) | Top kaybı sonrası baskı | `counterpress_changes_post_loss_press` |
+| Hızlı geçiş | Kapalı / dengeli / açık | `transition_speed` | {0; 0,5; 1} | dengeli → 0,5 | `CounterInstruction` §8.5 (ağırlık 0,4; U-03) | İleri hareket, ilk pas önceliği | `transition_speed_changes_forward_actions` |
+| Yavaş geçiş | Kapalı / dengeli / açık | `transition_control` | {0; 0,5; 1} | dengeli → 0,5 | `ShapeReadiness` §8.5 (U-03) | Yerleşim, güvenli pas | `transition_control_changes_settlement` |
+| Kanat organizasyonları | Çizgi / dengeli / iç koridor | `wing_route_bias` | {−1; 0; 1} | dengeli → 0 | \(T_i\) §5.5 | Dış/yarı alan pas yönü | `wing_route_changes_attack_corridor` |
+| Merkezden hücum | 0: düşük; 50: dengeli; 100: öncelikli | `central_attack_bias` | [0,1] | 50 → 0,50 | \(T_i\) §5.5; \(B_{instruction}\) §6.2 | Merkez bağlantısı, dikey pas | `central_bias_changes_attack_corridor` |
+| Kontra atak | Kapalı / seçici / sık | `counterattack_intent` | {0; 0,5; 1} | seçici → 0,5 | `CounterInstruction` §8.5 (ağırlık 0,6) | Rakip yerleşmeden ileri yönelme | `counterattack_changes_post_recovery_actions` |
+| Ofsayt tuzağı | Kapalı / ölçülü / sık | `offside_trap_intent` | {0; 0,5; 1} | kapalı → 0 | §8.3 (formül terimi önerisi U-04) | Eş zamanlı hat çıkışı | `offside_trap_changes_line_step` |
+| Zaman geçirme | 0: asgari; 50: duruma bağlı; 100: yüksek | `time_waste_intent` | [0,1] | 50 → 0,50 (yalnız öndeyken ve 70. dk sonrası etkin) | Motorda yok (U-05) | Yeniden başlama gecikmesi | `time_waste_changes_restart_delay` |
+| Markaj yaklaşımı | Bireysel / bölgesel / karma | `marking_scheme` | enum {`individual`, `zonal`, `mixed`} | `zonal` | §8.8 (U-06) | Eşleşme mantığı | `marking_scheme_changes_assignment` |
+| Rakibe özel markaj | Kapalı veya eşleşme listesi | `opponent_marking[]` | yapı (§7.2) | boş (kapalı) | Motorda yok (U-06); bedeller §7.3 | Belirli rakibi takip | `opponent_marking_tracks_target` |
+| Hücum geçiş riski | 0: güvenli; 100: riskli | `transition_risk` | [0,1] | 50 → 0,50 | `Risk(a)`, \(C_{transition}\) §6.3 | İleri pas/koşu riski | `transition_risk_changes_forward_risk` |
+| Savunma blok yüksekliği | 0: derin; 100: önde | `block_height` | [0,1] | 50 → 0,50 | Motorda yok; önerilen \(x_{mid}=x_{line}+8+14\cdot\)değer m (U-01) | Orta saha–savunma derinliği | `block_height_changes_team_shape` |
+| Savunma blok genişliği | 0: dar; 100: geniş | `block_width` | [0,1] | 50 → 0,50 | `C` kompaktlık §5.6 (ters yönlü) | Merkez/kenar dağılımı | `block_width_changes_team_shape` |
+| Baskı tetikleyicisi | Kaleci pası / geri pas / kenar çizgisi / zayıf ayak / kötü kontrol | `press_triggers[]` | enum[] {`keeper_pass`, `back_pass`, `touchline`, `weak_foot`, `poor_touch`} | {`keeper_pass`, `back_pass`} | §8.2 tetikleyici listesi (aynı beş olay) | Bağlama bağlı pres | `press_trigger_fires_on_selected_event` |
+| Top kazanma riski | 0: pozisyon koru; 100: müdahaleye çık | `challenge_risk` | [0,1] | 50 → 0,50 | `TackleIntensity` §7.11 (ağırlık 0,4; U-08) | Müdahaleye çıkma / alan koruma | `challenge_risk_changes_tackle_attempts` |
+| Hücumda oyuncu sayısı | 0: az; 100: çok | `attacking_commitment` | [0,1] | 50 → 0,50 | \(R_i\), \(T_i\) §5.5 | İleri katılım | `commitment_changes_forward_support` |
+| Kale vuruşu dağıtımı | Kısa / karışık / uzun | `goal_kick_route` | enum {`short`, `mixed`, `long`} | `mixed` | §8.8 (U-06) | İlk pas hedefi | `goal_kick_route_changes_restart_target` |
+| Taç kullanımı | Hızlı / güvenli / ileri | `throw_in_intent` | enum {`quick`, `safe`, `forward`} | `safe` | Motorda yok (U-06) | Yeniden başlama hızı/hedefi | `throw_in_intent_changes_restart` |
+| Mücadele sertliği (eski ad "Hücum faul çizgisi") | Düşük / dengeli / sert | `challenge_intensity` | {0; 0,5; 1} | dengeli → 0,5 | `TackleIntensity` §7.11 \(P_{foul}\) (ağırlık 0,6; U-08) | Faul/kart riski | `challenge_intensity_changes_foul_risk` |
 
 ### 5.3 Çakışan talimatlar
 
@@ -280,39 +301,43 @@ Taktik arayüzü çakışmaları tespit eder ve açıklama gösterir; arka pland
 - Kaydırıcıyı 100 yapmak, parametrenin olumlu sonuç vereceği anlamına gelmez.
 - Her talimat için motor girdisi, etkinlik payı ve olayla ilişkili güven değeri tutulur.
 - Talimatın maçlık uygulanması beklenmediyse motor `instruction_conflict` veya `execution_shortfall` etiketi döndürür.
+- **Takım/oyuncu hiyerarşisi (`challenge_intensity`):** takım alanı `tactics.team.challenge_intensity` temel değerdir; oyuncu alanı `tactics.players[id].challenge_intensity` yalnız bir kaydırmadır (az/nötr/çok → \(o_p\) = −1/0/+1). Motor girdisi: `TackleIntensity = clip(0,6 × team.challenge_intensity + 0,4 × team.challenge_risk + 0,25 × o_p, 0, 1)` (takım değerleri [0,1]). Aynı kural genişlik (`player_width_override`) ve pas riski (`pass_risk`) için de geçerlidir: oyuncu talimatı takım değerini en fazla ±0,25 kaydırır.
+- **Bonus sınırı:** bütün takım ve oyuncu talimatlarının bir aksiyona fayda katkısı, rol bonusuyla birlikte ±0,35’i aşmaz (`MAC_MOTORU.md` §6.2); taktik uyum matrisi (§14.7) ayrıca ±0,08.
 
 ## 6. Oyuncu talimatları
 
 Oyuncu talimatları, takım ayarını oyuncuya özel olarak daraltır veya değiştirir. Her talimat “varsayılan”, “daha az”, “daha çok” veya açık bir hedef konum seçeneğiyle sunulur.
 
-| Talimat | Motor parametresi | Muhtemel etki |
-|---|---|---|
-| Daha dar/geniş konumlan | `player_width_override` | Oyuncunun yatay hedef koridorunu değiştirir |
-| İleri çık/geride kal | `forward_commitment` | Hücum koşusu sıklığı ve geride kalma eğilimi |
-| Çizgide kal/içe kat et | `lane_preference` | Dış koridor veya yarı alan hedefi |
-| Topla ileri git | `carry_intent` | Top sürerek alan kat etme niyeti |
-| Topu çabuk bırak | `release_speed` | Topu aldıktan sonra karar/aktarım önceliği |
-| Riskli pas dene | `pass_risk` | İleri ve dar pas deneme eğilimi |
-| Güvenli pas yap | `pass_safety` | Top kaybı riskini azaltan hedef seçimi |
-| Şut ara/şutu ertele | `shooting_intent` | Şut kararı eşiği niyeti |
-| Ceza alanına koş | `box_run_intent` | Hücumda ceza alanına katılma |
-| Ceza alanı dışında kal | `box_positioning` | İkinci top ve geri pas alanında bekleme |
-| Rakip savunma arkasına koş | `run_in_behind` | Savunma çizgisinin arkasına koşu |
-| Top almaya yaklaş | `come_short` | Top ayağa gelsin diye derine yaklaşma |
-| Rakip kaleciye baskı yap | `keeper_press` | Kaleciye pas geldiğinde baskı tetikleme |
-| Presi tetikle | `press_trigger_override` | Seçili rakip veya alıcıya baskı başlatma |
-| Markaj hedefi | `mark_target` | Rakip oyuncu kimliğiyle eşleşme |
-| Alanı koru | `hold_zone` | Pozisyonunu bırakmama niyeti |
-| Daha sert mücadele et | `challenge_intensity` | Müdahale yoğunluğu; faul/kart riski de taşır |
-| Müdahaleden kaçın | `challenge_avoidance` | Temas riskini düşürme, alanı koruma |
-| Ortayı erken aç | `cross_timing` | Daha derin veya erken orta denemesi |
-| Ortayı çizgiye inince aç | `cross_timing` | Son çizgiye yaklaşınca orta deneme eğilimi |
-| Orta hedefi | `cross_target_zone` | Ön direk, merkez, arka direk veya geriye çıkarma |
-| Rakip ayağını kapat | `show_direction` | Savunma yaklaşma açısını değiştirir |
-| Topu tut/çabuk dağıt | `keeper_release_speed` | Kaleci yeniden başlama temposu |
-| Kısa/uzun dağıt | `keeper_distribution_length` | Kalecinin hedef mesafesi |
-| Hücumda konumunu değiştir | `attacking_slot_override` | Hücum dizilişindeki ayrı hedef konum |
-| Savunmada konumunu değiştir | `defending_slot_override` | Savunma dizilişindeki ayrı hedef konum |
+Yol: `tactics.players[playerId].<alan>`. Tip ve enum değerleri `SOZLUK_ARAYUZ.md` B.2 ile aynıdır. **Devralma kuralı:** alan boş/“varsayılan” ise önce rol/görev varsayılanı (§4.2 davranış kayması), o da tanımsızsa takım talimatı kullanılır. Üç kademeli enumlar motora −1/0/+1 kaydırma olarak gider ve takım değerini en fazla ±0,25 değiştirir (§5.4).
+
+| Talimat | Alan | Tip / değerler | Varsayılan | Muhtemel etki |
+|---|---|---|---|---|
+| Daha dar/geniş konumlan | `player_width_override` | enum {`narrow`, `neutral`, `wide`} | `neutral` (takımı devral) | Yatay hedef koridoru (motor \(T_i\)) |
+| İleri çık/geride kal | `forward_commitment` | enum {`less`, `neutral`, `more`} | rol/görev | Hücum koşusu sıklığı, geride kalma (\(R_i\)) |
+| Çizgide kal/içe kat et | `lane_preference` | enum {`touchline`, `neutral`, `inside`} | rol | Dış koridor / yarı alan |
+| Topla ileri git | `carry_intent` | enum {`less`, `neutral`, `more`} | rol | Top sürerek ilerleme (\(B_{instruction}\)(dribling)) |
+| Topu çabuk bırak | `release_speed` | enum {`slow`, `neutral`, `fast`} | takım `tempo_intent`’ten | Topu tutma süresi |
+| Pas riski (eski "Riskli pas dene" + "Güvenli pas yap" tek alanda) | `pass_risk` | enum {`safe`, `neutral`, `risky`} | takımı devral | İleri/dar pas ↔ düşük riskli hedef. Eski `pass_safety` alanı `pass_risk = safe` ile birleşti |
+| Şut ara/şutu ertele | `shooting_intent` | enum {`delay`, `neutral`, `seek`} | rol | Şut karar eşiği (\(B_{instruction}\)(şut)) |
+| Ceza alanına koş | `box_run_intent` | enum {`less`, `neutral`, `more`} | rol | Ceza alanına katılım |
+| Ceza alanı dışında kal | `box_positioning` | bool | `false` | İkinci top/geri pas alanı |
+| Rakip savunma arkasına koş | `run_in_behind` | enum {`less`, `neutral`, `more`} | rol | Derin koşu |
+| Top almaya yaklaş | `come_short` | enum {`less`, `neutral`, `more`} | rol | Derine yaklaşma |
+| Rakip kaleciye baskı yap | `keeper_press` | bool | `false` | Kaleci pasında pres tetikleme |
+| Presi tetikle | `press_trigger_override` | enum[] (§5.2 tetikleyici kümesi) veya hedef oyuncu ID | takım `press_triggers[]` | Özel baskı başlatma |
+| Markaj hedefi | `mark_target` | rakip oyuncu ID / `null` | `null` | Oyuncu eşlemesi (bedel §7.3) |
+| Alanı koru | `hold_zone` | bool | rol (`defend` görevlerinde `true`) | Bölgeyi terk etmeme |
+| Mücadele sertliği | `challenge_intensity` | enum {`less`, `neutral`, `more`} → \(o_p\) −1/0/+1 | `neutral` | `TackleIntensity` kaydırması (§5.4) |
+| Müdahaleden kaçın | `challenge_avoidance` | bool | `false` | `true` ise \(o_p = −1\) zorlanır; `challenge_intensity = more` ile birlikte seçilemez |
+| Orta zamanı (eski "Ortayı erken aç" ve "Ortayı çizgiye inince aç" birleşti) | `cross_timing` | enum {`early`, `neutral`, `byline`} | rol | Orta noktası: derin/erken ↔ son çizgi |
+| Orta hedefi | `cross_target_zone` | enum {`near_post`, `centre`, `far_post`, `cutback`} | rol | Hedef bölge |
+| Rakip ayağını kapat | `show_direction` | enum {`inside`, `neutral`, `outside`} | rol | Savunma yaklaşma açısı |
+| Topu tut/çabuk dağıt (kaleci) | `keeper_release_speed` | enum {`hold`, `neutral`, `quick`} | kaleci rolü | Yeniden başlama temposu |
+| Kısa/uzun dağıt (kaleci) | `keeper_distribution_length` | enum {`short`, `mixed`, `long`} | takım `goal_kick_route` | Dağıtım mesafesi |
+| Hücumda konumunu değiştir | `attacking_slot_override` | slot/konum `{x, y}` | diziliş konumu | Hücum hedef konumu |
+| Savunmada konumunu değiştir | `defending_slot_override` | slot/konum `{x, y}` | diziliş konumu | Savunma hedef konumu |
+
+Test adları `SOZLUK_ARAYUZ.md` B.2’dedir (`<alan>_changes_...` kalıbı); `pass_safety` ve ikinci `cross_timing` satırı birleştiği için bu iki testin yerini `pass_risk_changes_attempts` ve `cross_timing_changes_cross_location` alır.
 
 **Talimat çakışma önceliği**
 
@@ -346,6 +371,20 @@ Her eşleşme en az şu alanları taşır:
 - Eşleşmenin güven seviyesi ve rapor kaynağı.
 
 Bir oyuncuyu maç boyunca tüm sahada takip etmek varsayılan değildir. Plan, “rakibi etkisizleştirme” kadar kendi takım yapısının bozulma riskini de göstermelidir.
+
+### 7.3 Rakibe özel markajın sayısal bedeli ve kazancı (K6, bağlayıcı)
+
+Değerler başlangıçtır, kalibrasyonla ayarlanır; aralığın alt ucu "kendi bölgesi", üst ucu "tüm saha" takip sınırıdır.
+
+| Etki | Kime | Değer | Motorda uygulanışı |
+|---|---|---|---|
+| Ek kondisyon kaybı | Markaj yapan oyuncu | 90. dk kondisyonu ek **−%8** (ör. orta plan 72 → ≈ 66) | §8.6 \(\Delta C_i\) içindeki `RunLoad` markajcı için hedefe göre yükseltilir |
+| Kendi hücum katkısı | Markaj yapan oyuncu | **−%10…−15** (pas seçeneği olma, ileri koşu, ikinci top) | \(R_i\) hücum bileşeni ve \(B_{role}\) ileri aksiyon bonusu küçülür |
+| Topla buluşma | Markaj yapılan rakip yıldız | **−%25…−35** pas alma sayısı | Pas hedef seçiminde alıcı "açık" olasılığı düşer (motor §7.2 baskı yarıçapı) |
+| Yapı riski | Markajcının bıraktığı bölge | Bölgeye giren rakip koşuların karşılanmama oranı ↑ (test: o koridordan şans payı +%10…+20) | Bölge savunma kapsaması |
+| Rakip YZ adaptasyonu | Rakip TD | Markaj 3–4 maç üst üste görülürse yıldızı kanada / farklı koridora kaydırma olasılığı **+%30** | `TASARIM_KULUP.md` K rakip YZ; §11.2 parmak izi "muhtemel alışkanlık" eşiği (3 maç) |
+
+Net değerlendirme kuralı: rakip yıldızın topla buluşması −%30 iken markajcının kaybı (−%12 hücum, −%8 kondisyon) ancak yıldızın takım xT’sindeki payı markajcınınkinin ≈ 2 katından fazlaysa kâr getirir; arayüz bu oranı "markaj değer tahmini" olarak gösterir. Test: `opponent_marking_net_effect_bounded` (tek eşleşme, takım beklenen gol farkını ±0,10 gol/maçtan fazla değiştirmemeli).
 
 ## 8. Duran top organizasyonları
 
@@ -429,11 +468,52 @@ Duran top uygunluğu, düzenli antrenman ve oyuncunun ilgili nitelikleriyle arta
 
 `DuranTopHazırlığı = 0,50 × KullanıcıDüzeni + 0,30 × SorumluOyuncuYetkinliği + 0,20 × TaktikOlgunluğu`
 
-Bu puan doğrudan gol olasılığı değildir. Motor; orta/vuruş becerisi, hava tehdidi, markaj, kalecilik ve maç anını ayrıca değerlendirir.
+Bu puan doğrudan gol olasılığı değildir. Motor; orta/vuruş becerisi, hava tehdidi, markaj, kalecilik ve maç anını ayrıca değerlendirir. Değişkenler 0–100; `KullanıcıDüzeni` = rutinin görev ataması tam ve geçerliyse 100, eksik görev başına −15.
+
+### 8.6 Duran top alan şeması (`tactics.set_pieces`)
+
+| Alan yolu | Tip / değerler | Varsayılan | Motor etkisi (`MAC_MOTORU.md`) | V0.1 | Test |
+|---|---|---|---|---|---|
+| `set_pieces.corners.attacking.routines[≤3]` | `{routine: near_post \| centre_crowd \| far_post \| short \| cutback, share%}`; paylar toplamı 100 | `{centre_crowd: 60, near_post: 40}` | §7.13 korner servisi hedef bölgesi | Evet | `corner_routine_assigns_valid_roles` |
+| `set_pieces.corners.attacking.roles` | `{taker_left, taker_right, first_target, near_post_runner, far_post_target, keeper_screen, edge_of_box, rest_defenders[≥2]}` oyuncu ID | En yüksek `set_piece_taking` atıcı; en yüksek `aerial_ability`+`jumping` hedef; 2 geri güvenlik | §8.8 rol eşlemesi | Evet | `corner_roles_valid_players` |
+| `set_pieces.corners.defending.scheme` | enum {`zonal`, `man`, `mixed`} | `mixed` | §8.8 alan/adam markajı | Evet | `corner_defense_assigns_markers` |
+| `set_pieces.corners.defending.roles` | `{near_post_guard, far_post_guard, zone_markers[], man_markers[], outlet_player \| null}` | Ön direk koruyucu 1; çıkış oyuncusu 1 | §8.8 | Evet | `corner_defense_roles_valid` |
+| `set_pieces.free_kicks.attacking` | `{direct_taker, cross_taker, routine: direct \| cross \| short, share%}` bölgeye göre (merkezî/geniş) | Merkezî: `direct` (atıcı = en yüksek `set_piece_taking`+`long_shots`); geniş: `cross` | §7.14 | Evet | `free_kick_routine_selects_server` |
+| `set_pieces.free_kicks.defending` | `{wall_size: 0–5 (merkezî), wall_players[], markers}` | Merkezî 4, geniş 2 | §7.14 | Evet | `free_kick_defense_assigns_wall` |
+| `set_pieces.throw_ins` | `{long_thrower \| null, target_zone}` + takım `throw_in_intent` | uzun taç kapalı | Motorda yok (U-06) | V0.2 | `throw_in_routine_changes_target` |
+| `set_pieces.goal_kicks` | takım `goal_kick_route` | `mixed` | §8.8 (U-06) | Evet | `goal_kick_route_changes_target` |
+| `set_pieces.penalties.taker_order[≥3]` | oyuncu ID listesi | `penalties` niteliğine göre azalan | §7.15 penaltı (penaltı xG 0,76) | Evet | `penalty_taker_uses_penalties_attribute` |
+
+V0.1 kapsamı (`DENETIM.md` §3.3 kırpma): korner hücum/savunma, merkezî serbest vuruş ve penaltı tam; kısa pasla serbest vuruş, taç rutinleri ve 3’ten fazla rutin V0.2.
 
 ## 9. Maç içi yönetim
 
 Maç içi ekran, teknik direktörün verdiği kararların ne zaman etkinleşeceğini ve hangi değişiklikle ilişkili olduğunu gösterir. Maç motoru, maç içinde oluşmuş olayları aynı anda ve gizlice yeniden hesaplamaz; yeni karar yürürlük zamanında uygulanır.
+
+### 9.0 V0.1 kapsamı ve `MatchCommand[]` sözleşmesi
+
+Motor saf fonksiyondur (`Simulate(MatchInput)`); maç içi kararlar bu yüzden girdinin parçası olan zaman damgalı bir komut listesiyle taşınır. Kullanıcı maçında arayüz maçı ölü topta duraklatır, komutu listeye ekler ve motor kaldığı durumdan aynı seed ile devam eder; tekrar oynatmada aynı liste aynı sonucu üretir.
+
+| Alan | Tip | Açıklama |
+|---|---|---|
+| `MatchInput.commands[]` | `MatchCommand[]` | Boş liste varsayılan (YZ maçları) |
+| `MatchCommand.teamSide` | enum {`home`, `away`} | |
+| `MatchCommand.issuedAt` | `{minute, sequenceIndex}` | Kullanıcının kararı verdiği an |
+| `MatchCommand.effectiveAt` | kural | İlk ölü top ≥ `issuedAt` (taç, korner, faul, gol, devre arası) |
+| `MatchCommand.type` | enum {`substitution`, `team_instruction_patch`, `role_change`, `shape_change`, `marking_change`} | |
+| `MatchCommand.payload` | yapı | Tipine göre `{outId, inId}`, `{alan: raw}`, `{playerId, role_id, duty}`, `{attacking_shape \| defending_shape}`, `{opponent_marking[]}` |
+
+| Özellik | V0.1 | Not |
+|---|---|---|
+| Oyuncu değişikliği (manuel) | **Evet** | `substitution`; §9.1 limitleri |
+| Önceden tanımlı otomatik değişiklik kuralları | **Evet** | `benchPlan` (maç öncesi sabit); §9.2 tablosundaki dakika/skor/kondisyon/kart/sakatlık koşulları |
+| Canlı takım talimatı / rol / diziliş değişikliği | **Evet** | `team_instruction_patch`, `role_change`, `shape_change`; §10.2 değişiklik maliyeti uygulanır |
+| Markaj değişikliği | **Evet** | `marking_change` |
+| Kenar talimatları (8–12 dk süreli) | Hayır → V0.2 | §9.4 |
+| Devre arası konuşması | Hayır → V0.2 | Moral sistemi bağımlılığı |
+| "Rol performansı" ve "Rakip değişikliği" tetikleyicili otomatik kurallar | Hayır → V0.2 | Performans eşiği ve rakip izleme komut üretimi gerektirir |
+
+`MatchCommand[]` alanı `MAC_MOTORU.md` §2.1’e eklenmelidir (düzeltme `SOZLUK_ARAYUZ.md` E listesinde). Test: `match_command_applies_at_next_dead_ball`, `match_command_replay_deterministic`.
 
 ### 9.1 Beş değişiklik
 
@@ -508,7 +588,7 @@ Devre arası konuşması, grup veya oyuncu seçimine yöneliktir. Seçenekler so
 - Düşük performanslı oyuncuyu uyarma.
 - Konuşma yapmama.
 
-Kenar talimatları kısa süreli oyun niyetini etkiler. Her talimatın etkin süresi varsayılan olarak 8–12 dakikadır; oyuncu talimatını veya maçlık planı kalıcı olarak değiştirmez.
+**V0.2 kapsamı (V0.1’de arayüzde kapalı; §9.0).** Kenar talimatları kısa süreli oyun niyetini etkiler. Her talimatın etkin süresi varsayılan olarak 8–12 dakikadır; oyuncu talimatını veya maçlık planı kalıcı olarak değiştirmez.
 
 Örnek kenar talimatları:
 
@@ -550,7 +630,9 @@ Takımın taktik olgunluğu, belli bir planı uygulama alışkanlığıdır. 0�
 
 `Artış = AntrenmanDakikası × AntrenörUzmanlığı × Devamlılık × TakımUyumu × (1 - Olgunluk/120)`
 
-Değerler son aşamada 0–100 arasında tutulur. Formül denge testleriyle kalibre edilir; tek haftada 2–5 puandan fazla artış olağan sayılmaz.
+Değerler son aşamada 0–100 arasında tutulur. Formül denge testleriyle kalibre edilir; tek haftada 2–5 puandan fazla artış olağan sayılmaz. Olgunluk yalnız 38 aktif antrenman haftasında artar (K9; 39–46. haftalar tatil). Başlangıç değeri: boş yeni paket 30, şablondan (§14) başlatılan paket 40.
+
+**Motora etkisi:** taktik olgunluğu `S(Olgunluk)` ∈ [0,1], talimat vektörünün uygulama payını ölçekler: \(w_t^{etkin}=w_t\cdot(0{,}6+0{,}4\,S(Olgunluk))\) (`MAC_MOTORU.md` §5.5, \(w_t=0{,}15\)); performans çarpanı olarak uygulanmaz (K4 çarpan yığılmasına eklenmez).
 
 **Değişiklik maliyeti**
 
@@ -747,7 +829,22 @@ Açıklama güveni düşükse dil “olmuş olabilir” veya “sınırlı örne
 
 ## 14. Altı taktik şablonu
 
-Şablonlar başlangıç noktasıdır. Her biri hücum/savunma dizilişi, rol dağılımı ve takım talimatlarıyla gelir. Kullanıcı kadro ve rakibe göre değişiklik yapar.
+Şablonlar başlangıç noktasıdır. Her biri hücum/savunma dizilişi, rol dağılımı ve takım talimatlarıyla gelir. Kullanıcı kadro ve rakibe göre değişiklik yapar. **İlke (K5/K6): bedelsiz şablon yoktur.** Her şablonun kazancı, kondisyon/alan/top kaybı bedeli ve uyum matrisindeki (§14.7) en kötü eşleşmesi birlikte gösterilir.
+
+### 14.0 Maliyet/fayda özeti (bağlayıcı hedefler, kalibrasyonla ayarlanır)
+
+Kondisyon: ortalama oyuncu, tipik doğal kondisyon, maç başı 100; 90. dakika hedefi K5’tir. Kondisyonun maç etkisi `FatigueFactor(C) = 0,70 + 0,30 × C/100` (C 0–100) — örn. 60 → 0,88; 72 → 0,916; 81 → 0,943. `MAC_MOTORU.md` §8.6 drenaj katsayıları bu hedeflere göre yeniden türetilecek (eski katsayılar maç sonunda yalnız 6–10 puan düşürüyordu).
+
+| Şablon | Ana kazanç (hedef) | 90. dk kondisyon (K5) | Kondisyon/yük bedeli | Diğer bedel | §14.7’de en kötü eşleşme |
+|---|---|---|---|---|---|
+| Yüksek pres | Yüksekte (rakip üçte birlik) top kazanma **+%30–40**; PPDA 7–10 | **58–62** | Orta plana göre **−12…−15 puan**; 60. dk sonrası sprint/pres etkinliği **−%10–14**; 4–6 hafta üst üste kullanılırsa sakatlık riski **+%20** | Savunma arkası: \(P_{lineError}\) ↑ (yüksek hat); faul/kart ↑ | Rakip uzun top **+0,05**, savunma arkası pas **+0,07** rakip lehine |
+| Kontra atak | Top kazanımı sonrası 10 sn içinde şut payı +%25–35 | 74–78 | Geçişlerde sprint yükü; forvetlerde 70–74 | Topa sahip olma −%8–12 puan; rakip yerleşik hücumunda uzun savunma süresi | Rakip "Kontra" planına karşı kendi hızlı geçişi **−0,03** |
+| Topa sahip olma | Topa sahip olma +%8–12 puan; rakip şutu −%10–15 | 70–75 (orta) | Karşı pres yoğunsa −3…−5 | Yüksek preste top kaybı kendi yarı sahada: kısa pas çıkışı **−0,07** | Yüksek pres **−0,07** |
+| Kanat odaklı hücum | Orta ve korner +%25–35; arka direk şansı | 68–72 (bekler 62–66) | Bek/kanat koşu yükü yüksek; ileri bek görevi −3…−5 puan | Merkez bloğunda bir oyuncu eksik; top kaybında bek arkası boş; orta başına xG düşük (≈ 0,03–0,05) | Geniş savunma bloğu **−0,08** |
+| Derin blok | Kale önü şut kalitesi düşer (rakip xG/şut −%15–20) | **80–82** | En düşük yük | **Rakip şut sayısı +%25–35, rakip orta +%20–30, kendi topa sahip olma −%10–15 puan, kendi hücum zinciri başına xG −%20**; skor gerideyken geri dönüş olasılığı düşer | Rakip kanat **+0,06**, yavaş yerleşik **+0,05**, kısa pas **+0,03** rakip lehine |
+| Uzun top | Presten doğrudan çıkış; yüksek prese karşı **+0,05** | 72–76 | Hedef forvet hava düellosu yükü | Topa sahip olma −%8–12 puan; uzun pas başarısı %45–65 → top kaybı +%15–20; ikinci top kaybında rakip geçişi | Derin blok **−0,04**, üçlü savunma **−0,02** |
+
+Kabul testi (`TEST_PLANI.md`’ye, K10): her şablon × her şablon taraması (çift başına 10 000 maç, eşit güç) — hiçbir şablonun tüm rakip şablonlara karşı ortalama puanı +0,10’dan (≈ +15 Elo) fazla olmamalı; her şablonun en az bir rakibe karşı beklenen puan farkı ≤ 0 olmalı (maximin ≤ 0).
 
 ### 14.1 Yüksek pres
 
@@ -763,7 +860,7 @@ Açıklama güveni düşükse dil “olmuş olabilir” veya “sınırlı örne
 | Hücum genişliği | 55–75 |
 | Gereken profil | Dayanıklılığı, hızlanması ve karar kalitesi yüksek ön hat; hızlı stoper; alan kaplayan orta saha |
 | Güçlü yön | Rakip ilk pasını zorlar, hata ve yakın top kazanımı yaratabilir |
-| Zayıf yön | Savunma arkasında alan bırakır; yüksek efor yorgunluk ve kart riskini artırır |
+| Zayıf yön | Savunma arkasında alan bırakır; 90. dk kondisyonu 58–62 (orta plana göre −12…−15), 60. dk sonrası pres etkinliği −%10–14; 4–6 hafta sürdürülürse sakatlık riski +%20; kart riski artar (§14.0) |
 | Dikkat | Yavaş stoper ve düşük kondisyonlu kanat oyuncusuyla çizgi derinliği gözden geçirilmeli |
 
 ### 14.2 Kontra atak
@@ -811,7 +908,7 @@ Açıklama güveni düşükse dil “olmuş olabilir” veya “sınırlı örne
 | Tempo | 55–70 |
 | Gereken profil | Orta kalitesi, dayanıklılığı ve hızlanması yüksek kanat; hava tehdidi olan forvet |
 | Güçlü yön | Rakibi yatay açabilir, ceza alanına servis ve ikinci top üretebilir |
-| Zayıf yön | Merkez daralabilir; rakibin arka direk savunması ve hava hâkimiyeti bu planı sınırlar |
+| Zayıf yön | Merkez daralabilir; rakibin arka direk savunması ve hava hâkimiyeti bu planı sınırlar; geniş savunma bloğuna karşı uyum matrisinde −0,08 (en sert ceza); bek yükü 90. dk 62–66 (§14.0) |
 | Dikkat | Her iki bek ileri çıkıyorsa top kaybında geride kalan oyuncu sayısı kontrol edilmeli |
 
 ### 14.5 Derin blok
@@ -827,7 +924,7 @@ Açıklama güveni düşükse dil “olmuş olabilir” veya “sınırlı örne
 | Zaman geçirme | Skora/dakikaya bağlı |
 | Gereken profil | Pozisyon alma, markaj ve dayanıklılığı iyi savunma; hızlı çıkış oyuncusu |
 | Güçlü yön | Merkez alanı ve savunma arkası mesafesini koruyabilir |
-| Zayıf yön | Uzun süre baskı altında kalabilir; ceza alanı çevresinde şut ve orta sayısı artabilir |
+| Zayıf yön | Bedelsiz değildir: rakip şut sayısı +%25–35, orta +%20–30; kendi topa sahip olma −%10–15 puan ve hücum zinciri başına xG −%20; sabırlı/kanat/kısa pas planlarına karşı uyum matrisinde rakip lehine +0,03…+0,06 (§14.0, §14.7). Kazancı: 90. dk kondisyonu 80–82 |
 | Dikkat | Blok çok dar ise rakip dış koridorlardan rahat orta bulabilir |
 
 ### 14.6 Uzun top
@@ -842,7 +939,7 @@ Açıklama güveni düşükse dil “olmuş olabilir” veya “sınırlı örne
 | İkinci top desteği | Merkez orta saha ve ikinci forvet yakın |
 | Gereken profil | Hava topu ve top saklama becerisi olan hedef santrfor; ikinci topu toplayan orta saha; uzun pas kalitesi |
 | Güçlü yön | Baskıdan doğrudan çıkabilir, rakip savunmayı hızla geriye koşturabilir |
-| Zayıf yön | İlk top kaybında top rakibe dönebilir; tek hedef oyuncu izole kalabilir |
+| Zayıf yön | İlk top kaybında top rakibe dönebilir (top kaybı +%15–20); tek hedef oyuncu izole kalabilir; derin blok (−0,04) ve üçlü savunmaya (−0,02) karşı uyum matrisi cezası (§14.7) |
 | Dikkat | Pas uzunluğu değeri tüm pasların uzun olacağı anlamına gelmez; motor seçimi oyuncu ve konuma göre değişir |
 
 ## 15. Kullanıcı arayüzü ilkeleri

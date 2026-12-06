@@ -65,6 +65,7 @@
 - Beklenen davranış kasıtlı değiştiyse golden kayıt sürüm notuyla yenilenir.
 - Golden test tek başına kalite kanıtı değildir; kalibrasyon istatistiğiyle birlikte okunur.
 - Kayıt boyutu sınırlanır; olay dizileri sıkıştırılmış ve sürümlü tutulur.
+- Golden kümenin tam tanımı, parametre değişikliğinde golden yenileme kuralı ve birleştirme (merge) kapısı §22'dedir; bu bölüm yalnız asgari sayıları verir.
 
 ## 4. Modül bazlı test matrisi
 
@@ -155,38 +156,58 @@
 - Tek bir seed veya tek maç, kalibrasyon başarısızlığı sayılmaz.
 - Ortalama ve %95 güven aralığı birlikte raporlanır.
 - Hedef dışına çıkışta CI hata verir; değişiklik açıklaması olmadan tolerans genişletilmez.
+- **İki düzeyli tolerans (KARARLAR K3, tek tablo):** *kabul bandı* otomatik kalibrasyonun (MAC_MOTORU §12.4) bir parametre setini "aday" sayması için gereken banttır; *alarm bandı* birleştirilmiş bir sürümün regresyon alarmı verdiği banttır. Kabul bandı dışı ama alarm bandı içi sonuç CI'da **uyarı**, alarm bandı dışı sonuç **hata**dır.
+- Örneklem yeterliliği: 10 000 maçta gol/maç ortalamasının standart hatası ≈ √(Var/n) ≈ √(3,3/10 000) ≈ 0,018 (negatif binom, σ_m = 0,30 ile varyans ≈ 1,1·ortalama); ev galibiyeti oranının standart hatası ≈ √(0,45·0,55/10 000) ≈ 0,5 puan. Bu yüzden ±0,10 gol ve ±2,5 puan kabul bandı 10 000 maçlık lig tipi örnekleminde ≥ 5 standart hata genişliğindedir; daha küçük örneklemde (ör. 1 000 maç) yalnız alarm bandı uygulanır.
 
 ### 6.2 Hedef aralıklar
 
-| Metrik | Düşük skorlu | Orta | Yüksek skorlu |
-|---|---:|---:|---:|
-| Gol/maç | 2,75 ±0,25 | 3,00 ±0,25 | 3,44 ±0,30 |
-| Şut/maç | 27,6 ±2,5 | 29,0 ±2,5 | 30,8 ±3,0 |
-| İsabetli şut | 8,7 ±1,0 | 9,9 ±1,0 | 10,6 ±1,0 |
-| İsabet oranı | %31,5 ±3 puan | %34 ±3 puan | %34,4 ±3 puan |
-| Korner | 9,6 ±1,2 | 9,2–9,9 | 10,4 ±1,3 |
-| Faul | 23,4 ±3 | 22–25 | 21,8 ±3 |
-| Sarı kart | 4,3 ±0,8 | 3,3–3,7 | 3,8 ±0,8 |
-| Ev galibiyeti | %43 ±5 | %45–48 | %49 ±5 |
-| Beraberlik | %28 ±5 | %18–23 | %23 ±5 |
-| Deplasman galibiyeti | %28 ±5 | %34 ±5 | %28 ±5 |
+Hedefler `td-report/context.md` gerçek dünya kalibrasyon tablosu ve MAC_MOTORU §12.1 ile **aynıdır** (iki takım toplamı, 90 dakika). Toleranslar KARARLAR K3 tablosundandır: hücredeki biçim **hedef / kabul ± / alarm ±**. Hedefi aralık olan hücrelerde (ör. 9,2–9,9) tolerans aralığın uçlarına uygulanır.
 
+| Metrik | Düşük skorlu | Orta | Yüksek skorlu | Kabul ± | Alarm ± |
+|---|---:|---:|---:|---:|---:|
+| Gol/maç | 2,75 | 3,00 | 3,44 | 0,10 | 0,25 |
+| Şut/maç | 27,6 | 29,0 | 30,8 | 1,5 | 3,0 |
+| İsabetli şut | 8,7 | 9,9 | 10,6 | 0,7 (türetilmiş) | 1,4 (türetilmiş) |
+| İsabet oranı | %31,5 | %34,0 | %34,4 | 1,5 puan | 3,0 puan |
+| Korner | 9,6 | 9,2–9,9 | 10,4 | 0,7 | 1,5 |
+| Faul | 23,4 | 22–25 | 21,8 | 1,5 | 3,0 |
+| Sarı kart | 4,3 | 3,3–3,7 | 3,8 | 0,4 | 0,8 |
+| Ev galibiyeti | %43 | %45–48 | %49 | 2,5 puan | 5,0 puan |
+| Beraberlik | %28 | %18–23 | %23 | 2,5 puan | 5,0 puan |
+| Deplasman galibiyeti | %28 | %34 | %28 | 2,5 puan | 5,0 puan |
+
+- İsabetli şut toleransı K3'te ayrı verilmemiştir; şut (±1,5) ve isabet oranı (±1,5 puan) toleranslarından türetilmiştir: 9,9·(1,5/29) ≈ 0,51 ve 29·0,015 ≈ 0,44, karesel toplam ≈ 0,67 → 0,7; alarm iki katı.
+- Ev galibiyeti toleransı K3'te verilen ±2,5 / ±5 puandır; aynı tolerans beraberlik ve deplasman galibiyetine de uygulanır (üç oran birbirine bağlı olduğundan ayrı tolerans tanımlanmaz).
+- V0.1 varsayılan lig profili **orta**dır (λ_ev + λ_dep = 2,95; KARARLAR K3). Düşük/yüksek skorlu profiller λ toplamı 2,75 / 3,44 ile koşulur.
 - Yuvarlama nedeniyle galibiyet ve beraberlik yüzdeleri toplamı tam 100 olmayabilir.
 - Sonuç oranları takım güç dengesi eşitlenmiş alt kümede ayrıca ölçülür.
 - Takım güç farkı büyüdükçe favori galibiyet oranı artmalıdır; ancak zayıf takımın gol şansı sıfırlanmamalıdır.
 
 ### 6.3 Ek maç motoru hedefleri
 
-| Metrik | Hedef |
-|---|---:|
-| Kırmızı kart | 0,03–0,20 / maç |
-| xG/şut | 0,10–0,11 |
-| Gol ile xG farkı | ±0,20 gol/maç |
-| Ev sahibi gol farkı avantajı | Yaklaşık +0,3 gol/maç |
-| Beraberlik oranı | %18–28 |
-| Gol dağılımı | Poisson'a yakın, hafif aşırı dağılım |
-| Aynı gol olay kalıbı payı | Bir kalıp %15'i aşmamalı |
-| Kaleci kurtarış ortalaması | Saha ve şut bağlamıyla tutarlı; sabit yüksek puan yok |
+| Metrik | Hedef | Kaynak |
+|---|---:|---|
+| Kırmızı kart | 0,03–0,20 / maç (başlangıç profili 0,07) | context.md; K7 |
+| xG/şut | 0,10–0,11 (model ortalaması 0,105; kabul ±0,005, alarm ±0,01) | K1 |
+| Gol ile xG farkı | ±0,20 gol/maç | context.md |
+| Ev sahibi gol farkı avantajı | ≈ +0,3 gol/maç (h = 0,20); kabul ±0,10, alarm ±0,20 | K3 |
+| Beraberlik oranı (tüm maçlar) | %18–28 | context.md |
+| Eşit güç + ev avantajı (ΔE = 0, h = 0,20) | Ev ≈ %45, beraberlik ≈ %24, deplasman ≈ %30; bantlar ev 43–49, ber 18–28, dep 28–34 | K3 |
+| Blok oranı (şut başına) | ≈ 0,26 | K2 |
+| İsabetli/şut | ≈ 0,34 | K2 |
+| Gol/isabetli şut | ≈ 0,309; kaleci kurtarışı ≈ %69 (hedef ~%70) | K2 |
+| Gol dağılımı | Negatif binom (gamma-karışımlı Poisson, σ_m = 0,30, k ≈ 11,1); isteğe bağlı Dixon–Coles ρ = −0,05 | K3 |
+| Gol kalıbı alarmı | (a) tür payı ≥ %45 **veya** (b) bölge kalıbı payı ≥ %15 → alarm (tanım aşağıda) | K3 |
+| Kaleci kurtarış ortalaması | Saha ve şut bağlamıyla tutarlı; sabit yüksek puan yok | — |
+
+**Gol kalıbı alarmı — TEK tanım (KARARLAR K3; MAC_MOTORU §12.7 aynı metni kullanır):**
+
+- Örneklem: lig tipi başına ≥ 10 000 maç (≈ 30 000 gol).
+- **(a) Tür payı alarmı:** Her gol tam olarak bir *gol türü* bölmesine atanır: `acik_oyun` (açık oyun yerleşik hücum), `duran_top` (korner + serbest vuruş + taç sonrası), `kontra`, `penalti`, `uzaktan` (şut mesafesi d ≥ 18 m), `hava_topu` (kafa/hava teması ile bitiriş), `hizli_gecis` (top kazanımından ≤ 10 sn içinde bitiriş, kontra dışı). Herhangi bir bölmenin tüm goller içindeki payı **≥ %45** ise alarm.
+- **(b) Bölge kalıbı alarmı:** Her gol için (zincirin başlangıç bölgesi → bitiriş bölgesi) çifti MAC_MOTORU §5.2 bölge ızgarasından kaydedilir. Tek bir çiftin tüm goller içindeki payı **≥ %15** ise alarm.
+- (a) ve (b) **ayrı ölçütlerdir**; biri diğerinin yerine geçmez. Eski belgelerdeki "%45" (tür) ve "%15" (kalıp) sayıları bu iki ölçütün karışmasından doğmuştu.
+- Alarm hedef değil regresyon alarmıdır: tetiklenirse CI uyarı verir, golden-seed kapısı (§22) birleştirmeyi durdurur ve değişiklik sahibi tür/kalıp histogramını rapora ekler.
+- MAC_MOTORU §12.7'deki 11 ayrıntılı kategori (korner, serbest vuruş, kanat ortası vb.) raporlama için korunur; alarm hesabında yukarıdaki 7 bölmeye toplanır.
 
 ### 6.4 Maç aksiyonu ve tutarlılık
 
@@ -214,7 +235,42 @@
 - Karşı pres, top kaybından hemen sonraki aksiyonlara etki eder.
 - Rakip markaj, işaretlenen oyuncunun karar ve alanını etkiler.
 - Aynı taktiğin aynı kadroda farklı rakibe karşı sonuçları aynı olmak zorunda değildir.
-- Tek bir taktik tüm takım profillerinde baskın hale gelmemelidir.
+- Tek bir taktik tüm takım profillerinde baskın hale gelmemelidir (sayısal ölçüt: §6.7 T2).
+- Her taktik talimatı alanının motor tarafından gerçekten tüketildiği, `docs/SOZLUK_ARAYUZ.md` B.1–B.3 tablolarındaki test adlarıyla (ör. `press_intensity_changes_press_rate`, `line_height_changes_defensive_x`, `cross_timing_changes_cross_location`) ayrı ayrı doğrulanır. Kural: alan, en düşük ve en yüksek değeri arasında, sabit seed kümesiyle (≥ 2 000 maç) ilgili ölçüyü beklenen yönde değiştirmelidir; etkisi istatistiksel olarak sıfırdan ayrılmayan (|fark| < 2 standart hata) V0.1 alanı "tüketilmiyor" sayılır ve arayüzden çıkarılır ya da V0.2'ye ertelenir.
+
+### 6.6 Güç farkı → sonuç tablosu (KARARLAR K3)
+
+Model: ln(λ_ev/λ_dep) = 0,0045·ΔE + h; λ_ev + λ_dep = 2,95 (orta profil); gol sayısı negatif binom (σ_m = 0,30). ΔE: Elo puanı farkı (güçlü − zayıf), birimsiz Elo ölçeği; h: ev avantajı, lojit-oran birimi. Test nötr sahada (h = 0) ve ev sahibi güçlü/zayıf iki varyantla koşulur.
+
+| ΔE (nötr, h = 0) | Güçlü galibiyet | Beraberlik | Zayıf galibiyet | Beklenen skor S |
+|---:|---:|---:|---:|---:|
+| 0 | %38 | %25 | %38 | 0,50 |
+| 100 | %50 | %24 | %27 | 0,62 |
+| 200 | %60–63 | %20–21 | %17–19 | 0,73–0,76 |
+| 400 | %78–82 | %13–15 | %5–7 | 0,85–0,87 |
+
+- Örneklem: her ΔE satırı için 20 000 maç (oran standart hatası ≈ 0,35 puan).
+- Geçme eşiği: tablo aralığı ±2,5 puan (kabul), ±5 puan (alarm); aralık olarak verilen hücrelerde tolerans aralık uçlarına uygulanır.
+- Ek kural: ΔE = 400'de zayıf takım galibiyeti **> %3** olmalıdır (sürpriz payı sıfırlanmaz); S, klasik Elo 0,91 değerine çıkmamalı (futbol varyansı nedeniyle 0,86 kabul).
+- MAC_MOTORU §12.2'deki eski "200 puan → %64–70" tablosunun yerine bu tablo geçer.
+
+### 6.7 Kalibrasyon ve denge test listesi (KARARLAR K10 — Ahmet)
+
+Bu dokuz test, maç motorunun "taktik ve nitelik farkı anlamlı ama aşırı değil" ilkesini sayısallaştırır. Ölçek kuralı (tüm testlerde): oyuncu nitelikleri formüle **N(a) = (a − 1)/19** ile girer (a ∈ 1–20 → N ∈ [0, 1]); bağlam değişkenleri (Pressure, Blockers, Tehlike, HakemKatılığı, taktik kaydırıcıların motor değeri) **[0, 1]**; Elo farkı ΔE birimsiz Elo puanı; olasılıklar [0, 1].
+
+| # | Test | Amaç | Girdi | Ölçü | Geçme eşiği | Aşama |
+|---|---|---|---|---|---|---|
+| T1 | Kaydırıcı ±%25 duyarlılık eğrileri | Her taktik kaydırıcısının sonucu monoton ve ölçülü değiştirdiğini göstermek | Eşit güçlü iki takım (ΔE = 0), varsayılan taktik; tek kaydırıcı motor değeri 0,50 → 0,375 / 0,625 (±%25), diğerleri sabit; her nokta 10 000 maç, sabit seed kümesi | Kaydırıcının doğrudan ölçüsü (ör. pres → PPDA ve yüksek top kazanımı; çizgi → savunma x; tempo → aksiyon/dk), gol farkı, beklenen puan (S), 90. dk kondisyon | (i) Doğrudan ölçü beklenen yönde ve monoton (3 noktada işaret değişmez); (ii) tek kaydırıcının ±%25 değişimi S'yi en çok **±0,04** (≈ ±33 Elo; ΔE = 0 civarında §6.6'ya göre 100 Elo ≈ 0,12 S) oynatır; S değişimi > 0,06 (≈ 50 Elo) ise "aşırı" alarmı; (iii) doğrudan ölçüdeki değişim 2 standart hatadan büyük (aksi hâlde "etkisiz" uyarısı) | 4 (taktik) parametre aralığı; 5 (maç) tam ölçüm |
+| T2 | Hücum × savunma × kaydırıcı taraması | Baskın (dominant) taktik olmadığını ve uyum matrisinin ≈ sıfır toplamlı kaldığını göstermek | MAC_MOTORU §9.1 hücum planları × savunma planları × kaydırıcı üçlü değerleri (düşük/orta/yüksek); **her çift için 10 000 maç**, ΔE = 0 | Çift başına beklenen skor S ve gol farkı; matris satır/sütun ortalamaları; her plan için maximin (en kötü rakip planındaki S − 0,5); zayıf baskınlık (weak dominance) kontrolü | (i) Satır ve sütun ortalamaları \|S − 0,5\| ≤ 0,02; (ii) hiçbir plan başka bir planı tüm sütunlarda zayıf baskın etmez; (iii) en iyi planın maximin değeri ≤ +0,01 (≈ 0); (iv) matris hücre girdileri ±0,08 aralığında (K6); ölçülen tek çift \|S − 0,5\| > 0,10 ise çift inceleme listesine girer; rapor: maximin/dominans tablosu (Ahmet'in `dom.py` karşılaştırma betiğiyle aynı ölçüt) | 4 (matris değerleri), 5 (tam tarama), 9 (YZ karşı önlem testine girdi) |
+| T3 | Çarpan yığılması | Bağlamsal çarpanların birleşik etkisinin 0,90–1,10 tavanını aşmadığını göstermek | Kimya/uyum, form, moral/mental (her biri 0,96–1,04), seyirci (±%2,5) çarpanlarının tüm uç kombinasyonları (2⁴ köşe + 10 000 rastgele kombinasyon); kondisyon ayrı (K5) | M_toplam = 1 + 0,10·tanh((ΠM_i − 1)/0,10) | Tüm kombinasyonlarda 0,90 ≤ M_toplam ≤ 1,10; ΠM_i'ye göre monoton artan; ev avantajı h ile seyirci çarpanının çift sayılmadığı birim testi (h'li ve seyirci çarpanlı maçta ev gol farkı ≈ +0,3, +0,4'ü aşmaz) | 4 (formül birim testi), 5 (maç içi) |
+| T4 | Nitelik 8→16 ΔxG ve ΔElo | Tek oyuncu/tek nitelik farkının etkisini sınırlamak | Referans takım (tüm nitelikler 10); tek oyuncunun (a) tek bir niteliği 8→16, (b) tüm rol nitelikleri 8→16; her senaryo 20 000 maç, ΔE ölçümü S'den Elo'ya geri dönüşümle (S = 1/(1+10^(−ΔE/400)) eşdeğeri, K3 tablosuyla) | ΔxG/maç, Δgol/maç, ΔElo | (a) Tek nitelik: ΔElo **≤ +25**; **uyarı eşiği +40**; hiçbir tek nitelik +100'e yaklaşmaz (hata). (b) Tüm rol nitelikleri: kaleci ≤ +50, diğer pozisyonlar ≤ +45. Kaleci kontrol noktası: N(kaleci_bileşik) 8→16'da kurtarış %67,1 → %71,1 (±0,7 puan), ≈ +0,20 gol/maç, ≈ +33 Elo (±10) | 3 (nitelik tanımı), 5 (ölçüm) |
+| T5 | Elo 0/100/200/400 W/D/L tablosu | Güç farkı → sonuç eğrisinin K3 bandında olduğunu göstermek | §6.6 tablosu; her ΔE için 20 000 maç, nötr saha + ev varyantı | Güçlü G / B / zayıf G yüzdesi, S | §6.6 eşikleri (±2,5 kabul / ±5 alarm); ΔE = 400'de zayıf galibiyet > %3 | 5 |
+| T6 | 1 000+ sezonluk hızlı model simülasyonu | Uzun örneklemde gol dağılımı, puan dağılımı ve şampiyon çeşitliliğinin sağlıklı olduğunu göstermek | §23'teki iki mod (A: sabit dünya × 1 000 maç seed'i; B: 1 000 dünya seed'i × 1 sezon) | Gol sayısı histogramı, puan dağılımı, şampiyon dağılımı | §23 eşikleri | 5 (ilk koşu ve referans dondurma), 10 (kapı) |
+| T7 | Golden-seed + sürüm kapısı | Bilinçsiz davranış değişikliğinin birleştirilmesini engellemek | §22 golden kümesi | Olay dizisi hash'i, özet istatistikler | Parametre/motor değişmeden hash farkı = 0; parametre değişince golden yenilenmeden ve kapı raporu onaylanmadan birleştirme yok (§22) | 2'den itibaren her aşama |
+| T8 | Baskı 0,1/0,3/0,5/0,7 duyarlılık tablosu | Baskı (Pressure) değişkeninin xG ve şut ağacını beklenen ölçüde değiştirdiğini göstermek | Penaltı noktası şutu (x = 11 m, y = 0, ayak, ilk vuruş değil), Blockers = 0,2; Pressure ∈ {0,1; 0,3; 0,5; 0,7} ([0,1] bağlam ölçeği); nitelikler ortalama (N = 0,5) | xG = σ(z_xG); P_block; P_isabet\|bloksuz | xG: 0,24 / 0,21 / 0,19 / 0,17 (her biri ±0,01); P_block: 0,23 / 0,24 / 0,26 / 0,28 (±0,01); P_isabet\|bloksuz Pressure ile kesin monoton azalan; tüm satırlar monoton | 5 (birim testi; MAC_MOTORU §7.8–7.9 formülleri sabitlenince) |
+| T9 | Şut konumu dağılımı istatistik testi | Hızlı modelin ürettiği şut konumlarının K1 referans dağılımına uyduğunu göstermek | ≥ 100 000 şut (≈ 3 500 maç), orta profil, ΔE = 0 | x (kale çizgisine dik uzaklık, m), y (m), d = √(x²+y²), θ (açıklık açısı, rad), xG/şut | Ortalama d = 18,5 ± 0,5 m; ortalama θ = 0,41 ± 0,02 rad; x − 5,5 için Gamma(2,0; 5,5) referansına iki örneklem KS istatistiği **D ≤ 0,02** (n büyük olduğundan p değeri yerine D kullanılır); y'nin x dilimlerindeki standart sapması 6 + 0,15x'in ±%10'u; \|y\| > 30 m şut = 0; xG/şut = 0,105 ± 0,005 | 5 |
+
+T8 referans değerleri: z_xG = a + 0,80·ln(max(θ, 0,08)) − 0,095·d − 0,75·Pressure − 0,35·Blockers + BodyPart + FirstTime + Situation, a = 0,40 (K1). Pressure her 0,2 artışta z_xG'yi 0,15 düşürür; σ(logit(0,21) ± 0,15) → 0,24 / 0,19, ±0,30 → 0,17. P_block = σ(−1,046 + 1,6·(Blockers − 0,23) + 0,5·(Pressure − 0,38)) (K2). Sayılar MAC_MOTORU §7.8 referans tablosuyla birebir aynı olmalıdır; fark çıkarsa iki belgeden biri hatalıdır ve test kırmızıdır.
 
 ## 7. Transfer ve scout testleri
 
@@ -371,8 +427,9 @@ Bot profilleri hile katmanı değildir. Farkları aynı geçerli karar seçenekl
 ### 11.1 Çalıştırma planı
 
 - Her gece koşusunda en az 20 seed çalıştırılır.
-- Sürüm kapısında en az 100 seed × 20 sezon çalıştırılır.
+- Sürüm kapısında en az 100 seed × 20 sezon çalıştırılır (K8 senaryosu; telefon bütçesiyle seed başına ≤ 6 dk, dizüstü CI'da ≤ 2 dk → 100 seed 4 worker ile ≈ 50 dk). Erken aşamalarda (3–8) gece koşusu 20 seed × 5 sezon ile sınırlanabilir; 100 × 20 yalnız Aşama 10 ve sürüm kapısında zorunludur.
 - Kısa CI koşusu 1 sezon ve 5 seed kullanır.
+- Motor/lig formatı dağılımları için ayrıca §23'teki 1 000+ sezon koşusu yapılır.
 - Uzun testte maç olayları toplu moda geçebilir; istatistik hesabı aynı kuralları kullanır.
 - Her sezon sonu metrik özeti saklanır.
 - Hata olan seed, sezon, hafta ve kulüp kimliğiyle yeniden oynatılabilir.
@@ -474,15 +531,22 @@ Eşikler:
 
 ### 12.1 Süre hedefleri
 
-| İşlem | Masaüstü p95 | Düşük seviye mobil p95 |
-|---|---:|---:|
-| Bir maç simülasyonu | ≤150 ms | ≤500 ms |
-| Bir maç sahası çizimi | ≤16,7 ms kare | ≤33,3 ms kare |
-| Bir sezon ilerletme, 24 kulüp | ≤30 sn | ≤90 sn |
-| 20 sezon toplu simülasyon | CI bütçesine göre ≤10 dk | Uygulanmaz |
-| Kayıt yükleme | ≤2 sn | ≤5 sn |
-| Büyük kayıt dışa aktarma | ≤5 sn | ≤10 sn |
+Senaryo ve cihaz profili **tektir** (KARARLAR K8): 24 kulüp (12+12), tek etkin ülke, 22 lig haftası, ≈ 600 oyuncu kaydı; cihaz profili "orta sınıf telefon (≈ 2021 orta segment, 4 çekirdek) ve 2020 sonrası dizüstü tarayıcı". **Bağlayıcı bütçe telefon referans cihazındadır**; dizüstü değeri aynı profilin bilgi amaçlı ikinci ölçümüdür (beklenen ≈ telefon/3). Sayıların türetilişi `docs/PERFORMANS_KAYIT.md` §2'dedir; bu tablo onun kopyasıdır, farklılık çıkarsa PERFORMANS_KAYIT esastır.
 
+| İşlem | Telefon p95 (bağlayıcı) | Dizüstü p95 (bilgi) |
+|---|---:|---:|
+| Bir hızlı model maçı (≈ 180 zincir, 29 şut) | ≤ 15 ms (p50 ≤ 6 ms) | ≤ 5 ms (p50 ≤ 2 ms) |
+| Bir uzamsal model maçı, toplu hesap (54 000 adım × 22 oyuncu) | ≤ 1,5 sn | ≤ 0,5 sn |
+| Bir maç sahası çizimi | ≤ 33,3 ms/kare (30 fps tabanı) | ≤ 16,7 ms/kare (60 fps) |
+| Maçsız dünya günü | ≤ 25 ms | ≤ 8 ms |
+| Lig maç günü (12 maç + günlük adım) | ≤ 250 ms | ≤ 80 ms |
+| Bir takvim haftası | ≤ 400 ms | ≤ 130 ms |
+| Bir sezon (287 maç + 322 gün + sezon geçişi) | ≤ 15 sn (tipik ≈ 6 sn) | ≤ 5 sn (tipik ≈ 2 sn) |
+| 20 sezon toplu simülasyon | ≤ 6 dk | ≤ 2 dk |
+| Kayıt yükleme (20 sezonluk kayıt) | ≤ 3 sn | ≤ 1 sn |
+| Kayıt dışa aktarma (sıkıştırmalı, 20 sezon) | ≤ 5 sn | ≤ 2 sn |
+
+- CI makinesi dizüstü sınıfında ölçer; telefon bütçesi her aşama kapısında gerçek referans telefonda (veya CI ölçümü × 3 dönüşüm katsayısıyla, katsayı her aşamada gerçek cihazla yeniden doğrulanarak) raporlanır. Tüm p95 testleri bu tek profilde koşar; başka cihaz sınıfı için ayrı bütçe yazılmaz.
 - Ölçüm cihaz ve tarayıcı profiliyle kaydedilir.
 - p50, p95 ve p99 raporlanır.
 - Simülasyon, çizim ve kayıt yükü ayrı profillenir.
@@ -494,7 +558,7 @@ Eşikler:
 ### 12.2 Bütçe aşımında CI hatası
 
 - Performans bütçesi sürümlü bir tabloyla saklanır.
-- p95 hedefi %10'dan fazla aşılırsa CI hata verir.
+- 3 koşunun medyan p95'i mutlak bütçeyi (§12.1) aşarsa **veya** ana dalın aynı profildeki ölçümüne göre %20'den fazla yavaşlarsa CI hata verir; %10–20 yavaşlama uyarıdır (PERFORMANS_KAYIT §2 ile aynı kural).
 - Bellek kullanımı önceki sürüme göre %15'ten fazla artarsa inceleme gerektirir.
 - 24 kulüplü sezon senaryosu sabit seed ile ölçülür.
 - 100.000 maçlık toplu koşuda doğruluk ve süre birlikte raporlanır.
@@ -626,12 +690,12 @@ Eşikler:
 | 2. Dünya + veri | Seed, isim, fikstür, yükselme/düşme, veri göçü |
 | 3. Oyuncu + kadro | CA/PA, yaş, pozisyon, uygunluk, gizli bilgi |
 | 4. Taktik | Parametre aralıkları, rol uyumu, maç girdisi eşitliği |
-| 5. Maç | Golden-seed, kalibrasyon, olay tekrarı, performans |
+| 5. Maç | Golden-seed, kalibrasyon, olay tekrarı, performans; §6.7 T1–T9 (T6 ilk referans koşusu), §6.6 güç tablosu, gol kalıbı alarmı |
 | 6. Transfer + scout | Teklif, bilgi aralığı, ihale, maaş ve kiralık |
 | 7. Antrenman | Gelişim, yük, sakatlık, yaşlanma |
 | 8. Finans | Defter, nakit, bütçe, borç, maaş tavanı |
 | 9. YZ | Bot kişilikleri, bilgi sınırı, karar nedeni, hilesizlik |
-| 10. Uzun sezon | 20 sezon, ekonomi, nüfus, rekabet, kayıt ve UI |
+| 10. Uzun sezon | 20 sezon, ekonomi, nüfus, rekabet, kayıt ve UI; §23 1 000+ sezon kapı koşusu |
 
 - Yeni aşama, önceki testleri devralır.
 - Bir modülde kritik hata bulunursa ona bağlı aşama testleri de çalıştırılır.
@@ -792,3 +856,67 @@ Rapor, sonucu tek bir sebebe bağlamaz. Birden çok etkiyi katkı sırasına gö
 - Gurkan kabul ölçütü tamamlanmış.
 - Açık S0/S1 hatası bulunmuyor.
 - Sürüm ve simülasyon parametreleri belgelenmiş.
+- Golden-seed kapısı (§22) yeşil; golden yenilendiyse kapı raporu onaylı.
+- 1 000+ sezon koşusu (§23) eşikler içinde; §6.7 T1–T9 yeşil.
+- Telif çalıştırılabilir politikası (`docs/TELIF.md` §"Çalıştırılabilir politika") raporu imzalı.
+
+## 22. Golden-seed ve sürüm kapısı
+
+### 22.1 Golden kümesi
+
+| Küme | Boyut | İçerik | Saklanan |
+|---|---:|---|---|
+| Modül golden | Modül başına ≥ 5 seed | Birim/özellik düzeyi deterministik senaryolar (fikstür, transfer, gelişim, isim üretimi) | Çıktı hash'i + okunur özet |
+| Maç golden | ≥ 50 maç | Sabit 50 `MatchInput` (eşit güç, ΔE = 100/200/400, ev/deplasman, yağmur, kırmızı kart, yüksek pres × derin blok vb.) × sabit `seed` | Olay dizisi hash'i, skor, şut, xG, kart, ilk 20 olayın düz metni |
+| Dünya golden | ≥ 20 dünya | K8 senaryosu (24 kulüp, ≈ 600 oyuncu) × 20 `world_seed` × 1 sezon (kapıda 20 sezon) | Sezon sonu durum özeti hash'i, lig tablosu, nüfus/ekonomi özet metrikleri |
+| Kalibrasyon özeti | 1 dosya | §6.2 metrikleri (10 000 maç/lig tipi), §6.6 tablosu, §6.7 T4/T8/T9 sayıları | Sayısal değerler + kabul/alarm durumu |
+
+- Golden dosyaları `tests/golden/<simVersion>/` altında, `simVersion` = motor sürümü + parametre dosyası özeti (hash) ile saklanır.
+- Golden çıktısı yalnız aynı `simVersion`'da karşılaştırılır; PRNG algoritması (§3.1), parametre dosyası veya olay şeması değişirse `simVersion` artar.
+
+### 22.2 Kapı kuralı
+
+```text
+if params_hash, engine_code_hash değişmedi:
+    golden hash farkı > 0  → KIRMIZI (determinizm hatası; birleştirme yok)
+else (bilinçli davranış değişikliği):
+    1. simVersion artırılır
+    2. golden yeniden üretilir (otomatik iş)
+    3. kapı raporu üretilir: eski/yeni §6.2 metrikleri, §6.6 tablosu, T1–T9, gol kalıbı alarmı
+    4. tüm metrikler kabul bandında → SARI-YEŞİL: insan onayı (PR sahibi dışında bir gözden geçiren) ile birleşir
+       herhangi biri alarm bandında   → KIRMIZI: birleştirme yok
+```
+
+- **Parametre değişince golden değişir, kapıdan geçmeden birleştirilmez** (KARARLAR K10). Golden yenilemesi ayrı commit'tir ve commit mesajı değişen parametreleri ve kapı raporu bağlantısını içerir.
+- Kapı raporu en az şunları içerir: değişen parametreler (ESKİ → YENİ), her metrikte eski/yeni değer ve fark, kabul/alarm durumu, golden maçlardan değişen 5 örneğin olay farkı.
+- Golden dışı denge değişikliği (ör. yalnız ekonomi parametresi) maç golden'ını değiştirmemelidir; değiştiriyorsa modül sınırı ihlali şüphesiyle S1 hatası açılır (maç motoru bağımsızlığı).
+- Süre: maç golden 50 maç ≈ 0,1 sn, dünya golden 20 × 1 sezon ≈ 40 sn (dizüstü, PERFORMANS_KAYIT §2) → her PR'da koşar. 20 sezonluk dünya golden ve kalibrasyon özeti gece koşusunda.
+
+## 23. 1 000+ sezonluk hızlı model simülasyonu
+
+### 23.1 Amaç ve modlar
+
+Amaç: tek sezonun gürültüsünü aşan örneklemle gol dağılımı, puan dağılımı ve şampiyon çeşitliliğini doğrulamak (KARARLAR K10). 20 sezonluk dünya testi (§11) uzun dönem dinamikleri (yaşlanma, ekonomi) ölçer; bu test ise **motor + lig formatı** dağılımlarını ölçer.
+
+| Mod | Girdi | Maç sayısı | Ne ölçer |
+|---|---|---:|---|
+| A — Sabit dünya | K8 dünyası (tek `world_seed`), kadrolar sezon boyunca sabit (gelişim/transfer kapalı), 1 000 farklı maç seed kümesi; yalnız lig | 1 000 × 264 = 264 000 | Aynı güç dağılımında skor, puan ve sıralama varyansı |
+| B — Çoklu dünya | 1 000 farklı `world_seed`, her biri 1 sezon (lig + kupa) | 1 000 × (264 + ≈ 23) ≈ 287 000 | Başlangıç güç dağılımı çeşitliliğinde şampiyon dağılımı |
+
+Süre tahmini (PERFORMANS_KAYIT §2): hızlı model dizüstü p50 ≈ 2 ms/maç → A ≈ 264 000 × 2 ms ≈ 9 dk tek iş parçacığı; B ≈ 10 dk + dünya üretimi (≈ 0,3 sn × 1 000 ≈ 5 dk). 4 worker ile toplam ≈ 6 dk → **gece koşusu**; aşama kapısında zorunlu. Erken prototipte (Aşama 5 başı) 200 sezonluk azaltılmış örneklem kullanılabilir (yalnız alarm bandı uygulanır).
+
+### 23.2 Ölçüler ve eşikler
+
+| Ölçü | Tanım | Eşik |
+|---|---|---|
+| Gol/maç | Tüm maçların ortalaması | §6.2 orta profil 3,00 (λ toplam 2,95 + kalibrasyon); kabul ±0,10, alarm ±0,25 |
+| Gol sayısı dağılımı | Takım-maç başına gol histogramı (0, 1, …, 6+) | Negatif binom (σ_m = 0,30) beklenen frekanslarına göre her kutuda \|gözlenen − beklenen\| ≤ 1,0 puan; varyans/ortalama oranı 1,05–1,25 (saf Poisson 1,0 alarm: aşırı dağılım kayboldu) |
+| 0-0 ve ≥ 5 gollü maç payı | Toplam gol = 0; toplam gol ≥ 5 | Model beklentisinin ±1,5 puanı (rapor) |
+| Beraberlik oranı | Tüm maçlar | %18–28 |
+| Puan dağılımı (12 takım, 22 maç) | Şampiyon puanı, son sıra puanı, standart sapma | İlk tam koşuda (Aşama 5) referans değer **dondurulur**; sonraki sürümlerde medyan şampiyon puanı ±2, son sıra puanı ±2, takım puanı SS ±1,0 içinde kalmalı. Geçici sağduyu bandı: medyan şampiyon puanı 44–54, son sıra 12–22 (ortalama takım puanı = 22 × (3 − D)/2, D ≈ 0,24 beraberlik oranı → ≈ 30,4) |
+| Şampiyon çeşitliliği (Mod B) | Sezon öncesi en yüksek G'li takımın şampiyonluk payı; ilk 3 G'li takımın payı | Favori payı %25–55; ilk 3 payı ≥ %65; "hiç şampiyon olamayan G sırası" yok (sezon öncesi 6. sıradaki takım bile ≥ %1 şampiyon) |
+| Şampiyon çeşitliliği (Mod A) | 1 000 sezonu 10'luk ardışık pencerelere böl | Pencerelerin ≥ %90'ında ≥ 3 farklı şampiyon (kadrolar sabit olduğu için §11.2'deki "10 sezonda ≥ 4" hedefinden düşük; o hedef gelişimli 20 sezon testine aittir) |
+| Gol kalıbı alarmı | §6.3 tanımı, tüm goller | Tür payı < %45, bölge kalıbı payı < %15 |
+
+- Puan dağılımı ve favori payı, takım güç dağılımına (dünya üreteci) bağlıdır; bu yüzden geçici bandlar sağduyu kontrolüdür, bağlayıcı eşik ilk tam koşudan sonra dondurulan referanstır. Referans değerler kalibrasyon özeti dosyasına (§22.1) yazılır.
+- Çıktı: gol histogramı, puan kutu grafiği verisi, şampiyon-G sırası tablosu, tüm eşiklerin durum tablosu; başarısızlıkta ilgili sezon seed'leri yeniden oynatılabilir biçimde listelenir.

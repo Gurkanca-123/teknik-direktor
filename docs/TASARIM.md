@@ -88,7 +88,7 @@
 
 - Dil: Türkçe öncelikli (çeviri altyapısı V0.2+).
 - Platform: masaüstü tarayıcı birincil, tablet ikincil; mobil telefon yalnız "görüntüle + basit karar" (`MIMARI.md`).
-- Oturum: 30–90 dk. Hedef sezon süresi: **taktik meraklısı 10–14 saat, kulüp kurucu 6–8 saat, hızlı oyuncu 2–3 saat** (V0.1: ~30 resmî maç).
+- Oturum: 30–90 dk. Hedef sezon süresi: **taktik meraklısı 10–14 saat, kulüp kurucu 6–8 saat, hızlı oyuncu 2–3 saat** (V0.1: 22 lig + 1–5 kupa = 23–27 resmî maç, artı 3–5 hazırlık maçı; V0.1 sezonu daha kısa olduğundan süreler alt uca yakın).
 
 ---
 
@@ -100,7 +100,7 @@
 |---|---|---|---|---|
 | **Gün** | 1 gün | 5–60 sn | Gelen kutusu yanıtı, sakatlık kararı, teklif yanıtı | Bildirim, antrenman raporu |
 | **Hafta** | 7 gün, 1–2 maç | 8–25 dk | Antrenman planı, kadro/ilk 11, taktik, rakip hazırlığı, transfer adımı | Maç sonucu, form, moral, tablo |
-| **Sezon** | ~46 hafta | 3–14 saat | Hedefler, bütçe dağılımı, kadro planı, sözleşmeler, akademi alımı | Sıralama, kupa, finans raporu, itibar |
+| **Sezon** | 46 haftalık takvim çerçevesi (38 aktif hafta + 8 tatil haftası) | 3–14 saat | Hedefler, bütçe dağılımı, kadro planı, sözleşmeler, akademi alımı | Sıralama, kupa, finans raporu, itibar |
 | **Kariyer** | 15–20+ sezon | 60–200 saat | Kulüp değiştirme, lisans, felsefe, tesis yatırımları | Kupa dolabı, efsaneler, dünya sıralaması |
 
 ### 4.2 Gün döngüsü
@@ -128,11 +128,13 @@
 | Lig 1. yarı | 6–16 | Lig 1–11. maç günü (hafta sonu); kupa 1. tur 9. hafta, 2. tur 13. hafta (hafta içi) |
 | Kış arası | 17–19 | **Kış transfer penceresi (17–20. hafta)**, mini kamp |
 | Lig 2. yarı | 20–30 | Lig 12–22. maç günü; kupa çeyrek final 23. hafta, yarı final 27. hafta |
-| Kupa finali + baraj | 31–34 | Kupa finali (32), yükselme/düşme kesinleşir, yedek maç haftaları |
+| Kupa finali + sezon kapanışı | 31–34 | Kupa finali (32), yükselme/düşme kesinleşir (V0.1: 2 doğrudan iner, 2 doğrudan çıkar; play-off ve baraj V0.2+), yedek maç haftaları |
 | Sezon sonu | 35–38 | Ödüller, değerlendirme, sözleşme bitişleri, emeklilikler (T, bölüm 2) |
 | Tatil | 39–46 | Akademi alımı (yeni nesil), yaşlanma işlemi, bütçe yılı kapanışı; antrenman gelişimi işlemez |
 
-V0.1 lig yapısı (kanonik): **Birlik Ligi = 12 kulüp, Kıyı Ligi = 12 kulüp, çift devre = 22 lig maçı/kulüp, 1 ulusal kupa** → bir kulüp sezonda 22 lig + 0–4 kupa + 3–5 hazırlık maçı oynar. Diğer belgeler bu takvime atıf yapar (`DUNYA.md`, `TASARIM_KULUP.md` L, `YOL_HARITASI.md`). Not: haftalık gelişim formüllerindeki "sezonluk ~46 hafta" ifadesi aktif antrenman haftası (1–38) olarak okunmalıdır; sayısal tabloların yeniden hesabı açık düzeltme listesindedir (`DENETIM.md`).
+V0.1 lig yapısı (kanonik): **Birlik Ligi = 12 kulüp, Kıyı Ligi = 12 kulüp, çift devre = 22 lig maçı/kulüp, 1 ulusal kupa** → bir kulüp sezonda 22 lig + 0–4 kupa + 3–5 hazırlık maçı oynar. Diğer belgeler bu takvime atıf yapar (`DUNYA.md`, `TASARIM_KULUP.md` L, `YOL_HARITASI.md`). V0.1 ölçeği (KARARLAR K8): 24 kulüp (12+12), tek etkin ülke, kadro 20–24 (ort. 22) → ≈ 528 kulüp oyuncusu + ≈ 60 serbest/akademi havuzu = **≈ 600 oyuncu kaydı (540–640)**; sezonda lig 24×22/2 = 264 maç + kupa ≈ 23 maç.
+
+**Gelişim takvimi (KARARLAR K9):** Sezon 46 haftalık bir takvim çerçevesidir; **antrenman gelişimi yalnız 1–38. haftalarda (38 aktif hafta) işler**, 39–46 tatildir (gelişim 0; yaşlanma/düşüş sezon sonunda tek seferde uygulanır). Yıllık gelişim hedefleri korunmuş, haftalık gelişim katsayıları ×(46/38) = **×1.21** ölçeklenmiştir (G.3.2–G.3.4). Ölçekleme yalnız oyuncu gelişimi katsayılarına (GY, rol, pozisyon öğrenme) uygulanır; taktik tanışıklık ve kondisyon gibi sezon içi hedefleri hafta/maç cinsinden tanımlı büyüklükler değişmez.
 
 ### 4.5 Kariyer yayı (hedeflenen deneyim)
 
@@ -676,7 +678,7 @@ Oyunun **en güçlü** sistemi. Oyuncu, kadrosunun niteliklerine ve rakibe göre
 | Plan seti | 3 taktik slotu (A/B/C) + maç içi değişiklik |
 
 ### E.3 Hesaplanan sonuçlar (yalnız çerçeve)
-- **Tanışıklık** (taktik başına, 0–100): taktik antrenmanı ile +3…+6/seans, maçla +1.5, kullanılmazsa −1/hafta; yeni oyuncu 30'dan başlar. Tanışıklık < 50 iken konum alma/karar niteliklerine maçta **−%8'e kadar** ceza (ayrıntı `TAKTIK.md`).
+- **Tanışıklık** (taktik başına, 0–100): taktik antrenmanı ile +3…+6/seans, maçla +1.5, kullanılmazsa −1/hafta; yeni oyuncu 30'dan başlar. Maça etkisi taktik olgunluk çarpanı üzerinden: `T = 0.96 + 0.08 × olgunluk` (olgunluk = tanışıklık/100 ∈ [0,1] → T ∈ 0.96–1.04); T, kimya/form/moral çarpanlarıyla birlikte KARARLAR K4 birleşik tavanına girer: `M_toplam = 1 + 0.10·tanh((ΠM_i − 1)/0.10)` → 0.90–1.10 (ayrıntı `SISTEM_ILISKILERI.md` §5, `TAKTIK.md`). Eski "konum alma/karar niteliklerine −%8'e kadar" cezası kaldırıldı.
 - **Rol uyumu**: oyuncunun nitelikleri ile rolün anahtar nitelikleri arasındaki uyum 0–100; motorda karar kalitesi çarpanı.
 - Motor girdisi: her oyuncunun hedef bölgeleri, risk iştahı, pres tetikleyicileri (`MAC_MOTORU.md`).
 
@@ -687,7 +689,9 @@ J (motor girdisi), G (taktik seansları → tanışıklık), H (pres yoğunluğu
 Taktik tahtası (iki diziliş sekmesi: topa sahipken/topsuzken, sürükle-bırak), rol kartı (anahtar nitelik eşleşmesi), talimat panelleri, **tahmin önizlemesi** (bu ayarla beklenen pas %, pres sayısı, yorgunluk — motorun hızlı örneklemesi), maç sonrası "taktik etkisi" raporu.
 
 ### E.6 V0.1 kapsamı
-**Var:** ayrı hücum/savunma dizilişi, 12–15 rol, takım talimatlarının çekirdeği, tanışıklık, 3 plan slotu. **Yarım:** rakibe özel markaj (yalnız "yakın markaj X"), tahmin önizlemesi. **Yok:** çok aşamalı (faz bazlı) özel kurgu editörü.
+**Var:** ayrı hücum/savunma dizilişi (6 hücum + 6 savunma şablonu), **arayüzde 8 rol** (pozisyon grubu başına 1–2; motor tüm rol kataloğunu tüketir, diğerleri V0.2'de açılır), **10 takım talimatı** (topa sahip olma anlayışı, pas uzunluğu, tempo, hücum genişliği, kanat/merkez tercihi, pres yoğunluğu, savunma çizgisi, karşı pres, kontra atak, zaman geçirme), tanışıklık, 3 plan slotu. **Yarım:** rakibe özel markaj (yalnız "yakın markaj X"). **Yok (V0.2):** tahmin önizlemesi, blok yüksekliği/genişliği, pres tetikleyicileri, ofsayt tuzağı ve diğer ince talimatlar (motor bunları `SOZLUK_ARAYUZ.md` B'deki varsayılan değerle alır; arayüzde gösterilmez), çok aşamalı (faz bazlı) özel kurgu editörü.
+
+**Tüketim kuralı:** Arayüzde görünen her ayarın `SOZLUK_ARAYUZ.md` B tablosunda motor parametresi ve yönlü testi bulunur; V0.1 karar testleri `SISTEM_ILISKILERI.md` §6.6. Motorun tüketmediği hiçbir ayar arayüzde gösterilmez.
 
 ### E.7 Riskler
 **Angarya:** "Hazır taktik şablonları" (8–10 kurgusal ad) + asistan önerisi. **Denge:** tek "süper taktik" oluşmamalı → K'nin karşı önlemi ve motorun taş-kâğıt-makas ilişkileri; bot testinde hiçbir taktik ön ayarı lig ortalamasına göre maç başına +0.25 puandan fazla avantaj sağlamamalı (eşit kadroda).
@@ -724,7 +728,7 @@ J (eylem ağırlıkları), G (organizasyon seansları), D/K (rakip analizi hangi
 Organizasyon kartları (her biri mini 2D animasyon önizlemesi), duran top editörü (oyuncu sürükle, hedef bölge seç), maç sonrası "organizasyon başarısı" tablosu (deneme / şut / gol).
 
 ### F.6 V0.1 kapsamı
-**Var:** kanat/merkez tercihi, kontra açık/kapalı + katılım sayısı, köşe vuruşu 3 rutin. **Yarım:** serbest vuruş (2 rutin), pres tuzağı (yalnız "kenara yönlendir"). **Yok:** taç organizasyonu, mini animasyon önizlemesi.
+**Var:** kanat/merkez tercihi, kontra kapalı/seçici/sık, köşe vuruşu (hücum 2 rutin + savunma adam/bölge/karma), penaltı atıcısı. **Yok (V0.2):** serbest vuruş rutinleri, pres tuzağı, taç organizasyonu, mini animasyon önizlemesi (motor bunları varsayılanla oynar).
 
 ### F.7 Riskler
 Fazla seçenek → karar felci; her organizasyonda "varsayılan (role göre otomatik)" seçeneği. Duran topun aşırı güçlü olması (istismar) → kalibrasyon tavanı.
@@ -770,16 +774,19 @@ Oyuncuları **yetiştirmek** ve takımı **taktiğe hazırlamak** arasında haft
 Yoğunluk çarpanları: **Düşük** kazanım ×0.7 / yük ×0.5; **Normal** ×1.0 / ×1.0; **Yüksek** ×1.3 / ×1.6.
 Hazırlık puanı (0–3): sonraki maçta rakibin tercih ettiği eylemlere karşı konum alma +%1/puan (`TAKTIK.md`).
 
-**G.3.2 Gelişim formülü (haftalık GY değişimi)**
+**G.3.2 Gelişim formülü (haftalık GY değişimi; yalnız aktif hafta 1–38'de uygulanır, K9)**
 ```
-ΔGY_hafta = 0.08 × Yaş(a) × Kalite × Pro × Boşluk × Oynama × Yoğunluk_ort × Moral
+ΔGY_hafta = 0.0968 × Yaş(a) × Kalite × Pro × Boşluk × Oynama × Yoğunluk_ort × Moral
+            // 0.0968 = 0.08 × 46/38 (eski 46 haftalık katsayı ×1.21); sezonluk toplam = Σ 38 aktif hafta
+            // ölçekler: GY 1–100; çarpanların tümü boyutsuz; nitelik girdileri 1–20 ölçeğinde aşağıdaki doğrusal dönüşümlerle
 Kalite  = (0.6 + 0.04 × AntrenörOrt_ilgili) × TesisÇ × TD_Antrenörlük_Ç
           AntrenörOrt 1–20 → 0.64 … 1.40 ; TesisÇ (seviye 1–10) = 0.85 + 0.03·(sv−1) → 0.85 … 1.12
 Pro     = 0.7 + 0.03 × Profesyonellik (1–20) → 0.73 … 1.30
 Boşluk  = clamp((PO − GY)/20, 0, 1)             // potansiyele yaklaştıkça yavaşlar
 Oynama  = yaş < 18 : 0.9 + 0.2 × dakika_payı
           yaş ≥ 18 : 0.7 + 0.6 × dakika_payı × SeviyeUyumu   (SeviyeUyumu: lig/rakip seviyesi oyuncuya uygunsa 1.0, çok düşükse 0.6)
-Moral   = 0.9 … 1.1
+Moral   = 0.9 … 1.1   (antrenman verimi çarpanı; maç içi moral çarpanı ayrıdır, K4: ±%4)
+Yoğunluk_ort = haftalık seans kazanım çarpanlarının ortalaması (Düşük 0.7 / Normal 1.0 / Yüksek 1.3)
 ```
 
 **G.3.3 Yaş çarpanı ve düşüş**
@@ -810,24 +817,26 @@ Düşüş çarpanı: `× (1.3 − 0.03·Profesyonellik)` → 0.7 … 1.27; kalec
 
 **Örnek tablolar (iyi koşullar: antrenör ort. 13, tesis 6, Pro 14, Boşluk 1, düzenli oynama):**
 
-| Oyuncu | Haftalık ΔGY | Sezonluk (~46 hafta) |
+| Oyuncu | Haftalık ΔGY (aktif hafta) | Sezonluk (38 aktif hafta) |
 |---|---|---|
-| 17 yaş, GY 55, PO 80, A takımda %30 | 0.08·1.6·1.12·1.0·1.12·0.96 ≈ 0.154 | **≈ +7** |
-| 19 yaş, kiralık Lig 2'de %70 oynuyor | 0.08·1.3·1.12·1.12·1.12 ≈ 0.146 | **≈ +6.7** |
-| 19 yaş, Lig 1'de %10 oynuyor | 0.08·1.3·1.12·1.12·0.76 ≈ 0.099 | **≈ +4.6** |
-| 23 yaş, GY 66, PO 72 (Boşluk 0.3) | 0.08·1.0·1.12·1.12·0.3·1.12 ≈ 0.034 | **≈ +1.6** |
-| 28 yaş, potansiyelinde | ≈ 0 | 0 … −0.5 |
+| 17 yaş, GY 55, PO 80, A takımda %30 | 0.0968·1.6·1.12·1.0·1.12·0.96 ≈ 0.187 | **≈ +7.1** |
+| 19 yaş, kiralık Lig 2'de %70 oynuyor | 0.0968·1.3·1.12·1.12·1.12 ≈ 0.177 | **≈ +6.7** |
+| 19 yaş, Lig 1'de %10 oynuyor | 0.0968·1.3·1.12·1.12·0.76 ≈ 0.120 | **≈ +4.6** |
+| 23 yaş, GY 66, PO 72 (Boşluk 0.3) | 0.0968·1.0·1.12·1.12·0.3·1.12 ≈ 0.041 | **≈ +1.6** |
+| 28 yaş, potansiyelinde | ≈ 0 | 0 … −0.5 (sezon sonu düşüşü) |
+
+Not (K9): Haftalık değerler eski taslağa göre ×1.21 büyüktür; sezonluk toplamlar aynıdır (ör. 0.154 × 46 ≈ 0.187 × 38 ≈ 7.1). Tatil haftalarında (39–46) ΔGY = 0. Yaş(a) çarpanları ve yıllık düşüş tablosu değişmez (yıllık hedefler korunur). Kabul testi: aynı oyuncu ve koşullarda 38 aktif haftalık toplam, eski 46 haftalık toplamın ±%1'i içinde.
 
 Kalibrasyon hedefi (20 sezon bot testi): PO ≥ 80 olan gençlerin **%35–50'si** 24 yaşında PO'nun 5 puan yakınına ulaşır; geri kalanı koşullar (oynama, antrenör, sakatlık, profesyonellik) yüzünden geride kalır. Böylece yetiştirme **karar** olur, otomatik değil.
 
 **G.3.4 Bireysel odak ve pozisyon öğrenme**
 - Nitelik odağı: o niteliğe dağılan GY payı **+%40** (diğerleri orantılı azalır), yük +0.1/gün.
-- Rol eğitimi: rolün anahtar niteliklerine +%20 pay, rol uyumu ayrıca +1/hafta.
-- Yeni pozisyon yeterliliği (0–100; 30 = *Zayıf*, 60 = *Yetkin*, 85 = *Doğal*): odakla **+1.5/hafta**, o pozisyonda maçla +0.5/maç → *Yetkin*'e ~25–30 hafta. Komşu pozisyon (ör. sağ bek → sağ kanat) başlangıçta 30–45.
+- Rol eğitimi: rolün anahtar niteliklerine +%20 pay, rol uyumu ayrıca **+1.2/aktif hafta** (eski +1/hafta × 1.21, K9).
+- Yeni pozisyon yeterliliği (0–100; 30 = *Zayıf*, 60 = *Yetkin*, 85 = *Doğal*): odakla **+1.8/aktif hafta** (eski +1.5 × 1.21, K9), o pozisyonda maçla +0.5/maç (maç başına; ölçeklenmez) → *Yetkin*'e **~21–25 aktif hafta** (≈ 0.55–0.65 sezon; eski "~25–30 hafta / 46" ile aynı sezon payı). Komşu pozisyon (ör. sağ bek → sağ kanat) başlangıçta 30–45.
 
 **G.3.5 Antrenör ekibi**
 
-| Uzmanlık (1–20) | Etkilediği kategori |
+| Uzmanlık (1–20) | Etkilediği kategori (V0.1'de etkin: Fiziksel, Teknik, Taktik, Kalecilik; diğerleri V0.2) |
 |---|---|
 | Fiziksel | Fiziksel seanslar, yük toleransı |
 | Teknik | Teknik seanslar |
@@ -861,12 +870,14 @@ Haftalık takvim (sürükle-bırak seans blokları; üstte **beklenen yük** ve 
 
 | Öğe | Durum |
 |---|---|
-| Haftalık program, 12 seans tipi, yoğunluk | **Var** |
+| Haftalık program, yoğunluk | **Var** — V0.1 dikey dilimde **8 seans tipi**: Fiziksel (Dayanıklılık ve Hız/Güç tek seans: yük 1.35), Teknik, Taktik–Hücum, Taktik–Savunma, Duran top, Taktik maç, Toparlanma, Dinlenme. Geçiş/Pres, Rakip hazırlığı, Video analiz: V0.2 |
 | Şablonlar + asistana devret | **Var** (4 şablon) |
-| Gelişim formülü, yaş eğrisi, düşüş | **Var** |
-| Bireysel nitelik odağı | **Var**; rol eğitimi **Yarım**; pozisyon öğrenme **Var** |
-| Antrenör ekibi uzmanlığı | **Yarım** (6 kategori: Fiziksel, Teknik, Taktik, Kalecilik, Gençler, Spor Bilimi) |
+| Gelişim formülü (38 aktif hafta, K9), yaş eğrisi, düşüş | **Var** |
+| Bireysel nitelik odağı | **Var**; rol eğitimi ve pozisyon öğrenme **V0.2** |
+| Antrenör ekibi uzmanlığı | **Yarım** (4 kategori: Fiziksel, Teknik, Taktik, Kalecilik) |
 | Monotonluk etkisi | **Yok** |
+
+Kanonik V0.1 kapsamı `YOL_HARITASI.md` §2'dir; bu tablo onun G satırının ayrıntısıdır.
 
 ### G.7 Riskler
 - **Angarya** (türün 1 numaralı şikâyeti): oyuncu programı hiç açmadan oynayabilmeli; asistan programının kullanıcının iyi programına göre maks. **%10 daha düşük** verimli olması hedef (yönetmek ödüllendirir, zorunlu değildir).
@@ -986,9 +997,9 @@ Kadro statüleri ve sözler (B), kaptan seçimi, görüşme tonu, devre arası/m
 
 | Değişken | Ölçek | Maçta etkisi (üst sınır) |
 |---|---|---|
-| Moral (oyuncu) | 0–100 | Karar ve teknik eylemlere ±%6 |
-| Takım uyumu (birlikte oynama) | 0–100 | Pas/konum eşgüdümüne ±%5; yeni transferle −3…−8 |
-| İkili kimya (yan yana oynayan çiftler) | −2…+2 | İlgili ikilinin pas/örtme eylemlerine ±%3 |
+| Moral (oyuncu) | 0–100 | Moral/mental çarpanı **±%4** (0.96–1.04; K4) |
+| Takım uyumu (birlikte oynama) + ikili kimya | uyum 0–100; ikili −2…+2 | Kimya/uyum çarpanı **±%4 toplam** (0.96–1.04; K4): uyum ±%3 + ikili kimya ±%1; yeni transferle uyum −3…−8 |
+| Birleşik tavan | — | Tüm bağlamsal çarpanlar (taktik olgunluk T, kimya K, form, moral; ev/seyirci yalnız h içinde) çarpılır, sonra `M_toplam = 1 + 0.10·tanh((ΠM_i − 1)/0.10)` → **0.90–1.10** (K4). Kondisyon ayrı (K5) |
 | Gizli özellikler | 1–20 | Büyük maç, baskı altında hata, tutarlılık: maç bazında puan varyansı ve kritik an olasılıkları |
 
 - Uyum: aynı ilk 11 ile oynanan her maç +2, sezon başında −10, her yeni ilk 11 oyuncusu −3 (tavan 100). Hedef: istikrarlı takım 25–30 maçta ~80'e ulaşır.
@@ -1005,7 +1016,7 @@ Takım dinamikleri (hiyerarşi piramidi, klik ağı, uyum göstergesi), oyuncu p
 **Var:** moral, takım uyumu, 8 gizli özellik, liderlik/hiyerarşi (basit), maç çarpanları. **Yarım:** ikili kimya (yalnız aynı uyruk/dil ve uzun süre birlikte oynama). **Yok:** klik ağı görseli, kişisel ilişki olayları (arkadaşlık/düşmanlık hikâyeleri).
 
 ### I.7 Riskler
-Görünmez sistem = keyfî his → her moral değişiminin nedeni listelenir. Etkilerin üst sınırları (±%6/5/3) aşılırsa yetenek önemsizleşir; test: moral en yüksek ve en düşük uç arasında maç başına beklenen gol farkı ≤ 0.35.
+Görünmez sistem = keyfî his → her moral değişiminin nedeni listelenir. Etkilerin üst sınırları (moral ±%4, kimya/uyum ±%4, birleşik tavan 0.90–1.10; K4) aşılırsa yetenek önemsizleşir; test: moral en yüksek ve en düşük uç arasında maç başına beklenen gol farkı ≤ 0.35.
 
 ---
 
@@ -1024,6 +1035,8 @@ Maçı **görsel olarak izlenebilir** ve **müdahale edilebilir** yapmak: oyuncu
 | Maç içi | İzleme hızı, kamera; değişiklik; taktik slot değiştirme veya tek parametre değiştirme; kenar talimatı (bağırış); oyuncu talimatı; duran top rutini seçimi |
 | Devre arası | Konuşma (genel veya bireysel, 5 ton: sakin / teşvik / övgü / hayal kırıklığı / öfke), taktik ve değişiklik |
 | Maç sonu | Maç sonrası konuşma (moral), rapor okuma, basın (tek tık) |
+
+**V0.1 tüketim sınırı (`SOZLUK_ARAYUZ.md` D-13/D-18):** Motor maç içi kararları yalnız zaman damgalı asgari komut listesiyle alır: `MatchCommand[] = { substitute, switchTacticSlot, teamTalk }`; komutlar yalnız **oyun durmasında ve devre arasında** uygulanır, ayrıca maç öncesi `benchPlan` (otomatik değişiklik kuralları) tüketilir. Tek parametre değiştirme, kenar talimatı (bağırış), maç içi oyuncu talimatı ve duran top rutini değiştirme **V0.2**'ye ertelenmiştir ve V0.1 arayüzünde gösterilmez. Bu komut sözleşmesinin `MAC_MOTORU.md` §2'ye eklenmesi V0.1 ön koşuludur; eklenmezse devre arası değişiklik dahil maç içi müdahale V0.2'ye kayar.
 
 ### J.3 Hesaplanan sonuçlar ve parametreler
 
@@ -1061,8 +1074,8 @@ Performans hedefi: 60 fps çizim; simülasyon sabit adımlı ve çizimden bağı
 |---|---|
 | Oyuncu değişikliği | 5 oyuncu, en fazla 3 duraklama + devre arası (lige göre, L bölüm 2); oyun durduğunda girer |
 | Taktik değişikliği | Hemen kaydedilir; **sahaya yansıması 1–3 maç dakikası** (oyun durması + oyuncuların uyumu); tanışıklığı düşük taktikte ilk 10 dk −%5 eşgüdüm |
-| Kenar talimatı (bağırış) | Ör. "pres artır", "tempo düşür", "kanatları kullan", "konsantre ol": etkisi **10 maç dakikası**, aynı talimat için 5 dk bekleme; çok sık kullanım (maçta > 6) etkiyi ×0.7 |
-| Oyuncu talimatı | Tek oyuncuya kalıcı (maç sonuna kadar) |
+| Kenar talimatı (bağırış) — **V0.2** | Ör. "pres artır", "tempo düşür", "kanatları kullan", "konsantre ol": etkisi **10 maç dakikası**, aynı talimat için 5 dk bekleme; çok sık kullanım (maçta > 6) etkiyi ×0.7 |
+| Oyuncu talimatı (maç içi) — **V0.2** | Tek oyuncuya kalıcı (maç sonuna kadar) |
 | Konuşma (devre arası) | Etki: moral −10…+10, kişilik ve skora göre; TD Motivasyon çarpanı (A.3.4) |
 
 **J.3.4 Canlı istatistik paneli**
@@ -1108,18 +1121,19 @@ Maç öncesi (rakip özeti, kadro, taktik, hava/zemin), 2D maç (saha + alt şer
 |---|---|
 | 2D üstten saha, 5 izleme modu, duraklat | **Var** |
 | Kamera: tam saha + takip + taktik katmanı | **Var** |
-| Değişiklik, taktik değişikliği, 6–8 kenar talimatı | **Var** |
-| Devre arası konuşması | **Var** (genel; bireysel **Yok**) |
+| Değişiklik + taktik slotu değiştirme (`MatchCommand`, oyun durmasında/devre arasında) | **Var** |
+| Kenar talimatları, maç içi tek parametre/oyuncu talimatı | **Yok (V0.2)** |
+| Devre arası konuşması (`teamTalk`) | **Var** (genel; bireysel **Yok**) |
 | Canlı istatistik + olay günlüğü | **Var** |
 | Neden raporu | **Yarım** (3 faktör, sabit faktör kataloğu) |
-| Analist uyarıları | **Yarım** (5 uyarı tipi) |
+| Analist uyarıları | **Yok (V0.2)** |
 | Isı haritası, pas ağı | **Yarım** (maç sonu var, canlı yok) |
 | Son 15 sn tekrar | **Var** |
 | İzometrik görünüm, ses/yorumcu sesi | **Yok** |
 
 ### J.7 Riskler
 - **Angarya/süre:** 30 dk'lık tam maç her hafta yorucu → varsayılan "Hızlı" ve "Önemli anlar"; tercih kayıtlı.
-- **Güven:** "Görselde gördüğüm ile sonuç uyuşmuyor" hissi → görüntü motor durumunun birebir yansıması olmalı (soyut olay → sonradan animasyon **değil**); `MAC_MOTORU.md` bunu temel kural sayar.
+- **Güven:** "Görselde gördüğüm ile sonuç uyuşmuyor" hissi → görüntü motor durumunun birebir yansıması olmalı; `MAC_MOTORU.md` bunu temel kural sayar. V0.1 dikey dilimde sonuç **hızlı olay modelinden** (KARARLAR K7) gelir; 2D görünüm her olayı motorun kaydettiği konum ve oyuncularla gösterir, olaylar arası hareket yalnız enterpolasyondur ve sonuç üretmez (gösterilen pas/şut/gol = motor olayı). Tam uzamsal 22 oyunculu karar modeli V0.2+ (`YOL_HARITASI.md` §2, §4).
 - **Denge:** maç içi müdahale çok güçlüyse her maç mikro yönetim gerektirir; çok zayıfsa "etkim yok" → hedef: doğru zamanlanmış taktik değişikliği bot testinde maç başına beklenen puanı +0.05–0.15 artırmalı.
 - **Performans:** düşük donanımlı tablette 30 fps altına düşerse oyuncu izleri/ısı katmanı otomatik kapanır.
 
@@ -1127,18 +1141,20 @@ Maç öncesi (rakip özeti, kadro, taktik, hava/zemin), 2D maç (saha + alt şer
 
 ## 8. V0.1 kapsam özeti (A–J)
 
+> Kanonik V0.1 sınırı ve sürüm matrisi: `YOL_HARITASI.md` §2 (tek kişi + yapay zekâ kodlayıcı için daraltılmış dikey dilim) ve §4. Bu tablo onun A–J ayrıntısıdır; çelişkide `YOL_HARITASI.md` geçerlidir.
+
 | Sistem | Var | Yarım | Yok |
 |---|---|---|---|
-| A TD kariyeri | İtibar, XP, TD nitelikleri, lisans, kovulma | İş teklifleri, mesleki gelişim | Milli takım |
+| A TD kariyeri | İtibar, XP, TD nitelikleri, kovulma, sezon sonu iş teklifi | Lisans (seviye kayıtlı; kurs akışı V0.2), mesleki gelişim | Milli takım |
 | B Kadro | Statü, huzursuzluk, form, disiplin | Görüşme/sözler | Takım toplantısı, yedek takım ligi |
 | C Transfer | Değer/maaş, bonservis, taksit, satış payı, yarış, toplu yenileme | Menajer tipleri, kiralık opsiyonu | Eklentiler, takas |
 | D Scout | K, maskeleme, izleme, tarama, sağlık muayenesi | Rakip analizi, bölge bilgisi | Gençlik turnuvası |
-| E Taktik | Ayrı diziliş, roller, talimatlar, tanışıklık | Rakibe özel markaj, önizleme | Faz editörü |
-| F Organizasyon | Kanat/merkez, kontra, köşe | Serbest vuruş, pres tuzağı | Taç, animasyon önizleme |
-| G Antrenman | Program, seanslar, gelişim, yaş eğrisi, şablon | Antrenör kategorileri, rol eğitimi | Monotonluk |
+| E Taktik | Ayrı diziliş, 8 rol (UI), 10 takım talimatı, tanışıklık (T çarpanı) | Rakibe özel markaj | Önizleme, ince talimatlar, faz editörü (V0.2) |
+| F Organizasyon | Kanat/merkez, kontra, köşe (2 rutin) | — | Serbest vuruş, pres tuzağı, taç, animasyon önizleme (V0.2) |
+| G Antrenman | Program, 8 seans tipi, gelişim (38 aktif hafta), yaş eğrisi, şablon | Antrenör kategorileri (4) | Rol eğitimi, pozisyon öğrenme (V0.2), monotonluk |
 | H Kondisyon | Kondisyon, form, ACWR, sakatlık, kart | Zihinsel yorgunluk | Ameliyat, ağrı kesici |
 | I Kimya | Moral, uyum, gizli özellikler | İkili kimya | Klik ağı, ilişki olayları |
-| J Maç UX | 2D, hızlar, müdahale, istatistik, günlük | Neden raporu, analist, ısı haritası | İzometrik, ses |
+| J Maç UX | 2D (hızlı olay modeli + olay konumları), hızlar, değişiklik/slot komutu, istatistik, günlük | Neden raporu, ısı haritası (maç sonu) | Kenar talimatı, analist (V0.2), izometrik (V0.3), ses |
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## 1. Amaç ve mimari ilkeler
 
-Bu belge, Teknik Direktör’ün ilk oynanabilir sürümünden 15–20 sezonluk dünya simülasyonuna uzanan teknik temelini tanımlar. İlk sürümün hedefi 2 lig, 20–30 kulüp ve birkaç yüz oyuncuyla oynanabilir, denetlenebilir bir simülasyondur.
+Bu belge, Teknik Direktör’ün ilk oynanabilir sürümünden 15–20 sezonluk dünya simülasyonuna uzanan teknik temelini tanımlar. İlk sürümün hedefi 2 lig, 20–30 kulüp ve birkaç yüz oyuncuyla oynanabilir, denetlenebilir bir simülasyondur; V0.1'in tek ölçüm senaryosu 24 kulüp (12+12), 22 lig haftası, ≈ 600 oyuncu kaydıdır (KARARLAR K8; performans bütçeleri PERFORMANS_KAYIT §2).
 
 | İlke | Karar |
 |---|---|
@@ -111,7 +111,7 @@ src/
       club/
     names/
     cultures/
-    prohibited/
+    prohibited/        # yasaklı ad denetim kodu; liste dosyaları depo kökünde data/yasakli/*.txt (TELIF.md)
     defaults/
   store/
     commands/
@@ -145,6 +145,8 @@ src/
     constants/
 ```
 
+**Ad kuralı (bağlayıcı):** Maç motorunun tek yeri `src/engine/match/`'tir. `src/simulation/match/`, `src/sim/match/`, `src/worker/match-worker/` gibi adlar **kullanılmaz**; maç worker'ı `src/workers/match.worker/` yalnız `engine/match` API'sini çağıran ince sarmaldır, motor kodu içermez. Maç saha görünümü `src/render/pitch/` (ekran bileşeni `src/ui/screens/`) altındadır; `src/ui/match-view/` adı kullanılmaz. Diğer belgelerdeki (ör. YOL_HARITASI Aşama 5 çıktıları) yol adları bu ağacın kopyası olmalıdır.
+
 ### 3.2 Katman bağımlılığı
 
 | Katman | İzin verilen bağımlılık | Yasaklanan bağımlılık |
@@ -158,6 +160,49 @@ src/
 | `data/*` | Üreteçler, yasaklı liste, PRNG API’si | UI, depolama, gerçek kişi veri tabanı |
 
 `engine/match` bağımsızdır: maç girişi, iki takımın kadro/taktik anlık görüntüsü, maç koşulları ve rastgelelik tohumu içerir. Çıktısı maç sonucu, istatistikler ve sıralı olaylar olur. Maç motoru oyuncu sözleşmesini veya kulüp bakiyesini değiştirmez.
+
+### 3.2.1 Maç girdi/çıktı sözleşmesi eşlemesi
+
+Kanonik ad kaynağı `docs/SOZLUK_ARAYUZ.md` C bölümüdür; `docs/MAC_MOTORU.md` §2.1–2.5 bu adlara uyarlanır. Tip tanımları `src/engine/match/api/` altında tek dosya grubunda durur; `sim/*` bu tipleri yalnız import eder, kopyalamaz. "Üreten" sütunu, MatchInput'u kuran (`sim/world` maç günü adımı) veya MatchOutput'u tüketen modülü gösterir.
+
+**MatchInput**
+
+| MAC_MOTORU §2 (eski yazım) | Kanonik alan (SOZLUK C.1) | Tip / ölçek | Üreten / kaynak |
+|---|---|---|---|
+| `matchId` | `matchId` | EntityId | `sim/world` ← `Fixture.id` |
+| `seed` | `seed` | uint32/uint64 | `Fixture.matchSeed` |
+| `homeTeam`, `awayTeam` | `homeTeam`, `awayTeam` | TeamInput | `sim/world` + kadro/taktik projeksiyonu |
+| `environment` | `environment` | EnvironmentInput (hava, saha, `homeAdvantage`, `crowdIntensity`, `matchImportance` ∈ [0,1], `referee.*` ∈ [0,1]) | `sim/world` (takvim, stadyum, hakem ataması) |
+| `modelMode` | `modelMode` | enum `fast`/`spatial` | Kullanıcı maçı izliyorsa `spatial`, aksi hâlde `fast` |
+| `spatialCapture` | `spatialCapture` | boolean | UI izleme isteği |
+| `duration` ("Dakika") | `duration` | **yapı** (normal süre, uzatma, devre arası); tek sayı değildir | Lig/kupa kuralı |
+| `lineup[11]` | `lineup` | PlayerInput[11] | Kadro seçimi |
+| `substitutes[]` | `substitutes` | PlayerInput[] (hedef 9, sabit değil) | Kadro seçimi |
+| `tactics` | `tactics` | TacticsInput (SOZLUK B.1–B.3 alan yolları; `set_pieces` alt şeması) | Taktik projeksiyonu |
+| `teamState`, `captainId`, `benchPlan`, `formationVersion` | Aynı | — | `benchPlan` V0.1'de yalnız maç öncesi sabit plan |
+| `attributes` | `attributes` | 49 anahtar, 1–20 (VERI_MODELI §9.4 A) | Oyuncu kaydı |
+| `hiddenTraits` | `hiddenTraits` | V0.1 etkin anahtarlar, 1–20 | Oyuncu kaydı (VERI_MODELI §9.5) |
+| `form` | `form` | 1–20 | `formHistory`'den dönüşüm (VERI_MODELI §9.5) |
+| `condition`, `sharpness`, `morale` | Aynı | uint8 0–100 | Oyuncu durumu |
+| `positions` | `positions` | 0–100 | Oyuncu kaydı |
+| — (yoktu) | `roleAssignments` | rol, görev, `role_fit`, `position_familiarity` | Taktik projeksiyonu |
+| `injuryState` | `injuryState` | yapı | `injuryStatus` + `injuryDaysRemaining`'den dönüşüm |
+| `preferredFoot`, `heightCm`, `weightKg`, `minutesRecent`, `relationshipVector`, `disciplineState` | Aynı | — | Oyuncu kaydı / ilişki modülü |
+
+**MatchOutput**
+
+| MAC_MOTORU §2.5 (eski yazım) | Kanonik alan (SOZLUK C.2) | Tüketen |
+|---|---|---|
+| `score` | `score {homeGoals, awayGoals}` | `sim/world` → `Fixture.homeGoals/awayGoals` |
+| `events[]` | `events` | `store/events` (maç arşivi), `render/pitch` |
+| `teamStats`, `playerStats[]`, `playerRatings[]` | `teamStats`, `playerStats`, `playerRatings` | Projeksiyonlar, form güncellemesi |
+| `injuries[]`, `cards[]`, `substitutions[]` | `injuries`, `cards`, `substitutions` | Sakatlık/disiplin modülleri |
+| `fatigue[]` | `fatigue` | Kondisyon modülü |
+| `tacticalFingerprint` | **`teamBehaviorMetrics`** (ad değişti; TD kariyerindeki `manager.tacticalFingerprint` ile karışmasın) | `sim/ai` rakip analizi |
+| `positionFrames[]` | `positionFrames` (yalnız `spatialCapture = true`) | `render/pitch` |
+| `replayLog` | `replayLog` | Hata ayıklama, golden-seed (TEST_PLANI §22) |
+
+Köşeli parantezli yazımlar (`lineup[11]`, `events[]`) alan adı değil tip gösterimidir; kanonik adlar parantezsizdir. Sözleşme değişikliği `MatchInput`/`MatchOutput` şema sürümünü artırır ve golden-seed kapısından geçer.
 
 ### 3.3 Sorumluluk sınırları
 
@@ -304,13 +349,13 @@ Kullanıcı “test et” demediği için burada test planı ve bütçeler tanı
 | Birim testi | Vitest | Hesap kuralları, sözleşme koşulları, ekonomi defteri |
 | Alan sözleşmesi testi | Vitest şema doğrulama | Worker mesajı ve kayıt olaylarının sürüm uyumu |
 | Determinizm testi | Sabit tohum ve komut akışı | Aynı girdiyle aynı hash |
-| Golden-seed testi | Önceden belirlenmiş 100 dünya tohumu | Lig sonuç dağılımı, gol/şut/kart aralıkları |
+| Golden-seed testi | TEST_PLANI §22 golden kümesi: ≥ 50 maç, ≥ 20 dünya (K8), modül başına ≥ 5 seed | Olay hash'i birebir; parametre değişince golden yenilenir ve sürüm kapısından geçer |
 | Bot testi | Kullanıcı olmayan kulüp yöneticileri | 15–20 sezon dünya davranışı |
 | Performans bütçe testi | CI ölçüm işi | Günlük adım, sezon ve kayıt yükleme hedefleri |
 | Özellik tabanlı test | Üretilmiş rastgele geçerli durumlar | Bakiye, puan, yaş ve sözleşme değişmezleri |
 | Mutasyon testi | Kritik alan modüllerinde seçilmiş testler | Testlerin önemli hata sınıflarını yakalaması |
 | Kayıt göçü testi | Her eski şema için sabit fixture | Eski kayıtların yeni şemaya kayıpsız taşınması |
-| Telif adı testi | Üretilmiş ad kümeleri ve yasaklı listeler | 10.000 adlık örneklemde eşleşme hedefi 0 |
+| Telif adı testi | Üretilmiş ad kümeleri ve yasaklı listeler (TELIF.md "Çalıştırılabilir politika") | ≥ 50 000 kişi adı + ≥ 10 000 kulüp/lig/kupa/stadyum adında kabul edilmiş çakışma = 0 |
 | Tarayıcı testi | Telefon ve masaüstü hedefleri | IndexedDB, worker, canvas, erişilebilir UI |
 
 ### 7.1 Determinizm ve kalibrasyon
@@ -318,7 +363,7 @@ Kullanıcı “test et” demediği için burada test planı ve bütçeler tanı
 | Ölçü | Başlangıç hedefi |
 |---|---:|
 | Aynı build, aynı tohum, aynı komut dizisi | Olay ve sonuç hash’i birebir aynı |
-| Golden-seed sayısı | CI’da en az 100 |
+| Golden-seed sayısı | Her PR: 50 golden maç + 20 golden dünya × 1 sezon; sürüm kapısı: 100 seed × 20 sezon (TEST_PLANI §11.1, §22) |
 | Kalibrasyon sezonu | Tohum başına en az 10 sezon |
 | Lig seviyesi kalibrasyonu | Düşük, orta, yüksek skorlu üç profil |
 | Maç hedefleri | Gol 2,75–3,44/maç; isabetli şut oranı yaklaşık %31,5–34,4 |
@@ -429,5 +474,19 @@ renderPosition = lerp(previousPosition, nextPosition, frameFraction)
 | Kayıt uyumluluğu | Her sürümde desteklenen en eski kayıt şeması belirtilir |
 | Telif denetimi | Yeni ad, görsel, metin ve lisans girdileri sürüm kontrolünde incelenir |
 | Performans kaydı | Golden-seed ve CI ölçümleri sürüm notuna eklenir |
+
+ADR dosyaları `docs/adr/NNNN-baslik.md` biçiminde numaralanır; kabul edilen ADR değiştirilmez, yerine yeni ADR yazılır ("yerini aldı: ADR-NNNN").
+
+### 9.1 ADR-0001: Dil olarak strict TypeScript
+
+| Alan | İçerik |
+|---|---|
+| Durum | Kabul edildi (tasarım aşaması, 6 Ara 2026); kod başlamadan önce onay kapısında Gurkan onayı beklenir |
+| Bağlam | Proje tarayıcı önce (Vite + Canvas/PixiJS + Web Worker + IndexedDB) çalışacak. Çok sayıda alan modeli (≈ 49 + 20 oyuncu alanı, taktik paketi, `MatchInput`/`MatchOutput`, worker mesajları, kayıt şeması ve göçleri) modüller arasında taşınıyor. İlk taslaklarda (araştırma notları, context.md teknoloji önerisi aşaması) "saf JavaScript + JSDoc" seçeneği de anılmıştı. |
+| Seçenekler | (1) Saf JavaScript (ES2022) — derleme adımı yok, en az araç; sözleşme hataları çalışma zamanında yakalanır. (2) JavaScript + JSDoc tip yorumları + `tsc --checkJs` — derleme yok ama tip denetimi kısmi ve yorum yükü yüksek. (3) **strict TypeScript** — Vite zaten derleme yapar; tipler derleme zamanında silinir, çalışma zamanı maliyeti yok. (4) Rust/WASM çekirdek + TS arayüz — performans fazlası V0.1 ölçeğinde (maç ≤ 6 ms telefon) gereksiz, iki dil maliyeti yüksek. |
+| Karar | **(3) strict TypeScript** (`strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`). Maç motoru tipleri `src/engine/match/api/` altında tek kaynak; worker protokolü ve kayıt şeması tipleri `src/workers/protocol/` ve `src/store/migrations/` altında. Çalışma zamanı doğrulaması (içe aktarılan kayıt, worker mesajı) ayrıca şema doğrulayıcıyla yapılır; tipler buna güvence değildir. |
+| Sonuçlar | + Sözleşme kırılmaları derlemede yakalanır; Claude/Codex ile üretilen kodda alan adı uyuşmazlığı (ör. eski `tacticalFingerprint` / yeni `teamBehaviorMetrics`) derlenmez. + Yeniden adlandırma ve göç güvenli. − Derleme adımı ve tip bakım yükü. − Sıcak yolda (`engine/match`) tip soyutlamaları performansı etkilemez, ama typed array erişiminde `noUncheckedIndexedAccess` gereksiz kontrol yazdırabilir; sıcak yol için yerel istisna kuralı ADR-0002 adayıdır. |
+| Gözden geçirme koşulu | Hızlı model telefon p95 bütçesi (≤ 15 ms/maç, PERFORMANS_KAYIT §2) TS→JS çıktısıyla iki ardışık aşamada aşılırsa sıcak yol için WASM değerlendirilir (yeni ADR). Dil kararı başka gerekçeyle yeniden açılmaz. |
+| İlgili | §2.2 nihai öneri; DENETIM §2.8 (TS/JS karar geçmişi belirsizliği bu ADR ile kapatılır). |
 
 ---

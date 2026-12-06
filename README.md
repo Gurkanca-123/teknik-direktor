@@ -28,7 +28,8 @@ Derin, kurgusal bir **futbol menajerlik + kulüp yöneticiliği** simülasyonu. 
 | `PERFORMANS_KAYIT.md` | Performans bütçesi, uzun dönem kayıt planı |
 | `YOL_HARITASI.md`, `TEST_PLANI.md` | 10 aşamalı yol haritası ve test planı |
 | `SOZLUK_ARAYUZ.md` | Nitelik sözlüğü, taktik↔motor arayüz eşlemesi (öneri; belgelere işlenecek) |
-| `DENETIM.md` | Bağımsız (Codex) tasarım denetimi ve açık düzeltmeler |
+| `DENETIM.md`, `DENETIM_2.md` | Bağımsız (Codex) tasarım denetimleri; açık düzeltme paketleri |
+| `DUZELTME_KAYDI_TEST.md` | Düzeltme turu kaydı (eski → yeni) |
 | `TELIF.md` | Ad ve telif kuralları |
 
 ## Çalışma düzeni

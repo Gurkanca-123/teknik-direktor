@@ -30,7 +30,7 @@
 | P Akademi | B kadro, C satış, M | O tesis, personel | Alım seçimi, genç oynatma, kiralık |
 | R Yönetim/taraftar | A kariyer (kovulma), M bütçe | L, M, S, P | Hedef pazarlığı, talepler |
 | S Medya | I moral, R güven, K rakip motivasyonu | L sonuçlar | Ton seçimi, söz verme |
-| T Sezon sonu | A itibar, R değerlendirme, tarihçe | Tümü | — (sonuç ekranı) |
+| T Sezon sonu | A itibar, R değerlendirme, C değer/maaş talebi, N sponsor (itibar yoluyla), tarihçe | Tümü | Ödül adayına son haftalarda dakika verme, sözleşme yenileme zamanlaması (ödül öncesi/sonrası), gelecek sezon odakları (T1, T4.1; karar testleri `SISTEM_ILISKILERI.md` §6.1) |
 
 ---
 
@@ -83,13 +83,13 @@
 | Parametre | Aralık | V0.1 örneği (Ülke-1) | Not |
 |---|---|---|---|
 | Kademe sayısı | 1–4 | 2 | `DUNYA.md` ülke profili |
-| Takım sayısı/lig | 8–20 | 1. lig 14, 2. lig 12 (toplam 26) | Brif: 20–30 kulüp |
+| Takım sayısı/lig | 8–20 | 1. lig 12, 2. lig 12 (toplam 24; KARARLAR K8) | Brif: 20–30 kulüp |
 | Devre sayısı | 2–4 | V0.1: iki lig de 12 takım, 2 devre = 22 hafta (3 devre V0.2+) | Küçük ligde 3–4 devre maç sayısını dengeler |
 | Puan | Galibiyet 3, beraberlik 1 | 3/1/0 | Ülke kültürü parametresi değiştirmez (sade tut) |
-| Doğrudan yükselme | 0–3 | 2 | |
-| Play-off | yok / 3–6 / 2–5 | 2. lig 3–6. sıra | |
-| Düşme | 0–4 | 1. ligden 2 doğrudan + 12. sıra baraj | |
-| Bölünmüş sezon | Var/yok | Yok | Sonraki sürüm: 2 devreden sonra üst-6/alt-8 grup |
+| Doğrudan yükselme | 0–3 | 2 (2. ligin 1.–2.'si) | |
+| Play-off | yok / 3–6 / 2–5 | V0.1: yok (V0.2+: 2. lig 3–6. sıra) | |
+| Düşme | 0–4 | V0.1: 1. ligden 2 doğrudan (11.–12.); baraj yok (V0.2+: 10. sıra baraj) | `DUNYA.md` §2.1 ile aynı |
+| Bölünmüş sezon | Var/yok | Yok | V0.2+: 2 devreden sonra üst-6/alt-6 grup (12 takımlı ligde) |
 
 ### L3. Fikstür üretimi
 
@@ -122,7 +122,7 @@ Fair-play puanı: sarı 1, ikinci sarıdan kırmızı 3, direkt kırmızı 3, sa
 
 ### L5. Play-off ve baraj
 - **Yükselme play-off (3–6):** Yarı final çift maç (3 vs 6, 4 vs 5; rövanş üst sıradakinin sahasında), toplam eşitse uzatma + penaltı (deplasman golü kuralı **yok**). Final tek maç, tarafsız saha; gişe %40/%40/%20 (federasyon).
-- **Baraj:** 1. ligin 12.'si ile play-off kazananı tek maç (1. lig takımı ev sahibi) veya çift maç (ülke parametresi).
+- **Baraj (V0.2+):** 12 takımlı 1. ligin 10.'su (16 takımlı ligde 14.'sü) ile play-off kazananı tek maç (1. lig takımı ev sahibi) veya çift maç (ülke parametresi).
 - Play-off finali kazanan kulübe federasyondan **0.5 M kr** (E=1) yükselme primi (hazırlık bütçesi için).
 
 ### L6. Ulusal kupa
@@ -165,9 +165,9 @@ Fair-play puanı: sarı 1, ikinci sarıdan kırmızı 3, direkt kırmızı 3, sa
 
 **Ekranlar:** Puan tablosu (canlı, form sütunu, xG tablosu), fikstür takvimi (ay görünümü, yoğunluk ısı şeridi), kupa ağacı, kıta grup tabloları, "kura" ekranı (animasyonsuz hızlı mod + isteğe bağlı kısa animasyon), ödül/gelir önizlemesi ("Çeyrek finale kalırsan +0.15 M").
 
-**V0.1 kapsamı:** 1 ülke, 2 lig (14 + 12), çift/üç devre fikstür + kısıtlar, A kural seti, 2. lig play-off, baraj, ulusal kupa (26 takım → 32'lik tablo, 6 bay). Kıta turnuvası **yok** (V0.3); yerine sezon başı **Süper Kupa**.
+**V0.1 kapsamı:** 1 ülke, 2 lig (12 + 12 = 24 kulüp, KARARLAR K8), çift devre fikstür (22 hafta) + kısıtlar, A kural seti, 2 doğrudan yükselme/2 doğrudan düşme, ulusal kupa (24 takım → 32'lik tablo, 8 bay; 8 + 8 + 4 + 2 + 1 = 23 maç). Play-off, baraj, üç devre, Süper Kupa: **V0.2**; kıta turnuvası: **V0.3** (`YOL_HARITASI.md` §4).
 
-**Riskler:** (1) Kısıt çözücü sonsuz döngü — deneme sınırı ve "en az cezalı çözüm" garantisi. (2) Kıta ödüllerinin küçük ülkeyi bir anda zenginleştirip ligini tek takımlı yapması → MİK (M7) ve yayın eşit payı ile dengelenir; 20 sezon testinde izlenir. (3) 3 devreli lig ev/deplasman eşitsizliği (bir takım 17, diğeri 16 iç saha) — 3. devre ev sahipliği önceki sezon sıralamasıyla dönüşümlü.
+**Riskler:** (1) Kısıt çözücü sonsuz döngü — deneme sınırı ve "en az cezalı çözüm" garantisi. (2) Kıta ödüllerinin küçük ülkeyi bir anda zenginleştirip ligini tek takımlı yapması → MİK (M7) ve yayın eşit payı ile dengelenir; 20 sezon testinde izlenir. (3) (V0.2+) 3 devreli lig ev/deplasman eşitsizliği (bir takım 17, diğeri 16 iç saha) — 3. devre ev sahipliği önceki sezon sıralamasıyla dönüşümlü.
 
 ---
 
@@ -334,7 +334,7 @@ Uzlaşma seçeneği: Kulüp 3 yıllık plan imzalar (maaş/gelir hedefi), yaptı
 
 **Ekranlar:** (1) Finans özeti: kasa, 12 aylık nakit akışı projeksiyonu (çizgi + uyarı bandı), maaş/gelir göstergesi. (2) Gelir-gider tablosu (sezon, ay, kalem kırılımı; geçen sezonla kıyas). (3) Yükümlülükler: taksit takvimi, koşullu bedeller, krediler. (4) MİK paneli: 3 sezon kümülatif, sınır çubuğu. (5) "Bu karar ne yapar?" önizlemesi: transfer teklifinde 3 yıllık nakit ve MİK etkisi.
 
-**V0.1 kapsamı:** G1–G7, C1–C11; yayın dağılımı (a/b/c), amortisman, taksit (en fazla 4 taksit), kredili hesap + banka kredisi, MİK yalnız uyarı (basamak 1–2), kriz aşamaları sarı→kriz, yönetimsel müdahale (−10 puan). Faktoring, sahip kredisi, tasfiye: V0.3.
+**V0.1 kapsamı (dikey dilim, `YOL_HARITASI.md` §2):** Nakit defteri (her hareket kalem + karar kaynağıyla), maaş, bonservis peşin + taksit (en fazla 4), bilet/kombine, yayın dağılımı (a/b/c), sponsor geliri (N), tek banka kredisi, kriz aşamaları sarı→kriz (uyarı + transfer bütçesi kısıtı). **V0.2:** amortisman/muhasebe kârı görünümü, kredili hesap, MİK uyarısı, yönetimsel müdahale (−10 puan). **V0.3:** faktoring, sahip kredisi, MİK yaptırım 3–5, tasfiye.
 
 **Riskler:** (1) Oyuncunun finans ekranlarını okumaması → kriz sürpriz gelir; çözüm: gelen kutusu uyarıları ve "asistan finans direktörü" tek satır özeti. (2) Dünya genelinde enflasyon/deflasyon kayması (Ek ilkeler E5). (3) Amortisman kavramı oyuncuya karışık gelebilir — "nakit" ve "muhasebe" sekmeleri ayrı, varsayılan nakit. (4) YZ kulüplerin topluca iflası → `DUNYA.md` YZ finans kuralları aynı eşiklerle test edilir.
 
@@ -398,7 +398,7 @@ Tekliflerin değeri: `Teklif = Slot payı · TicariGüç · (1 + 0.15·N(0,1)) �
 
 **Ekranlar:** Sponsor panosu (slotlar, kalan süre, yıllık değer, şart ilerlemesi), teklif karşılaştırma tablosu (3 yıllık beklenen değer, en kötü/en iyi senaryo), "asistan önerisi" satırı.
 
-**V0.1 kapsamı:** Göğüs + teknik malzeme + ikincil paket; 3 şart maddesi (şampiyonluk, yükselme, düşme); sponsor krizi yok. Stadyum isim hakkı, riskli sektör, yeniden fiyatlama: V0.2.
+**V0.1 kapsamı:** Yılda 1 karar anı (Haziran): **göğüs sponsoru için 2 teklif** — Sabit (S/yıl, 1–3 yıl) ve Şartlı (taban 0.70·S + yükselme +0.30·S ve ertesi yıl yeniden fiyatlama + şampiyonluk +0.25·S + kupa +0.10·S; düşme −0.30·S; bonus tavanı 0.60·S); teknik malzeme ve ikincil paket otomatik (asistan). Karar testi `SISTEM_ILISKILERI.md` §6.2. Sponsor krizi yok. **V0.2:** stadyum isim hakkı, riskli sektör, yeniden fiyatlama hakkı, sponsor krizi, ek slotlar.
 
 **Riskler:** (1) Sponsor teklif değerlendirmesi angaryaya dönüşmesin — yılda en çok 2 karar anı (Haziran, Ocak). (2) Şartlı bonusların başarılı kulübü katlayarak zenginleştirmesi → bonus tavanı yıllık bedelin %60'ı.
 
@@ -467,7 +467,7 @@ Talep (maç başına seyirci isteği):
 
 **Ekranlar:** Stadyum (kapasite, doluluk geçmişi grafiği, fiyat kaydırıcısı ve "tahmini seyirci/gelir" canlı önizlemesi), Tesisler (seviye kartları, yükseltme maliyet/süre/etki, inşaat zaman çizelgesi), Yatırım karşılaştırma ("4 M ile: tribün mü, antrenman tesisi 2 seviye mi?" — 5 yıllık etki tahmini).
 
-**V0.1 kapsamı:** Tek bilet fiyatı + kombine, esneklik modeli, açık tribün genişletme, 3 tesis (antrenman, gençlik, tıp) seviye 1–10, otomatik fiyat. Yeni stadyum, VIP, belediye ortaklığı: V0.3.
+**V0.1 kapsamı:** Tek bilet fiyatı + kombine, esneklik modeli, otomatik fiyat; **yükseltilebilir tek tesis: antrenman tesisi** (seviye 1–10); gençlik ve tıp tesisleri dünya üretimindeki seviyede sabit (formüllere girer, yükseltilemez). Karar testi `SISTEM_ILISKILERI.md` §6.3. **V0.2:** açık tribün genişletme, gençlik/tıp tesisi yükseltme, bilet kategorileri, analiz departmanı. **V0.3:** yeni stadyum, VIP, belediye ortaklığı.
 
 **Riskler:** (1) Tek doğru fiyatın bulunup unutulması → talep çarpanlarının maç maç değişmesi ve otomatik fiyat bunu zaten çözer. (2) Tesis yatırımının "her zaman doğru" olması → bakım maliyeti üstel, yüksek seviye getirisi azalan.
 
@@ -540,7 +540,7 @@ Ayrı alt skor (0–100), son 10 yılda A takıma çıkan + satılan akademi oyu
 
 **Ekranlar:** Akademi panosu (alım takvimi, bütçe, tesis, direktör), alım günü ekranı (adaylar, scout aralıklı PA tahmini "★★★–★★★★★", sözleşme kotası), genç gelişim izleyici (CA eğrisi, dakika hedef çubuğu), kiralıktaki oyuncular (dakika, puan, gelişim; geri çağırma).
 
-**V0.1 kapsamı:** Yıllık alım (N formülü), PA dağılımı + kuyruk sürprizi, gençlik tesisi + genç antrenör kalitesi, U19 takımı (maç simülasyonu hızlı mod), kiralık (basit, asgari dakika yok), yetiştirme tazminatı %5. Scout bölgeleri, felsefe, akademi itibarı, yerel yetişmiş kuralı: V0.2.
+**V0.1 kapsamı:** Yıllık alım (N formülü; kota yılda en fazla 4), PA dağılımı + kuyruk sürprizi, gençlik tesisi (sabit) + genç antrenör kalitesi, kiralık (basit, asgari dakika yok). Akademi oyuncuları A takım kayıt sayısına girmez (≈ 60 kişilik serbest/akademi havuzunun parçası, K8). **V0.2:** U19 takımı, yetiştirme tazminatı, scout bölgeleri, felsefe, akademi itibarı, yerel yetişmiş kuralı. **V0.5:** derin akademi (U19 ligi, kiralık ağları).
 
 **Riskler:** (1) Akademi tek baskın strateji olursa transfer önemsizleşir — μ farkları ve gerçekleşme oranı ile sınırlı; denge testinde "akademi yüzdesi" şampiyon kadrolarında %20–40 hedefi. (2) Dünya oyuncu enflasyonu: yeni nesil sayısı ≥ emeklilik sayısı olmalı (`DUNYA.md` nüfus dengesi). (3) Bilgi asimetrisi gizli PA'yı oyuncuya sızdırmamalı (aralık göster).
 
@@ -632,7 +632,7 @@ Ayrı alt skor (0–100), son 10 yılda A takıma çıkan + satılan akademi oyu
 
 **Ekranlar:** Yönetim (güven göstergesi + bileşen çubukları, hedefler, vizyon zaman çizelgesi, talep formu), Taraftar (memnuniyet trendi, segment haritası, "taraftar ne istiyor" 3 madde), Kulüp profili (itibar geçmişi, tarihçe).
 
-**V0.1 kapsamı:** 2 profil (Üye kulübü, Kâr odaklı), zorunlu + tercih hedefleri, güven formülü, kovulma kuralları, bütçe talebi, memnuniyet + taraftar tabanı büyümesi, atmosfer → ev avantajı, itibar güncellemesi. Vizyon planı, genel kurul, protesto olayları: V0.2.
+**V0.1 kapsamı:** 2 profil (Üye kulübü, Kâr odaklı), zorunlu (1) + tercih (1–2) hedefleri, güven formülü, kovulma kuralları, memnuniyet + taraftar tabanı büyümesi, atmosfer → ev avantajı (h ölçeklemesi, R7), itibar güncellemesi. **V0.2:** bütçe/tesis talebi, vizyon planı, genel kurul, protesto olayları.
 
 **Riskler:** (1) Kovulmanın keyfi görünmesi → her güven değişiminin nedeni okunabilir (tıklanınca olay listesi). (2) Hedef pazarlığının sömürülmesi (sürekli düşür) → başlangıç güveni bedeli ve "çekingen TD" etiketi TD itibarına yansır. (3) Atmosfer ev avantajını abartırsa kalibrasyon bozulur → çarpan tavanı ±%15.
 

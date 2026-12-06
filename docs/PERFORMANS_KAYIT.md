@@ -2,7 +2,11 @@
 
 ## 1. Hedef cihaz ve ölçüm ilkeleri
 
-Ana hedef, güncel orta sınıf bir telefon tarayıcısı ve masaüstü tarayıcısıdır. Performans hedefleri cihaz sınıfına göre raporlanır; aynı sayısal değer her telefonda garanti edilmez.
+**Tek senaryo (KARARLAR K8):** 24 kulüp (12+12), tek etkin ülke, 22 lig haftası, kadro 20–24 (ort. 22) → kulüp oyuncusu 480–576 (tipik 528) + ≈ 60 serbest/akademi = **≈ 600 oyuncu kaydı (540–640)**. Sezonda maç: lig 24 × 22 / 2 = **264** + kupa **≈ 23** = **287** resmî maç (+ isteğe bağlı ≈ 48 hazırlık maçı: 24 kulüp × 4 / 2). Sezon çerçevesi 46 hafta = 322 dünya günü (K9).
+
+**Tek cihaz profili (K8):** "orta sınıf telefon (≈ 2021 orta segment, 4 çekirdek) ve 2020 sonrası dizüstü tarayıcı". Bu profilde iki referans cihaz ölçülür; **bağlayıcı bütçe telefondadır**, dizüstü değeri aynı profilin bilgi amaçlı ölçümüdür ve tasarım varsayımı olarak telefon ≈ 3 × dizüstü süresi alınır (katsayı her aşama kapısında gerçek cihazla yeniden ölçülür). Başka cihaz sınıfı (düşük seviye mobil, masaüstü iş istasyonu) için ayrı bütçe yazılmaz; tüm p95 testleri (TEST_PLANI §12) bu profilde koşar.
+
+**Genişleme senaryosu** (20 lig / 500 kulüp / ~12 000 oyuncu) yalnız ölçek eğrisi için yan sütunda tahmin olarak verilir; V0.1 kapısı değildir.
 
 | Ölçüm ilkesi | Karar |
 |---|---|
@@ -14,45 +18,72 @@ Ana hedef, güncel orta sınıf bir telefon tarayıcısı ve masaüstü tarayıc
 
 ## 2. Simülasyon performans bütçeleri
 
-Hedef sınıf: orta seviye, son 3–4 yılda üretilmiş telefon, güncel tarayıcı, pil/termal kısıtları normal. Rakamlar **simülasyon hesaplama süresi** içindir; kullanıcıya gösterilen bekleme süresi ilerleme mesajlarıyla yönetilir.
+Rakamlar **simülasyon hesaplama süresi** içindir (Worker açık, UI boşta, ısınma sonrası); kullanıcıya gösterilen bekleme süresi ilerleme mesajlarıyla yönetilir.
 
-| İş | 2 lig / 30 kulüp / 500 oyuncu | 20 lig / 500 kulüp / 12.000 oyuncu | Ölçüm koşulu |
+### 2.0 Hızlı model maç maliyetinin türetilmesi
+
+Hızlı model başlangıç olay profili (KARARLAR K7): maç başına ≈ 180 sahiplik zinciri × 4,1 aksiyon ≈ **740 aksiyon**, 29 şut (her biri 3 adımlı şut ağacı, K2), ≈ 23,5 faul + kart lojiti, ≈ 9,6 korner, değişiklik ve yorgunluk güncellemeleri.
+
+| Kalem | İşlem tahmini | Dizüstü | Telefon (× 3) |
+|---|---|---:|---:|
+| Aksiyon kararı (≈ 6 seçenek × ≈ 15 terimli fayda + softmax, 2–4 PRNG çekilişi) | ≈ 150–250 aritmetik işlem/aksiyon | ≈ 1,0–1,5 µs/aksiyon | ≈ 3–4,5 µs |
+| Aksiyon çözümü + olay yazma (typed array) + istatistik sayacı | — | ≈ 0,5 µs/aksiyon | ≈ 1,5 µs |
+| 740 aksiyon toplamı | — | ≈ 1,1–1,5 ms | ≈ 3,3–4,5 ms |
+| Şut ağacı, faul/kart, yorgunluk, maç sonu özet | ≈ 100 olay | ≈ 0,2–0,4 ms | ≈ 0,6–1,2 ms |
+| **Maç başına p50** | | **≈ 1,5 ms → bütçe ≤ 2 ms** | **≈ 4,5 ms → bütçe ≤ 6 ms** |
+| **Maç başına p95** (GC, termal, JIT dalgalanması ≈ 2,5 × p50) | | **≤ 5 ms** | **≤ 15 ms** |
+
+Dizüstü değerleri MAC_MOTORU §11.1'deki "p50 < 2 ms, p95 < 5 ms" hedefinin aynısıdır; telefon değerleri bu profilin bağlayıcı karşılığıdır.
+
+**Sezon maç simülasyonu (yalnız maç motoru):** 287 resmî maç × p50 → telefon ≈ 287 × 4,5–6 ms ≈ **1,3–1,7 sn**, dizüstü ≈ 287 × 1,5–2 ms ≈ **0,4–0,6 sn**. En kötü durum (her maç p95'te): telefon 287 × 15 ms ≈ 4,3 sn. Hazırlık maçları (≈ 48) dahil edilirse +0,3 sn (p50) / +0,7 sn (p95).
+
+**Uzamsal model (kullanıcının izlediği maç):** 54 000 adım × 22 oyuncu ≈ 1,19 M oyuncu-adım; oyuncu-adım başına ≈ 0,4 µs (dizüstü) / ≈ 1,2 µs (telefon) → toplu hesap ≈ 0,5 sn / ≈ 1,4 sn. Canlı izlemede 10 Hz adım başına ≈ 0,03 ms (telefon) olduğundan gerçek zamanlı oynatma bütçeyi zorlamaz. Sezonda kullanıcı kulübünün ≈ 24 maçı (22 lig + ≈ 2 kupa) uzamsal modelle oynanırsa +24 × 1,4 sn ≈ 34 sn telefon süresi doğar; bu süre **izleme sırasında** harcanır, toplu sezon ilerletmesine dahil edilmez (izlenmeyen maçlar hızlı modelle oynanır).
+
+### 2.1 Bütçe tablosu
+
+| İş | K8 senaryosu, telefon p95 (bağlayıcı) | K8, dizüstü p95 (bilgi) | Genişleme 20 lig / 500 kulüp / ~12 000 oyuncu, telefon (tahmin) | Türetme |
+|---|---:|---:|---:|---|
+| Bir hızlı model maçı | ≤ 15 ms (p50 ≤ 6 ms) | ≤ 5 ms (p50 ≤ 2 ms) | Aynı | §2.0 |
+| Bir uzamsal model maçı (toplu) | ≤ 1,5 sn | ≤ 0,5 sn | Aynı | §2.0 |
+| Maçsız dünya günü | ≤ 25 ms | ≤ 8 ms | ≤ 500 ms | §2.2 dağılımı; genişlemede oyuncu/kulüp sayısıyla ≈ doğrusal (× 20) |
+| Lig maç günü | ≤ 250 ms | ≤ 80 ms | ≤ 5 sn | 25 ms gün + 12 maç (p95 toplamı ≈ 12 × 6 ms × güvenlik 2,5 ≈ 180 ms) + maç sonrası güncellemeler ≈ 20 ms; genişlemede ≈ 250 maç/gün |
+| Bir takvim haftası | ≤ 400 ms | ≤ 130 ms | ≤ 8 sn | 6 × 25 ms + 250 ms |
+| Sonraki maça kadar ilerleme (7 gün) | ≤ 1 sn (UI dahil) | ≤ 0,4 sn | ≤ 10 sn | Hafta + projeksiyon/UI güncelleme |
+| Sezon geçişi (yaşlanma, gençlik alımı, emeklilik, arşivleme, snapshot) | ≤ 2 sn | ≤ 0,7 sn | ≤ 40 sn | 600 oyuncu × ≈ 1 ms güncelleme + arşiv sıkıştırma |
+| **Bir sezon** | **≤ 15 sn (tipik ≈ 6 sn)** | **≤ 5 sn (tipik ≈ 2 sn)** | **≤ 5 dk** | Tipik: maçlar 1,7 sn + 322 gün × ≈ 10 ms ≈ 3,2 sn + geçiş ≈ 1 sn ≈ 6 sn. Üst sınır: 287 × 15 ms ≈ 4,3 sn + 322 × 25 ms ≈ 8,1 sn + 2 sn ≈ 14,4 sn |
+| Kullanıcının maçını görsel oynatma | 10 mantıksal Hz, 30 fps tabanı | 10 Hz, 60 fps | Aynı | MIMARI §8.4 |
+| **20 sezon bot testi** | **≤ 6 dk** | **≤ 2 dk** | **≤ 100 dk** | 20 × 15 sn = 5 dk + nesil/üretim payı |
+| 1 000+ sezon hızlı model koşusu (TEST_PLANI §23) | Uygulanmaz | ≈ 6 dk (4 worker) | Uygulanmaz | 264 000–287 000 maç × 2 ms / 4 |
+
+CI’da performans başarısızlığı: 3 koşunun medyan p95'i mutlak bütçeyi aşarsa **veya** önceki ana dalın aynı profildeki ölçümüne göre %20’den fazla yavaşlama olursa hata; %10–20 yavaşlama uyarı (TEST_PLANI §12.2 ile aynı kural). Donanım gürültüsü nedeniyle tek koşuyla sürüm engellenmez; 3 koşunun medyanı ve en kötü p95 saklanır.
+
+### 2.2 Günlük adım bütçesi dağılımı (maçsız gün)
+
+| İş | K8, telefon p95 | Genişleme, telefon p95 (tahmin) | Dayanak (K8) |
 |---|---:|---:|---|
-| Bir dünya günü | p95 ≤ 80 ms | p95 ≤ 600 ms | Worker açık, UI boşta |
-| Bir maç motoru maçı | p95 ≤ 120 ms | p95 ≤ 150 ms | Olay üretimi, görsel çizim hariç |
-| Bir takvim haftası | p95 ≤ 500 ms | p95 ≤ 4.000 ms | Tüm kulüp AI ve ekonomi adımları |
-| Bir sezon | ≤ 45 sn | ≤ 8 dk | Bot simülasyonu, maç özetleri arşivleme açık |
-| Kullanıcının maçını görsel oynatma | 10 mantıksal Hz, 60 fps hedef | Aynı | Worker olayları üzerinden |
-| Sonraki maça kadar ilerleme | p95 ≤ 3 sn | p95 ≤ 20 sn | Ortalama 7–14 günlük aralık |
-| 20 sezon bot testi | ≤ 15 dk | ≤ 120 dk | Hızlı bot modu, animasyon kapalı |
-
-CI’da performans başarısızlığı, önceki ana dalın aynı cihaz sınıfı ölçümüne göre %20’den fazla yavaşlama veya mutlak p95 bütçesini aşma olarak raporlanır. Donanım gürültüsü nedeniyle tek koşuyla sürüm engellenmez; 3 koşunun medyanı ve en kötü p95 saklanır.
-
-### 2.1 Günlük adım bütçesi dağılımı
-
-| İş | 2 lig için p95 hedef | 20 lig için p95 hedef |
-|---|---:|---:|
-| Takvim ve fikstür | 5 ms | 30 ms |
-| Kondisyon/antrenman | 15 ms | 120 ms |
-| Oyuncu moral ve ilişkiler | 8 ms | 100 ms |
-| Kulüp AI kararları | 20 ms | 180 ms |
-| Transfer pazarı | 12 ms | 100 ms |
-| Ekonomi ve defter | 8 ms | 70 ms |
-| Maç/etkinlik tetikleri | 10 ms | 100 ms |
-| Olay paketleme ve kontrol | 2 ms | 20 ms |
-| **Toplam hedef** | **80 ms** | **600 ms** |
+| Takvim ve fikstür | 1 ms | 15 ms | 287 fikstür, gün indeksi araması |
+| Kondisyon/antrenman | 6 ms | 120 ms | 600 oyuncu × ≈ 8 µs (telefon) ≈ 5 ms |
+| Oyuncu moral ve ilişkiler | 4 ms | 80 ms | 600 oyuncu, kadro içi ilişki seyrek güncelleme |
+| Kulüp YZ kararları | 6 ms | 120 ms | 23 YZ kulüp; günlük karar yalnız tetiklenince |
+| Transfer pazarı | 4 ms | 80 ms | Pencere içinde; pencere dışında ≈ 0 |
+| Ekonomi ve defter | 2 ms | 40 ms | 24 kulüp, vadesi gelen satırlar |
+| Maç/etkinlik tetikleri (maç hariç) | 1 ms | 25 ms | — |
+| Olay paketleme ve kontrol | 1 ms | 20 ms | — |
+| **Toplam hedef** | **25 ms** | **500 ms** | Tipik (p50) ≈ 10 ms |
 
 ## 3. Bellek bütçesi
 
-| Bileşen | 2 lig / 500 oyuncu | 20 lig / 12.000 oyuncu | Not |
+Bağlayıcı sütun K8 senaryosu (≈ 600 oyuncu, 24 kulüp) ve telefon referans cihazıdır; genişleme sütunu tahmindir.
+
+| Bileşen | K8: 24 kulüp / ≈ 600 oyuncu | Genişleme: 500 kulüp / ~12 000 oyuncu | Türetme / not |
 |---|---:|---:|---|
-| Kalıcı dünya çekirdeği (RAM temsili) | 2–8 MiB | 40–120 MiB | JS nesne ek yükü nedeniyle dosyadan büyük |
-| Aktif sezon ve lig tabloları | 1–4 MiB | 12–40 MiB | Oyuncu sezon istatistikleri dahil |
-| Olay kuyruğu ve son maç ayrıntıları | 2–8 MiB | 8–32 MiB | Eski maçlar arşive taşınır |
-| Maç motoru anlık çalışma belleği | 1–4 MiB | 2–8 MiB | Tek maç simülasyonu |
-| Görsel kare tamponları | 1–4 MiB | 1–6 MiB | Son 30–60 saniye olay örneği |
-| UI tabloları ve projeksiyonlar | 4–12 MiB | 12–40 MiB | Sanal liste kullanılır |
-| **Çalışma hedefi** | **≤ 40 MiB** | **≤ 220 MiB** | Uygulama tarafından tutulan ek bellek |
+| Kalıcı dünya çekirdeği (RAM temsili) | 2–4 MiB | 40–80 MiB | Oyuncu JS nesnesi ≈ 2–4 KiB (49 görünür + 20 gizli alan `Uint8Array` içinde, durum, isim, referanslar) × 600 ≈ 1,2–2,4 MiB + kulüp, sözleşme, personel, fikstür ≈ 0,5–1 MiB; genişleme × 20 |
+| Aktif sezon ve lig tabloları | 1–2 MiB | 15–30 MiB | 287 maç istatistiği × ≈ 2 KiB ≈ 0,6 MiB + 600 oyuncu sezon satırı ≈ 0,2 MiB |
+| Olay kuyruğu ve son maç ayrıntıları | 2–5 MiB | 8–20 MiB | Maç başına ≈ 740 olay × 16 B ≈ 12 KiB; son 4 hafta (≈ 60 maç) bellekte ≈ 0,7 MiB + komut/olay kuyruğu |
+| Maç motoru anlık çalışma belleği | 1–2 MiB | 1–2 MiB | Tek maç; ölçekten bağımsız |
+| Görsel kare tamponları | 1–2 MiB | 1–2 MiB | 60 sn pencere: 600 adım × 23 varlık × 2 × 4 B ≈ 0,11 MiB; tam maç Int16 nicemli ≈ 5 MiB yalnız tekrar açıkken |
+| UI tabloları ve projeksiyonlar | 4–10 MiB | 12–40 MiB | Sanal liste kullanılır |
+| **Çalışma hedefi** | **≤ 32 MiB** (tekrar açıkken ≤ 40 MiB) | **≤ 200 MiB** | Uygulama tarafından tutulan ek bellek; telefon sekme sınırının çok altında |
 
 Tarayıcı toplam bellek kullanımı, motorun kendi heap’i ve görüntü kaynaklarıyla değişir. 20 lig hedefinde aynı anda yalnız gerekli tablolar/projeksiyonlar bellekte tutulur; geçmiş maç ayrıntısı IndexedDB’den gerektiğinde yüklenir.
 
@@ -200,11 +231,33 @@ Safari 17+/iOS 17+ için kaynaklarda origin başına disk kotasının toplam dis
 
 ## 10. Uzun dönem kayıt boyutu tahmini
 
+### 10.1 K8 senaryosu, 20 sezon sonu (bağlayıcı)
+
+Dayanak: VERI_MODELI §18 (oyuncu başına IndexedDB ≈ 1,2 KiB, yapısal ≈ 320 B); 20 sezonda ≈ 1 400 yeni oyuncu üretilir (yıllık ≈ 70) → toplam ≈ 2 000 oyuncu kaydı (≈ 600 aktif + ≈ 1 400 emekli/özet). Sıkıştırma oranı tahmini 0,3 (gzip); gerçek ölçümle güncellenir.
+
+| Veri | 20 sezon IndexedDB (sıkıştırmasız) | Sıkıştırılmış dışa aktarma | Varsayım |
+|---|---:|---:|---|
+| Güncel dünya snapshot'ı | 1,4–2,5 MiB | 0,5–0,9 MiB | VERI_MODELI §18.2 K8 satırı |
+| Emekli oyuncu özetleri | 0,3–0,6 MiB | 0,1–0,2 MiB | ≈ 1 400 × ≈ 300 B |
+| Oyuncu sezon satırları (son 10 sezon ayrıntılı + eski toplam) | 2–4 MiB | 0,6–1,2 MiB | 600 × 10 × ≈ 200 B + kariyer toplamları |
+| Lig/kupa sezon sonuçları | 0,4–0,8 MiB | 0,1–0,3 MiB | 20 × (287 maç × 64 B + tablolar) |
+| Maç istatistiği ayrıntısı (son 5 sezon) | 2–3 MiB | 0,6–1 MiB | 5 × 287 × ≈ 2 KiB |
+| Tam olay günlüğü (son 2 sezon) | 5–9 MiB | 1,5–3 MiB | 2 × 287 × ≈ 12 KiB ≈ 6,7 MiB |
+| Eski sezon maç özetleri | 3–6 MiB | 1–2 MiB | 18 × 287 × ≈ 1 KiB |
+| Finans (3 sezon satır + yıllık özet) | 2–3 MiB | 0,6–1 MiB | 3 × ≈ 8 800 satır × 80 B + özetler |
+| Görsel maç kareleri | 0 varsayılan; yıldızlı maç başına 2–5 MiB, en fazla 5 maç | Dışa aktarmaya katılmaz (isteğe bağlı) | Kareler seed + `MatchInput` ile uzamsal modelden yeniden üretilebilir (≤ 1,5 sn) |
+| İndeks ve ek yük | 1–3 MiB | — | IndexedDB motoruna bağlı |
+| **Toplam (kareler hariç)** | **≈ 17–32 MiB** | **≈ 5–10 MiB** | Hedef: IndexedDB ≤ 35 MiB, dışa aktarma ≤ 12 MiB |
+
+1 sezon sonu ≈ 4–7 MiB, 5 sezon ≈ 10–17 MiB, 10 sezon ≈ 14–25 MiB (olay günlüğü 2 sezonda sabitlendiği için büyüme sonra yavaşlar). TEST_PLANI §13.3 bu dört noktayı ölçer.
+
+### 10.2 Genişleme senaryosu, 20 sezon (tahmin; V0.1 kapısı değil)
+
 Aşağıdaki tahminler 20 sezonluk 20 lig / 500 kulüp / 12.000 oyuncu dünyası için tasarım aralığıdır. Sıkıştırma oranları gerçek ölçümle güncellenmelidir.
 
 | Veri | 20 sezon sıkıştırmasız | Sıkıştırılmış hedef | Varsayım |
 |---|---:|---:|---|
-| Güncel dünya snapshot’ı | 13–26 MiB | 4–12 MiB | Veri modeli tahmin aralığı |
+| Güncel dünya snapshot’ı | 35–60 MiB | 11–18 MiB | VERI_MODELI §18.2 genişleme satırı (oyuncu başına ≈ 1,2 KiB IndexedDB) |
 | Oyuncu kariyer ve sezon toplamı | 40–120 MiB | 12–40 MiB | 12.000 oyuncu, sezon başına özet |
 | Lig/kupa sezon sonuçları | 5–15 MiB | 2–6 MiB | 20 sezon, 20 lig |
 | Tam olay günlüğü (son 2 sezon) | 80–300 MiB | 20–90 MiB | Olay yoğunluğuna göre |
@@ -212,9 +265,9 @@ Aşağıdaki tahminler 20 sezonluk 20 lig / 500 kulüp / 12.000 oyuncu dünyası
 | Finans yıllık özetleri | 10–35 MiB | 3–12 MiB | Satır ayrıntısı 3 sezondan eskiyse özet |
 | Görsel maç kareleri | 30–200 MiB | Varsayılan saklanmaz | Yıldızlı maçlar sınırlı saklanır |
 | İndeks ve ek yük | 10–40 MiB | 8–30 MiB | IndexedDB motoruna bağlı |
-| **Toplam önerilen kayıt** | **208–816 MiB** | **54–210 MiB** | Tam olaylar yalnız son 2 sezon |
+| **Toplam önerilen kayıt** | **230–850 MiB** | **61–216 MiB** | Tam olaylar yalnız son 2 sezon |
 
-İlk sürüm ölçeğinde 20 sezonluk kayıt hedefi sıkıştırılmış 25 MiB altında tutulabilir; büyük dünya için 54–210 MiB aralığı dışa aktarma boyutu hedefidir. Tarayıcı belleğinde tüm dosyanın tek seferde açılması gerekmez; arşiv blokları parça parça okunur.
+İlk sürüm (K8) ölçeğinde 20 sezonluk kayıt hedefi §10.1'e göre sıkıştırılmış ≤ 12 MiB, IndexedDB ≤ 35 MiB'dir; büyük dünya için 61–216 MiB aralığı dışa aktarma boyutu tahminidir. Tarayıcı belleğinde tüm dosyanın tek seferde açılması gerekmez; arşiv blokları parça parça okunur.
 
 ## 11. Veri şişmesini önleme
 
@@ -234,10 +287,11 @@ Aşağıdaki tahminler 20 sezonluk 20 lig / 500 kulüp / 12.000 oyuncu dünyası
 
 | Senaryo | Veri | Başarı ölçütü |
 |---|---|---|
-| İlk oynanabilir kayıt | 2 lig, 30 kulüp, 500 oyuncu | Snapshot ≤ 1,4 MiB temel hedef; yükleme p95 ≤ 1 sn |
-| Büyük dünya oluşturma | 20 lig, 500 kulüp, 12.000 oyuncu | İlk snapshot ≤ 26 MiB sıkıştırmasız |
-| 20 sezon bot testi | Büyük dünya, animasyon kapalı | Toplam ≤ 120 dk orta sınıf telefon hedefi; masaüstünde ayrıca rapor |
-| Kayıt tekrar yükleme | 20 sezonluk arşiv | Aktif kayıt açılışı p95 ≤ 5 sn |
+| İlk oynanabilir kayıt | K8: 2 lig, 24 kulüp, ≈ 600 oyuncu | Snapshot IndexedDB ≤ 2,5 MiB, sıkıştırılmış ≤ 0,9 MiB; yükleme p95 ≤ 1 sn (telefon) |
+| 20 sezon bot testi (bağlayıcı) | K8, animasyon kapalı | Toplam ≤ 6 dk telefon, ≤ 2 dk dizüstü; 20. sezon sonu kayıt IndexedDB ≤ 35 MiB, dışa aktarma ≤ 12 MiB |
+| Kayıt tekrar yükleme | K8, 20 sezonluk arşiv | Aktif kayıt açılışı p95 ≤ 3 sn telefon (yalnız snapshot + indeksler okunur) |
+| Büyük dünya oluşturma (ölçek tahmini) | 20 lig, 500 kulüp, ~12 000 oyuncu | İlk snapshot IndexedDB ≤ 60 MiB; yalnız ölçek eğrisi raporu, kapı değil |
+| 20 sezon bot testi (ölçek tahmini) | Büyük dünya, animasyon kapalı | ≤ 100 dk telefon tahmini; yalnız rapor |
 | Artımlı kayıt | 7 gün veya 500 olay | Normal koşulda p95 ≤ 300 ms |
 | Kota hatası benzetimi | Depolama alanı yok | Son sağlam slot ve yedek değişmeden kalır |
 | Kesinti simülasyonu | Snapshot yazımının her aşaması | Yükleme önceki veya yeni sağlam snapshot’ı seçer |

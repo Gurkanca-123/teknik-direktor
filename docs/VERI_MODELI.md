@@ -54,7 +54,9 @@ erDiagram
 | `EntityId` | 64 bit tamsayı veya 128 bit UUID | Dışa aktarma ve çoklu kayıt birleşimi için çakışma önleme gerekir. |
 | `WorldDay` | 0–2.000.000 | Oyun başlangıcından itibaren gün indeksi; 20 sezon yaklaşık 7.300 gün. |
 | `Rating0to100` | 0–100 | İtibar, tesis veya güven gibi ölçüler. |
-| `Attribute1to20` | 1–20 | Oyuncu teknik/fiziksel/zihinsel becerileri. |
+| `Attribute1to20` | 1–20 | Oyuncu teknik/zihinsel/fiziksel/kaleci becerileri; 49 kanonik anahtar (§9.4). Motor formüllerine N(a) = (a − 1)/19 ile [0, 1] olarak girer (MAC_MOTORU §3.1). |
+| `HiddenTrait1to20` | 1–20 | Gizli karakter özellikleri; 20 kanonik anahtar (§9.4). Ölçek tektir: 1–20 (eski 1–100 ifadeleri geçersiz). Formüle N(·) ile girer. |
+| `AttributeKey` / `HiddenTraitKey` | Sürüm kontrollü enum | Kanonik İngilizce anahtar (`docs/SOZLUK_ARAYUZ.md` A.1/A.2); dizi dizini §9.4'te sabittir, yeni anahtar yalnız sona eklenir. |
 | `MoneyMinor` | 0–9×10^15 alt birim | Tam sayı; para birimi ülke yapılandırmasından gelir. |
 | `Probability` | 0–1 | Saklama sırasında 0–10.000 basis point tamsayı önerilir. |
 | `Percent` | 0–100 | UI yüzde değeri; iç modelde tam sayı veya basis point. |
@@ -189,16 +191,14 @@ erDiagram
 | `birthDay` | WorldDay | geçerli tarih | Yaş doğum gününden hesaplanır. |
 | `preferredFoot` | enum | left/right/both | Baskın ayak. |
 | `positions` | PositionRating[] | 0–100 uyum | Kaleci, savunma, orta saha, hücum alt pozisyonları. |
-| `technical` | uint8[] | 1–20 | Pas, kontrol, şut, top sürme, orta, müdahale vb. |
-| `physical` | uint8[] | 1–20 | Hız, dayanıklılık, çeviklik, güç, sıçrama vb. |
-| `mental` | uint8[] | 1–20 | Karar, konsantrasyon, öngörü, soğukkanlılık, takım oyunu vb. |
-| `goalkeeping` | uint8[] | 1–20 | Refleks, hava topu, yer tutuş, dağıtım vb. |
+| `attributes` | uint8[49] (`Uint8Array`) | 1–20 | Görünür nitelikler; dizin sırası §9.4 A tablosu (teknik 0–16, zihinsel 17–30, fiziksel 31–39, kaleci 40–48). Saha oyuncusunda kaleci dizinleri de doludur (düşük değer); ayrı dizi açılmaz. |
+| `heightCm` | uint8 | 150–210 | Boy; hava topu hesabı (MatchInput `heightCm`). |
+| `weightKg` | uint8/null | 50–110 | İsteğe bağlı fiziksel profil. |
 | `ca` | uint8 | 1–200, gizli | Mevcut yetenek bütçesi. |
 | `pa` | uint8 | 1–200, gizli | Potansiyel tavanı; kullanıcıya gösterilmez. |
 | `potentialRange` | uint8[2] | 1–200 | Scout bilgisiyle daralan tahmini PA aralığı. |
-| `personalityId` | string | tanımlı profil | Profesyonellik, hırs ve liderlik dengesi. |
-| `hiddenTraits` | uint8[] | 1–20, gizli | Tutarlılık, baskı, büyük maç, sadakat, sakatlık yatkınlığı vb. |
-| `leadership` | uint8 | 1–20 | Soyunma odası ve kaptan etkisi. |
+| `personalityId` | string | tanımlı profil | Görünür kişilik etiketi; `hiddenTraits` değerlerinden türetilir, ayrı sayısal değer taşımaz. |
+| `hiddenTraits` | uint8[20] (`Uint8Array`) | 1–20, gizli | Gizli karakter; dizin sırası §9.4 B tablosu. V0.1'de motor yalnız "etkin = Evet" olan 6 anahtarı okur; diğerleri üretilir ve saklanır ama MatchInput'a gönderilmez. |
 | `reputation` | uint8 | 0–100 | Piyasa ve medya bilinirliği. |
 | `potentialKnowledge` | uint8 | 0–100 | Kullanıcı/scout bilgi seviyesi. |
 | `preferredRoleIds` | string[] | 0–8 | Oyuncunun doğal rol eğilimleri. |
@@ -211,8 +211,8 @@ erDiagram
 | `condition` | uint8 | 0–100 | Kısa vadeli fiziksel kondisyon. |
 | `sharpness` | uint8 | 0–100 | Maç ritmi. |
 | `morale` | uint8 | 0–100 | Güncel moral. |
-| `form` | int8[10] | −100–100 | Son 10 maçın normalize performansı. |
-| `injuryStatus` | enum | none/rehab/injured | Güncel sakatlık durumu. |
+| `formHistory` | int8[10] | −100–100 | Son 10 maçın normalize performansı (kalıcı kayıt). Eski ad `form`; motor girdisi olan `form` (1–20) bundan türetilir, ayrı saklanmaz. |
+| `injuryStatus` | enum | none/rehab/injured | Güncel sakatlık durumu (kalıcı alan). Motorun okuduğu `injuryState` yapısı bundan ve `injuryDaysRemaining`'den maç öncesi üretilir (§9.5). |
 | `injuryHistoryRef` | EntityId/null | kayıt ID | Sakatlık olaylarının arşiv referansı. |
 | `injuryDaysRemaining` | uint16 | 0–5000 | Tahmini kalan iyileşme günü. |
 | `clubId` | EntityId/null | kulüp ID | Güncel kulüp; serbest oyuncuda null. |
@@ -224,16 +224,74 @@ erDiagram
 | `retiredDay` | WorldDay/null | dünya günü | Emeklilik kaydı; aktif oyuncuda null. |
 | `generationId` | uint16 | 0–65535 | Nesil kohortu; yeni üretim dalgası takibi. |
 
-### 9.3 Oyuncu özellik isim kümeleri
+### 9.3 Oyuncu özellik kümeleri (özet)
 
-| Küme | Örnek alanlar |
-|---|---|
-| Teknik | Pas, ilk kontrol, top sürme, bitiricilik, şut tekniği, orta, müdahale |
-| Fiziksel | Hızlanma, sürat, dayanıklılık, kuvvet, çeviklik, denge, sıçrama |
-| Zihinsel | Karar, öngörü, konsantrasyon, cesaret, soğukkanlılık, takım oyunu |
-| Kalecilik | Refleks, pozisyon, hava topu, bire bir, dağıtım |
-| Gizli karakter | Tutarlılık, baskı tepkisi, büyük maç performansı, profesyonellik, hırs, sadakat, sakatlık yatkınlığı, liderlik |
-| Anlık durum | Form, kondisyon, maç keskinliği, moral, yorgunluk, uyum |
+Tek kaynak `docs/SOZLUK_ARAYUZ.md` A bölümüdür; bu belge yalnız saklama dizinini sabitler (§9.4). Görünen Türkçe adlar yerelleştirme tablosundadır; kayıtta yalnız dizin/anahtar bulunur.
+
+| Küme | Anahtar sayısı | Saklama | Not |
+|---|---:|---|---|
+| Teknik | 17 | `attributes[0..16]` | "Şut" (`shooting`) ile "bitiricilik" (`finishing`) ayrı anahtarlardır; "kontrol" = `first_touch` |
+| Zihinsel | 14 | `attributes[17..30]` | `leadership`, `aggression`, `determination`, `teamwork` yalnız burada tutulur (gizli kopya açılmaz; SOZLUK D-07) |
+| Fiziksel | 9 | `attributes[31..39]` | "Hız" ayrı alan değildir: `hız = (acceleration + pace)/2` türetilir (MAC_MOTORU §3.3) |
+| Kaleci | 9 | `attributes[40..48]` | Saha oyuncusu `positioning` ile kaleci `goalkeeper_positioning` ayrı anahtarlardır; hava topu için `aerial_ability` / `goalkeeper_aerial_ability` aynı şekilde ayrılır |
+| **Görünür toplam** | **49** | `attributes: uint8[49]` | Eski "30 nitelik" sayısı kaldırıldı |
+| Gizli karakter | 20 | `hiddenTraits: uint8[20]` | V0.1 etkin: 7 (aşağıda) |
+| Anlık durum | — | §9.2 alanları | `formHistory`, `condition`, `sharpness`, `morale`, `fitness`, `injuryStatus` |
+
+### 9.4 Kanonik dizin sırası
+
+**A. Görünür nitelikler (`attributes`, 1–20):**
+
+| Dizin | Anahtar | Dizin | Anahtar | Dizin | Anahtar |
+|---:|---|---:|---|---:|---|
+| 0 | `passing` | 17 | `decision_making` | 31 | `acceleration` |
+| 1 | `first_touch` | 18 | `vision` | 32 | `pace` |
+| 2 | `dribbling` | 19 | `composure` | 33 | `agility` |
+| 3 | `dribbling_technique` | 20 | `anticipation` | 34 | `balance` |
+| 4 | `shooting` | 21 | `off_the_ball` | 35 | `strength` |
+| 5 | `finishing` | 22 | `positioning` | 36 | `stamina` |
+| 6 | `long_shots` | 23 | `concentration` | 37 | `jumping` |
+| 7 | `crossing` | 24 | `work_rate` | 38 | `natural_fitness` |
+| 8 | `long_passing` | 25 | `bravery` | 39 | `injury_resistance` |
+| 9 | `technique` | 26 | `teamwork` | 40 | `reflexes` |
+| 10 | `marking` | 27 | `leadership` | 41 | `goalkeeper_positioning` |
+| 11 | `tackling` | 28 | `determination` | 42 | `one_on_ones` |
+| 12 | `duelling` | 29 | `creativity` | 43 | `handling` |
+| 13 | `aerial_ability` | 30 | `aggression` | 44 | `goalkeeper_aerial_ability` |
+| 14 | `set_piece_taking` | | | 45 | `distribution` |
+| 15 | `penalties` | | | 46 | `command_of_area` |
+| 16 | `versatility` | | | 47 | `goalkeeper_decision_making` |
+| | | | | 48 | `goalkeeper_agility` |
+
+**B. Gizli karakter (`hiddenTraits`, 1–20):**
+
+| Dizin | Anahtar | V0.1 etkin | Dizin | Anahtar | V0.1 etkin |
+|---:|---|---|---:|---|---|
+| 0 | `pressure_resilience` | Evet | 10 | `ego` | Hayır |
+| 1 | `big_match_temperament` | Evet | 11 | `experience` | Hayır (yaş/kariyerden türetilebilir; saklama gerekçesi sonra gözden geçirilir) |
+| 2 | `consistency` | Evet | 12 | `adaptability` | Hayır |
+| 3 | `injury_proneness` | Evet | 13 | `greed` | Hayır |
+| 4 | `professionalism` | Evet | 14 | `exclusion_sensitivity` | Hayır |
+| 5 | `ambition` | Evet | 15 | `temperament` | Hayır |
+| 6 | `card_tendency` | Evet (KARARLAR K7 kart lojiti okur; bkz. not) | 16 | `openness_to_learning` | Hayır |
+| 7 | `loyalty` | Hayır | 17 | `confidence_stability` | Hayır |
+| 8 | `discipline` | Hayır | 18 | `competitiveness` | Hayır |
+| 9 | `composure_tendency` | Hayır | 19 | `promise_sensitivity` | Hayır |
+
+- Dizin değişmezdir; yeni anahtar yalnız sona eklenir ve `schemaVersion` artar (göç: yeni dizin varsayılan 10 ile doldurulur ve göç günlüğüne yazılır).
+- SOZLUK_ARAYUZ A.2'deki `leadership`, `aggression`, `determination`, `teamwork`, `versatility` satırları görünür nitelik dizinine bağlanır; gizli dizide kopyaları yoktur (25 satır − 5 = 20 gizli anahtar).
+- **Not (`card_tendency`):** SOZLUK_ARAYUZ A.2 bu alanı "V0.1 etkin: Hayır" işaretler; ancak bağlayıcı KARARLAR K7 kart lojiti P_sarı|faul = σ(−1,85 + 1,20·Tehlike + 0,90·N(kart_eğilimi) + 0,70·N(agresiflik) + 0,80·HakemKatılığı − 0,60·AvantajOynandı) bu alanı okur (Tehlike, HakemKatılığı, AvantajOynandı ∈ [0, 1]; nitelikler N(a) = (a − 1)/19). KARARLAR üstün olduğundan burada etkin sayılmıştır; çelişki DUZELTME_KAYDI_TEST'e yazılmıştır.
+
+### 9.5 Kalıcı alan → maç girdisi dönüşümleri
+
+| Kalıcı alan (bu belge) | MatchInput alanı (SOZLUK_ARAYUZ C.1) | Dönüşüm |
+|---|---|---|
+| `formHistory: int8[10]` (−100…100) | `form` (1–20) | `form = clamp(round(1 + 19·(m + 100)/200), 1, 20)`, m = son 10 değerin ortalaması (oynanmamış maç dizide yok sayılır; hiç maç yoksa form = 10) |
+| `injuryStatus` (enum) + `injuryDaysRemaining` (gün) | `injuryState` (yapı) | `{status, daysRemaining, restriction}`; `restriction` = rehab ise dakika sınırı (ör. ≤ 60 dk), injured ise oyuncu kadroya giremez (doğrulama MatchInput üretmeden önce) |
+| `attributes[49]` | `attributes` (AttributeSet) | Dizin → anahtar eşlemesi §9.4 A; değerler aynen 1–20 |
+| `hiddenTraits[20]` | `hiddenTraits` (HiddenTraitSet) | Yalnız V0.1 etkin = Evet olan 7 anahtar gönderilir |
+| `positions` (0–100) | `positions` + `roleAssignments[].position_familiarity` | Seçili pozisyonun değeri `position_familiarity` olarak taşınır |
+| `Fixture.matchSeed` | `seed` | Aynen |
 
 ## 10. Personel ve teknik direktör
 
@@ -480,32 +538,50 @@ morale: Uint8Array
 
 ## 18. Boyut tahminleri
 
-Tahminler, sıkıştırılmamış çekirdek durum için yaklaşık değerlerdir. Metin, ayrıntılı olay günlüğü ve arşivler ayrıca değerlendirilir.
+Üç ayrı bütçe tanımlanır ve birbirine karıştırılmaz (DENETIM §2.6):
+
+| Bütçe | Ne ölçer | Kullanım |
+|---|---|---|
+| **Yapısal** | Alanların paketlenmiş ikili boyutu (typed array / sabit genişlik) | SoA bellek ve teorik alt sınır |
+| **IndexedDB** | Structured clone ile saklanan nesne (alan adları, `Uint8Array` başlıkları, string'ler dahil) | Tarayıcı kotası, kayıt boyutu (PERFORMANS_KAYIT §10) |
+| **Sıkıştırılmış dışa aktarma** | `.tdsave` içinde gzip sonrası | Dosya yedeği boyutu |
+
+JavaScript çalışma belleğindeki nesne boyutu (≈ 2–4 KiB/oyuncu) dördüncü, ayrı bir değerdir ve PERFORMANS_KAYIT §3'te bellek bütçesine girer; kayıt boyutu değildir.
 
 ### 18.1 Oyuncu başına bayt bütçesi
 
-| Bölüm | Yaklaşık bayt | Varsayım |
+| Bölüm | Yapısal bayt | Varsayım |
 |---|---:|---|
-| Kimlik, doğum, ülke, kulüp, menajer, sözleşme referansları | 48 | 32 bit alanlar ve hizalama payı |
-| 30 teknik/fiziksel/zihinsel nitelik | 30 | 1 bayt/özellik |
-| CA, PA, pozisyon uyumu | 20 | Gizli değerler ve pozisyon kümeleri |
-| Karakter ve kişilik | 16 | Küçük tamsayı dizileri |
-| Form, moral, kondisyon, sakatlık | 32 | Son 10 form örneği ve durumlar |
+| Kimlik, doğum, ülke, kulüp, menajer, sözleşme, tarihçe referansları | 48 | 32 bit alanlar ve hizalama payı |
+| Görünür nitelikler (`attributes`) | 49 | 49 anahtar × 1 bayt (§9.4 A); eski "30 nitelik" yanlıştı |
+| Gizli karakter (`hiddenTraits`) | 20 | 20 anahtar × 1 bayt (§9.4 B) |
+| CA, PA, `potentialRange`, `potentialKnowledge`, pozisyon uyumu (≈ 14 pozisyon) | 20 | 5 + 14 bayt + hizalama |
+| Fiziksel profil ve etiketler (`preferredFoot`, `heightCm`, `weightKg`, `reputation`, `squadStatus`, `personalityId` dizini, `generationId`) | 8 | Küçük tamsayılar |
+| Durum (`fitness`, `condition`, `sharpness`, `morale`, `formHistory[10]`, `injuryStatus`, `injuryDaysRemaining`) | 20 | 4 + 10 + 1 + 2 bayt + hizalama |
+| Tercih edilen roller (`preferredRoleIds`, ≤ 8 enum dizini) | 8 | 1 bayt/rol |
 | İstatistik özeti | 64 | Kariyer toplamı; sezon detayları ayrı |
 | Sözleşme özeti | 32 | Ücret, vade, rol ve koşul başvurusu |
-| İsim metni ve metaveri | 64–160 | UTF-8; ortalama isim uzunluğu değişir |
-| Nesne/indeks/serileştirme ek yükü | 64–128 | JavaScript nesnesi veya kayıt kapsayıcısı |
-| **Toplam yaklaşık** | **370–500 B** | İlişkiler hariç; tasarım hedefi 512 B/oyuncu |
+| **Yapısal toplam** | **≈ 270 B** | Tasarım hedefi **≤ 320 B** |
+| İsim metni (UTF-8) | 24–64 | Ad + soyad, kültüre göre |
+| IndexedDB nesne ek yükü (alan adları, tip başlıkları, indeks girdileri) | 500–850 | ≈ 35 alan adı × ≈ 12 B + typed array başlıkları + 3–4 indeks girdisi |
+| **IndexedDB toplam** | **≈ 0,8–1,2 KiB** | Tasarım hedefi **≤ 1,2 KiB** |
+| **Sıkıştırılmış dışa aktarma** | **≈ 0,3–0,45 KiB** | gzip oranı ≈ 0,3–0,4 (alan adları çok tekrarlı); hedef **≤ 0,5 KiB** |
 
 Tam kariyer geçmişi ve sezon istatistikleri oyuncu çekirdeğine gömülmez; ayrı indeksli kayıt ve arşivde tutulur.
 
 ### 18.2 Dünya ölçeği hesapları
 
-| Dünya | Oyuncu çekirdeği (512 B/oyuncu) | Kulüp/lig ve sezon çekirdeği | Aktif sezon istatistikleri ve indeks | Tahmini temel kayıt |
-|---|---:|---:|---:|---:|
-| 2 lig / 30 kulüp / 500 oyuncu | 256.000 B ≈ 0,25 MiB | 0,25–0,6 MiB | 0,2–0,5 MiB | 0,7–1,4 MiB |
-| 20 lig / 500 kulüp / 12.000 oyuncu | 6.144.000 B ≈ 5,86 MiB | 3–8 MiB | 4–12 MiB | 13–26 MiB |
+**K8 senaryosu (bağlayıcı, KARARLAR K8):** 24 kulüp (12+12), tek etkin ülke, 22 lig haftası, kadro 20–24 (ort. 22) → 480–576 kulüp oyuncusu + ≈ 60 serbest/akademi = **≈ 600 oyuncu kaydı (540–640)**; sezonda 264 lig + ≈ 23 kupa = 287 maç.
 
-Bu değerler temel dünya anlık görüntüsüdür. Ayrıntılı maç olayları, geçmiş sezonlar, isim sözlükleri, görsel varlıklar ve yedek kopyalar dahil değildir. Sıkıştırma oranı veriye bağlıdır; bütçe sıkıştırmasız ölçüm üzerinden belirlenir.
+| Bileşen | K8: 24 kulüp / ≈ 600 oyuncu | Genişleme: 20 lig / 500 kulüp / ~12 000 oyuncu | Türetme |
+|---|---:|---:|---|
+| Oyuncu çekirdeği — yapısal | 600 × 320 B ≈ 0,18 MiB | 12 000 × 320 B ≈ 3,7 MiB | §18.1 |
+| Oyuncu çekirdeği — IndexedDB | 600 × 1,2 KiB ≈ 0,70 MiB | 12 000 × 1,2 KiB ≈ 14 MiB | §18.1 |
+| Kulüp, lig, fikstür, sözleşme, personel, sezon içi defter (IndexedDB) | 0,3–1,0 MiB | 6–20 MiB | 24 kulüp × ≈ 2 KiB + 287 fikstür × 64 B + 600 sözleşme × ≈ 100 B + ≈ 190 personel × 0,5 KiB + sezon sonu ≈ 8 800 defter satırı × 80 B ≈ 0,7 MiB; genişleme ≈ × 20 |
+| Aktif sezon istatistikleri ve indeks | 0,4–0,8 MiB | 15–25 MiB | 287 maç × ≈ 2 KiB + 600 oyuncu sezon satırı × ≈ 200 B; genişlemede ≈ 9 500 maç |
+| **Temel kayıt (IndexedDB, snapshot)** | **≈ 1,4–2,5 MiB** | **≈ 35–60 MiB** | Toplam |
+| **Sıkıştırılmış dışa aktarma (snapshot)** | **≈ 0,5–0,9 MiB** | **≈ 11–18 MiB** | × ≈ 0,3–0,35 |
+
+Bu değerler temel dünya anlık görüntüsüdür. Ayrıntılı maç olayları (K8'de ≈ 12 KiB/maç, ≈ 3,4 MiB/sezon), geçmiş sezonlar, isim sözlükleri, görsel varlıklar ve yedek kopyalar dahil değildir; 20 sezon sonu toplam kayıt PERFORMANS_KAYIT §10.1'dedir (K8: IndexedDB ≈ 17–32 MiB, dışa aktarma ≈ 5–10 MiB). Sıkıştırma oranı veriye bağlıdır; bütçe sıkıştırmasız (IndexedDB) ölçüm üzerinden belirlenir ve ilk prototipte gerçek ölçümle güncellenir.
 
 ---
