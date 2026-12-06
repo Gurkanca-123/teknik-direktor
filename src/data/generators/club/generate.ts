@@ -28,12 +28,15 @@ export function generateClubs(seed: Seed, countryId: string, leagues: [League, L
     }
     const leagueClubs = ratings.map((reputation, index) => {
       const generated = names.club();
+      const titleCase = (value: string) => value.toLocaleLowerCase('tr').replace(/(^|[\s-])([\p{L}])/gu, (_, boundary: string, letter: string) => `${boundary}${letter.toLocaleUpperCase('tr')}`);
+      const city = titleCase(generated.name.split(' ')[0] ?? 'Velnora');
+      const name = `${city} Spor`;
       const budget = Math.round(totalBudget * shares[index]!);
       const fanBase = Math.round(8_000 + reputation ** 2 * 110 + random.int(0, 50_000));
       return {
-        id: ids.next('club'), countryId, leagueId: league.id, name: generated.name,
-        shortName: generated.name.split(' ').slice(0, 2).join(' '),
-        city: names.club().name.split(' ').slice(0, 1).join(''),
+        id: ids.next('club'), countryId, leagueId: league.id, name,
+        shortName: name,
+        city,
         reputation: Math.max(25, Math.min(90, reputation - (league.tier - 1) * 13)),
         balance: budget, transferBudget: Math.round(budget * 0.12),
         wageBudgetWeekly: Math.round(budget * 0.003), fanBase,

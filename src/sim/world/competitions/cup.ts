@@ -1,7 +1,10 @@
 import { Random, type Seed } from '../../../shared/random';
 import type { CupRound } from './types';
 
-export function generateNationalCup(clubIds: readonly string[], seed: Seed = 0): CupRound[] {
+export interface CupResult { homeGoals: number; awayGoals: number; winnerClubId?: string }
+export type CupResultProvider = (round: number, homeClubId: string, awayClubId: string) => CupResult;
+
+export function generateNationalCup(clubIds: readonly string[], seed: Seed, resultForMatch: CupResultProvider): CupRound[] {
   if (clubIds.length !== 24 || new Set(clubIds).size !== 24) throw new RangeError('National cup requires 24 unique clubs.');
   const pool = [...clubIds];
   const random = new Random(seed).derive('cup');
@@ -15,12 +18,20 @@ export function generateNationalCup(clubIds: readonly string[], seed: Seed = 0):
     return pairs;
   }, []).map(([homeClubId, awayClubId]) => ({ homeClubId: homeClubId!, awayClubId: awayClubId! }));
   let rounds: CupRound[] = [{ round: 1, byeClubIds: byes, matches: first }];
-  let advancing = [...byes, ...first.map((match) => match.homeClubId)];
+  const winnerOf = (round: number, match: CupRound['matches'][number]): string => {
+    const result = resultForMatch(round, match.homeClubId, match.awayClubId);
+    if (!Number.isInteger(result.homeGoals) || !Number.isInteger(result.awayGoals) || result.homeGoals < 0 || result.awayGoals < 0 || result.homeGoals === result.awayGoals && !result.winnerClubId) throw new RangeError('Cup matches require a valid score and a winner for draws.');
+    const winner = result.winnerClubId ?? (result.homeGoals > result.awayGoals ? match.homeClubId : match.awayClubId);
+    if (winner !== match.homeClubId && winner !== match.awayClubId) throw new RangeError('Cup winner must participate in the match.');
+    if (result.homeGoals !== result.awayGoals && winner !== (result.homeGoals > result.awayGoals ? match.homeClubId : match.awayClubId)) throw new RangeError('Cup winner must match the score.');
+    return winner;
+  };
+  let advancing = [...byes, ...first.map((match) => winnerOf(1, match))];
   for (let round = 2; round <= 5; round += 1) {
     const matches: CupRound['matches'] = [];
     for (let i = 0; i < advancing.length; i += 2) matches.push({ homeClubId: advancing[i]!, awayClubId: advancing[i + 1]! });
     rounds.push({ round, byeClubIds: [], matches });
-    advancing = matches.map((match) => match.homeClubId);
+    advancing = matches.map((match) => winnerOf(round, match));
   }
   return rounds;
 }

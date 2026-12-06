@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { NameGenerator } from '../../src/data/names';
 import { ProhibitedNameChecker, normalizeName } from '../../src/data/prohibited';
 import { cultures } from '../../src/data/cultures';
+import { loadProhibitedEntries } from '../../src/data/prohibited';
+
+function independentDistance(left: string, right: string): number {
+  const rows = Array.from({ length: left.length + 1 }, (_, i) => Array.from({ length: right.length + 1 }, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+  for (let i = 1; i <= left.length; i += 1) for (let j = 1; j <= right.length; j += 1) rows[i]![j] = Math.min(rows[i - 1]![j]! + 1, rows[i]![j - 1]! + 1, rows[i - 1]![j - 1]! + Number(left[i - 1] !== right[j - 1]));
+  return rows[left.length]![right.length]!;
+}
 
 const initialList = [
   ...['Barcelona', 'Liverpool', 'Manchester United', 'Real Madrid', 'Bayern Munich', 'Juventus'].map((value) => ({ value, category: 'club' })),
@@ -20,6 +27,11 @@ describe('fictional names and prohibited-name policy', () => {
       generated.push(value.normalized);
     }
     expect(generated).toHaveLength(10_000);
+    for (let index = 0; index < generated.length; index += 1) {
+      const left = generated[index]!; const right = generated[(index + 1) % generated.length]!;
+      const threshold = left.length > 8 ? 2 : 1;
+      expect(independentDistance(left, right)).toBeGreaterThan(threshold);
+    }
   });
 
   it('rejects seeded entries, nicknames, phonetic and close matches', () => {
@@ -46,5 +58,12 @@ describe('fictional names and prohibited-name policy', () => {
       if (!checker.check(candidate.name, 'person').accepted) acceptedForbidden += 1;
     }
     expect(acceptedForbidden).toBe(0);
+  });
+
+  it('rejects every real entry loaded from the prohibited text lists', () => {
+    const entries = loadProhibitedEntries();
+    expect(entries.length).toBeGreaterThan(0);
+    const checker = new ProhibitedNameChecker(entries);
+    for (const entry of entries) expect(checker.check(entry.value, entry.category).accepted, `${entry.category}: ${entry.value}`).toBe(false);
   });
 });

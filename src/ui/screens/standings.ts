@@ -1,0 +1,5 @@
+import type { World } from '../../data/generators/world';
+export function standingsScreen(world: World, leagueId: string, storage: string): string {
+  const league = world.leagues.find((item) => item.id === leagueId);
+  return `<header><h1>Veyruna</h1><nav><button data-page="table">Lig tablosu</button><button data-page="clubs">Kulüpler</button><button data-page="fixtures">Fikstür</button></nav></header><div class="tabs">${world.leagues.map((item) => `<button data-league="${item.id}">${item.name}</button>`).join('')}</div><h2>${league?.name ?? 'Birlik Ligi'}</h2><div class="table-wrap"><table><thead><tr><th class="secondary-column">Sıra</th><th scope="col">Kulüp</th><th class="secondary-column">O</th><th class="secondary-column">P</th></tr></thead><tbody>${world.clubs.filter((club) => club.leagueId === leagueId).map((club, index) => `<tr><td class="secondary-column">${index + 1}</td><td><button class="text-button" data-club="${club.id}">${club.name}</button></td><td class="secondary-column">0</td><td class="secondary-column">0</td></tr>`).join('')}</tbody></table></div>${storage}`;
+}

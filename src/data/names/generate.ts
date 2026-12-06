@@ -41,8 +41,7 @@ export class NameGenerator {
     const placeCulture = this.random.pick(cultures);
     for (let attempt = 0; attempt < 20; attempt += 1) {
       const place = syllables(this.random.pick(placeCulture.familyPatterns), placeCulture, this.random);
-      const district = syllables(this.random.pick(placeCulture.givenPatterns), placeCulture, this.random);
-      const name = `${place} ${district}`;
+      const name = `${place} Spor`;
       if (this.accept(name, 'club')) return { name, normalized: normalizeName(name).key, fallback: false };
     }
     return this.fallback('club');

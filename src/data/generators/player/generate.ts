@@ -11,7 +11,7 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
   const random = new Random(seed).derive(`player:${index}`);
   const names = new NameGenerator(new Random(seed).derive('player-names').int(0, 0xffffffff));
   const generatedName = names.person('arel').name.split(' ');
-  const idFactory = new IdFactory(new Random(seed).derive('player-ids').int(0, 0xffffffff));
+  const idFactory = new IdFactory(new Random(seed).derive(`player-ids:${index}`).int(0, 0xffffffff));
   const id = idFactory.next('player');
   const age = random.int(17, 35);
   const base = Math.round(6 + (club?.reputation ?? 42) / 10 + random.normal(0, 1.8));
@@ -29,9 +29,12 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
   const currentCA = Math.max(25, Math.min(180, base * 9 + random.int(-10, 10)));
   const potential = Math.max(currentCA, Math.min(200, currentCA + random.int(0, age < 23 ? 55 : 15)));
   const positionsMap: Partial<Record<Position, number>> = { [preferred]: 90 };
-  positionsMap[positions[(positions.indexOf(preferred) + 1) % positions.length]!] = 55;
-  const givenName = generatedName[0] ?? 'Aruven';
-  const familyName = generatedName.slice(1).join(' ') || `Varen${index}`;
+  const neighbors: Record<Position, Position[]> = { GK: [], DC: ['DL','DR','DM'], DL: ['DC','ML'], DR: ['DC','MR'], DM: ['DC','MC'], MC: ['DM','ML','MR','AMC'], ML: ['DL','MC','AMC'], MR: ['DR','MC','AMC'], AMC: ['MC','ST'], ST: ['AMC'] };
+  const adjacent = neighbors[preferred];
+  if (adjacent.length) positionsMap[random.pick(adjacent)] = 55;
+  const titleCase = (value: string) => value.toLocaleLowerCase('tr').replace(/(^|[\s-])([\p{L}])/gu, (_, boundary: string, letter: string) => `${boundary}${letter.toLocaleUpperCase('tr')}`);
+  const givenName = titleCase(generatedName[0] ?? 'Aruven');
+  const familyName = titleCase(generatedName.slice(1).join(' ') || `Varen${index}`);
   return {
     id, givenName, familyName, countryId, cultureId: 'arel', birthDay: (35 - age) * 52,
     preferredFoot: random.pick(['left','right','both'] as const), positions: positionsMap,
@@ -50,8 +53,10 @@ export function generateSquad(seed: Seed, countryId: string, club: Club): Player
   const squad: Player[] = [];
   for (let i = 0; i < count; i += 1) {
     const player = generatePlayer(new Random(seed).derive(`squad-player:${club.id}:${i}`).int(0, 0xffffffff), countryId, club, i);
-    const role = roleSlots[i];
-    if (role) player.positions[role] = 95;
+    const role = roleSlots[i] ?? (['DC', 'MC', 'ST'] as const)[i % 3]!;
+    const compatible = new Set<Position>([role, ...(role === 'GK' ? [] : ({ DC: ['DL','DR','DM'], DL: ['DC','ML'], DR: ['DC','MR'], DM: ['DC','MC'], MC: ['DM','ML','MR','AMC'], ML: ['DL','MC','AMC'], MR: ['DR','MC','AMC'], AMC: ['MC','ST'], ST: ['AMC'] } as Partial<Record<Position, Position[]>>)[role] ?? [])]);
+    const secondary = Object.entries(player.positions).find(([position]) => compatible.has(position as Position) && position !== role);
+    player.positions = role === 'GK' ? { GK: 95 } : { [role]: 95, ...(secondary ? { [secondary[0] as Position]: secondary[1] } : {}) };
     squad.push(player);
   }
   return squad;

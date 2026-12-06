@@ -2,18 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Random } from '../../src/shared/random';
 import { IdFactory } from '../../src/shared/ids';
 
-function digest(seed: string): string {
-  const random = new Random(seed);
-  let hash = 2166136261;
-  for (let index = 0; index < 1_000_000; index += 1) {
-    hash = Math.imul(hash ^ Math.floor(random.next() * 0x1_0000_0000), 16777619);
-  }
-  return (hash >>> 0).toString(16);
-}
-
 describe('seeded random streams', () => {
   it('repeats one million draws exactly and is statistically balanced', () => {
-    expect(digest('world-seed')).toBe(digest('world-seed'));
+    const first = new Random('world-seed');
+    const second = new Random('world-seed');
+    for (let block = 0; block < 100; block += 1) {
+      const left = Array.from({ length: 10_000 }, () => first.next());
+      const right = Array.from({ length: 10_000 }, () => second.next());
+      expect(left).toEqual(right);
+    }
     const random = new Random('mean-check');
     let sum = 0;
     for (let index = 0; index < 1_000_000; index += 1) sum += random.next();

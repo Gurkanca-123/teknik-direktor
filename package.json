@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "golden:update": "node scripts/update-golden.mjs",
-    "screenshot": "node scripts/screenshot.mjs"
+    "screenshot": "node scripts/screenshot.mjs",
+    "ui:check": "node scripts/ui-check.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

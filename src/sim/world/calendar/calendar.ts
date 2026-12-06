@@ -6,7 +6,8 @@ export function generateCalendar(): CalendarEvent[] {
   for (let week = 1; week <= 46; week += 1) {
     const developmentActive = week <= 38;
     if (week >= 39) events.push({ week, type: 'holiday', label: 'Tatil', developmentActive: false });
-    else if (week >= 31 && week <= 38) events.push({ week, type: week === 32 ? 'cup' : 'season-end', label: week === 32 ? 'Kupa finali' : 'Sezon kapanışı', developmentActive });
+    else if (week === 32) { /* final event is added below */ }
+    else if (week >= 33 && week <= 38) events.push({ week, type: 'season-end', label: 'Sezon kapanışı', developmentActive });
     else if (week <= 5) events.push({ week, type: 'preseason', label: 'Sezon öncesi', developmentActive });
     else if ((week >= 6 && week <= 16) || (week >= 20 && week <= 30)) events.push({ week, type: 'league', label: `Lig haftası ${week <= 16 ? week - 5 : week - 8}`, developmentActive });
     else events.push({ week, type: 'season-end', label: 'Sezon arası', developmentActive });
