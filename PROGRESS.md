@@ -8,7 +8,7 @@
 - [x] Mimari, veri modeli, performans/kayıt planı
 - [x] Dünya/isim/YZ tasarımı, yol haritası, test planı
 - [x] Codex bağımsız denetimi (`docs/DENETIM.md`)
-- [ ] **Gurkan onayı** (geliştirmeye geçmeden önce zorunlu)
+- [x] **Gurkan onayı** verildi (6 Ara 2026, t117u): Vite + strict TypeScript, tarayıcı öncelikli, V0.1'de 16 gizli özellik.
 
 ## Sıradaki
 Onaydan sonra Aşama 2 (dünya, ligler, veri altyapısı). Kod henüz yazılmadı.
@@ -41,3 +41,13 @@ Yazan: Claude (k1–k5, 10:34–10:59, paket A–H); Claude 5 saatlik limite ~11
 - Gizli özellik sayımı: 49 görünür + **16 saklanan** (BRIF'teki 20'den sapma; Gurkan onayına sunulur); V0.1'de 12 etkin (7 maç + 5 motor dışı); `card_tendency` türetilmiş.
 
 Kalan açıklar: bkz. sonraki bağımsız denetim; hiçbir sayı simülasyonla yeniden doğrulanmadı (Python kalibrasyonu yalnız K1–K3 için yapıldı, kod yazılmadı). Gurkan onayı beklenir.
+
+## Aşama 2 — Dünya, ligler, veri altyapısı (6 Ara 2026, 13:42–16:00 İstanbul)
+Kodlayan: Codex (`codex exec -s workspace-write`; Claude limiti 15:30'a kadar doluydu). Denetim: ayrı Codex oturumları (salt okunur). Koordinatör testleri, typecheck ve build'i çalıştırıp doğruladı.
+- [x] A2-01 shared/random + ids · A2-02 kültür+isim üreteci · A2-03 yasaklı ad denetimi (`data/yasakli/*.txt`, başlangıç listeleri; tam liste değil)
+- [x] A2-04 Veyruna dünyası (2 lig, 12+12 kulüp), oyuncu üretimi (538 kulüp oyuncusu + 60 serbest; 49 görünür + 16 gizli, `Uint8Array`)
+- [x] A2-05 çift devre fikstür · A2-06 24 takımlı kupa · A2-07 46 haftalık takvim · A2-08 tablo + 2/2 yükselme-düşme
+- [x] A2-09 IndexedDB 3 yuva (fake-indexeddb ile test) · A2-10 dışa/içe aktarma + şema doğrulama · A2-11 golden (dünya, fikstür, isim)
+- [x] A2-12 Türkçe HTML arayüz (yeni kariyer, lig tablosu, kulüpler, kadro, fikstür, kayıt yuvaları); ekran görüntüleri `screenshots-out/`
+Komutlar: `npm test`, `npm run typecheck`, `npm run build`, `npm run ui:check`, `npm run screenshot`, `npm run golden:update`.
+Kalan açıklar / bilinçli sınırlar: yasaklı listeler küçük başlangıç kümesi; oyuncu CA/PA ve pozisyon-nitelik ilişkisi için ayrıntılı kabul testi yok; hash 32 bit (kazara bozulma içindir); tarayıcıda gerçek IndexedDB elle denenmedi (testler fake-indexeddb). Maç motoru ve taktik YAZILMADI; Aşama 3–4 Gurkan'ın yeni onayını bekler.

@@ -20,6 +20,7 @@ export function worldHash(data: PersistedWorld): string { return checksum(stable
 export function encodeWorld(data: PersistedWorld): string { return stableJson(data); }
 function isRecord(value: unknown): value is Record<string, unknown> { return !!value && typeof value === 'object' && !Array.isArray(value); }
 function number(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number { return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max; }
+function integer(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number { return number(value, min, max) && Number.isInteger(value); }
 function validatePayload(raw: unknown): asserts raw is PersistedWorld {
   if (!isRecord(raw) || !isRecord(raw.world) || !isRecord(raw.world.country) || !Array.isArray(raw.world.leagues) || raw.world.leagues.length !== 2 || !Array.isArray(raw.world.clubs) || !Array.isArray(raw.players) || !isRecord(raw.fixtures)) throw new Error('Dünya verisi geçersiz.');
   const world = raw.world as Record<string, unknown>;
@@ -43,14 +44,28 @@ function validatePayload(raw: unknown): asserts raw is PersistedWorld {
   if (leagueIds.size !== 2 || clubs.some((club) => !isRecord(club) || !leagueIds.has(String(club.leagueId)) || !leagueMembership.get(String(club.leagueId))?.includes(String(club.id)))) throw new Error('Lig üyeliği geçersiz.');
   const seenPlayers = new Set<string>();
   for (const player of raw.players) {
-    if (!isRecord(player) || typeof player.id !== 'string' || seenPlayers.has(player.id) || typeof player.givenName !== 'string' || typeof player.familyName !== 'string' || typeof player.countryId !== 'string' || typeof player.cultureId !== 'string' || !number(player.birthDay) || !isRecord(player.positions) || Object.entries(player.positions).some(([key, value]) => !['GK','DC','DL','DR','DM','MC','ML','MR','AMC','ST'].includes(key) || !number(value, 1, 100)) || !Array.isArray(player.attributes) || player.attributes.length !== 49 || !player.attributes.every((v) => number(v, 1, 20) && Number.isInteger(v)) || !Array.isArray(player.hiddenTraits) || player.hiddenTraits.length !== 16 || !player.hiddenTraits.every((v) => number(v, 1, 20) && Number.isInteger(v)) || !Array.isArray(player.potentialRange) || player.potentialRange.length !== 2 || !player.potentialRange.every((v) => number(v, 1, 200)) || !Array.isArray(player.formHistory) || player.formHistory.length !== 10 || !number(player.ca, 0, 200) || !number(player.pa, 0, 200) || !number(player.heightCm, 100, 250) || player.weightKg !== null && !number(player.weightKg, 30, 200) || player.clubId !== null && (typeof player.clubId !== 'string' || !clubIds.has(player.clubId))) throw new Error('Oyuncu şeması geçersiz.');
+    if (!isRecord(player) || typeof player.id !== 'string' || seenPlayers.has(player.id) || typeof player.givenName !== 'string' || player.givenName.length < 1 || player.givenName.length > 40 || typeof player.familyName !== 'string' || player.familyName.length < 1 || player.familyName.length > 60 || typeof player.countryId !== 'string' || typeof player.cultureId !== 'string' || !integer(player.birthDay) || !['left', 'right', 'both'].includes(String(player.preferredFoot)) || !isRecord(player.positions) || Object.entries(player.positions).some(([key, value]) => !['GK','DC','DL','DR','DM','MC','ML','MR','AMC','ST'].includes(key) || !number(value, 0, 100)) || !Array.isArray(player.attributes) || player.attributes.length !== 49 || !player.attributes.every((v) => integer(v, 1, 20)) || !Array.isArray(player.hiddenTraits) || player.hiddenTraits.length !== 16 || !player.hiddenTraits.every((v) => integer(v, 1, 20)) || !Array.isArray(player.potentialRange) || player.potentialRange.length !== 2 || !player.potentialRange.every((v) => integer(v, 1, 200)) || !Array.isArray(player.formHistory) || player.formHistory.length !== 10 || !player.formHistory.every((v) => integer(v, -100, 100)) || !integer(player.ca, 1, 200) || !integer(player.pa, 1, 200) || !number(player.heightCm, 150, 210) || player.weightKg !== null && !number(player.weightKg, 50, 110) || !integer(player.reputation, 0, 100) || !integer(player.potentialKnowledge, 0, 100) || !integer(player.fitness, 0, 100) || !integer(player.condition, 0, 100) || !integer(player.sharpness, 0, 100) || !integer(player.morale, 0, 100) || !['none', 'rehab', 'injured'].includes(String(player.injuryStatus)) || !integer(player.injuryDaysRemaining, 0, 5000) || player.clubId !== null && (typeof player.clubId !== 'string' || !clubIds.has(player.clubId)) || player.contractId !== null && typeof player.contractId !== 'string' || player.contract !== null && (!isRecord(player.contract) || !number(player.contract.wageWeekly) || !integer(player.contract.expiresSeason))) throw new Error('Oyuncu şeması geçersiz.');
     seenPlayers.add(player.id);
   }
   for (const [leagueId, weeks] of Object.entries(raw.fixtures)) {
     const league = leagues.find((item) => isRecord(item) && item.id === leagueId);
     const members = leagueMembership.get(leagueId) ?? [];
     if (!league || !Array.isArray(weeks) || weeks.length !== 22 || weeks.some((week) => !Array.isArray(week) || week.length !== 6 || week.some((match) => !isRecord(match) || typeof match.homeClubId !== 'string' || typeof match.awayClubId !== 'string' || !clubIds.has(match.homeClubId) || !clubIds.has(match.awayClubId) || !members.includes(match.homeClubId) || !members.includes(match.awayClubId) || match.homeClubId === match.awayClubId))) throw new Error('Fikstür şeması geçersiz.');
-    for (const week of weeks as unknown[][]) { const seen = new Set<string>(); for (const match of week) { if (!isRecord(match) || seen.has(String(match.homeClubId)) || seen.has(String(match.awayClubId))) throw new Error('Fikstür haftası geçersiz.'); seen.add(String(match.homeClubId)); seen.add(String(match.awayClubId)); } }
+    const pairCounts = new Map<string, number>(); const orientations = new Set<string>(); const appearances = new Map(members.map((id) => [id, 0]));
+    for (const week of weeks as unknown[][]) {
+      const seen = new Set<string>();
+      for (const match of week) {
+        if (!isRecord(match) || seen.has(String(match.homeClubId)) || seen.has(String(match.awayClubId))) throw new Error('Fikstür haftası geçersiz.');
+        const homeId = String(match.homeClubId); const awayId = String(match.awayClubId);
+        seen.add(homeId); seen.add(awayId);
+        appearances.set(homeId, (appearances.get(homeId) ?? 0) + 1); appearances.set(awayId, (appearances.get(awayId) ?? 0) + 1);
+        const pair = [homeId, awayId].sort().join(':'); pairCounts.set(pair, (pairCounts.get(pair) ?? 0) + 1);
+        const orientation = `${homeId}>${awayId}`;
+        if (orientations.has(orientation)) throw new Error('Fikstür eşleşmesi yineleniyor.');
+        orientations.add(orientation);
+      }
+    }
+    if (pairCounts.size !== 66 || [...pairCounts.values()].some((count) => count !== 2) || orientations.size !== 132 || [...appearances.values()].some((count) => count !== 22)) throw new Error('Fikstür eşleşme yapısı geçersiz.');
   }
   if (Object.keys(raw.fixtures).length !== 2) throw new Error('Fikstür eksik.');
 }

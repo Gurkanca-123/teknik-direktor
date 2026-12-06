@@ -101,24 +101,21 @@ describe('Aşama 2 dünya ve sezon üreteçleri', () => {
 
   it('10 sıralama eşitliğini puan, averaj ve atılan gol ile çözer', () => {
     const cases = [
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:2,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:0}], top:'b' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:2,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:0}], top:'a' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:2,awayGoals:2},{homeClubId:'c',awayClubId:'a',homeGoals:3,awayGoals:3}], top:'c' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'a',homeGoals:2,awayGoals:2}], top:'c' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:1}], top:'a' },
-      { results: [{homeClubId:'b',awayClubId:'a',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'a',awayClubId:'c',homeGoals:1,awayGoals:1}], top:'a' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:3,awayGoals:2},{homeClubId:'b',awayClubId:'c',homeGoals:0,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], top:'a' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], top:'b' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:2,awayGoals:2},{homeClubId:'b',awayClubId:'c',homeGoals:4,awayGoals:4},{homeClubId:'c',awayClubId:'a',homeGoals:3,awayGoals:3}], top:'b' },
-      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:0,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], top:'a' },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:2,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:0}], expected:['a','c','b'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:2,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:0}], expected:['b','a','c'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:2,awayGoals:2},{homeClubId:'c',awayClubId:'a',homeGoals:3,awayGoals:3}], expected:['c','a','b'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'a',homeGoals:2,awayGoals:2}], expected:['c','a','b'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'a',homeGoals:1,awayGoals:1}], expected:['a','b','c'] },
+      { results: [{homeClubId:'b',awayClubId:'a',homeGoals:1,awayGoals:1},{homeClubId:'c',awayClubId:'b',homeGoals:1,awayGoals:1},{homeClubId:'a',awayClubId:'c',homeGoals:1,awayGoals:1}], expected:['a','b','c'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:3,awayGoals:2},{homeClubId:'b',awayClubId:'c',homeGoals:0,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], expected:['a','c','b'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:1},{homeClubId:'b',awayClubId:'c',homeGoals:1,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], expected:['b','a','c'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:2,awayGoals:2},{homeClubId:'b',awayClubId:'c',homeGoals:4,awayGoals:4},{homeClubId:'c',awayClubId:'a',homeGoals:3,awayGoals:3}], expected:['c','b','a'] },
+      { results: [{homeClubId:'a',awayClubId:'b',homeGoals:0,awayGoals:0},{homeClubId:'b',awayClubId:'c',homeGoals:0,awayGoals:0},{homeClubId:'c',awayClubId:'a',homeGoals:0,awayGoals:0}], expected:['a','b','c'] },
     ];
     expect(new Set(cases.map((scenario) => JSON.stringify(scenario.results))).size).toBe(10);
     for (const scenario of cases) {
       const rows = calculateStandings(['a','b','c'], scenario.results);
-      for (let index = 1; index < rows.length; index += 1) {
-        const previous = rows[index - 1]!; const current = rows[index]!;
-        expect(previous.points > current.points || previous.points === current.points && (previous.goalDifference > current.goalDifference || previous.goalDifference === current.goalDifference && (previous.goalsFor > current.goalsFor || previous.goalsFor === current.goalsFor && previous.clubId.localeCompare(current.clubId) <= 0))).toBe(true);
-      }
+      expect(rows.map((row) => row.clubId)).toEqual(scenario.expected);
     }
   });
 

@@ -12,8 +12,13 @@ describe('portable save files',()=>{
  changed((p)=>{(p.players as unknown[])[0]= {...players[0],attributes:[1]};});
  changed((p)=>{const a=[...(players[0]!.attributes as number[])];a[0]=0;(p.players as Record<string,unknown>[])[0]!.attributes=a;});
  changed((p)=>{const a=[...(players[0]!.attributes as number[])];a[0]=25;(p.players as Record<string,unknown>[])[0]!.attributes=a;});
+ for (const [key, value] of [['preferredFoot','center'],['fitness',101],['condition',-1],['sharpness',101],['morale',101],['injuryStatus','missing'],['injuryDaysRemaining',5001],['contract',{wageWeekly:-1,expiresSeason:1}],['contract',{wageWeekly:100,expiresSeason:1.5}]] as [string,unknown][]) changed((p)=>{(p.players as Record<string,unknown>[])[0]![key]=value;});
+ for (const key of ['preferredFoot','fitness','condition','sharpness','morale','injuryStatus','contract']) changed((p)=>{delete (p.players as Record<string,unknown>[])[0]![key];});
  changed((p)=>{(p.players as Record<string,unknown>[])[0]!.clubId='unknown';});
  changed((p)=>{p.fixtures={};});
+ changed((p)=>{const fixtures=p.fixtures as Record<string,unknown[][]>; const weeks=Object.values(fixtures)[0]!; const first=weeks[0]![0] as Record<string,string>; const second=weeks[1]![0] as Record<string,string>; second.homeClubId=first.homeClubId!; second.awayClubId=first.awayClubId!;});
+ changed((p)=>{const fixtures=p.fixtures as Record<string,unknown[][]>; const weeks=Object.values(fixtures)[0]!; const first=weeks[0]![0] as Record<string,string>; const second=weeks[0]![1] as Record<string,string>; second.homeClubId=first.homeClubId!;});
+ changed((p)=>{const fixtures=p.fixtures as Record<string,unknown[][]>; const weeks=Object.values(fixtures)[0]!; (weeks[0]![0] as Record<string,string>).awayClubId='foreign-club';});
  changed((p)=>{(p.players as Record<string,unknown>[])[1]!.id=(p.players as Record<string,unknown>[])[0]!.id;});
  for(const broken of cases)expect(()=>importSave(JSON.stringify(broken))).toThrow();expect(()=>importSave('{')).toThrow();});
 });

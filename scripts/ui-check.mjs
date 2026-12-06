@@ -24,12 +24,27 @@ try {
     await page.addScriptTag({ path: `dist/assets/${script}` });
     await page.getByLabel('Kariyer tohumu').fill('ui-acceptance');
     let clicks = 0;
-    await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
-    clicks += 1;
-    if (clicks > 3) throw new Error('Seed girişinden lig tablosuna geçiş üç tıklamayı aştı.');
+    const click = async (locator) => { await locator.click(); clicks += 1; };
+    await click(page.getByRole('button', { name: 'Yeni kariyer başlat' }));
     await page.getByRole('heading', { name: 'Birlik Ligi' }).waitFor();
-    const dimensions = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
-    if (dimensions.scrollWidth > dimensions.innerWidth) throw new Error(`Yatay taşma ${viewport.width}px görünümünde: ${dimensions.scrollWidth}px.`);
+    if (clicks > 3) throw new Error(`Seed girişinden lig tablosuna ${clicks} gerçek tıklama gerekti (en çok 3).`);
+    const dimensions = await page.evaluate(() => {
+      const pageOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      const wrappers = [...document.querySelectorAll('.table-wrap')].map((element) => {
+        const style = getComputedStyle(element);
+        return { fits: element.scrollWidth <= element.clientWidth, scrollable: style.overflowX === 'auto' || style.overflowX === 'scroll' };
+      });
+      const tables = [...document.querySelectorAll('table')].map((table) => {
+        const wrapper = table.closest('.table-wrap');
+        return { fitsContainer: !wrapper || table.scrollWidth <= wrapper.clientWidth,
+          scrollableWrapper: !!wrapper && ['auto', 'scroll'].includes(getComputedStyle(wrapper).overflowX) };
+      });
+      return { pageOverflow, wrappers, tables };
+    });
+    if (dimensions.pageOverflow) throw new Error(`Sayfa yatay taşıyor (${viewport.width}px görünüm).`);
+    if (dimensions.wrappers.some((wrapper) => !wrapper.fits && !wrapper.scrollable)) throw new Error('Tablo kapsayıcısı taşmayı kaydırarak yönetmiyor.');
+    if (dimensions.tables.some((table) => !table.fitsContainer && !table.scrollableWrapper)) throw new Error('Tablo kapsayıcıdan taşıyor ve kapsayıcı yatay kaydırılabilir değil.');
+    // .table-wrap uses overflow-x:auto: a wide table may scroll inside its wrapper, while the page itself must never overflow.
     await page.close();
   }
 } finally { await browser.close(); }
