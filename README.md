@@ -2,7 +2,7 @@
 
 Derin, kurgusal bir **futbol menajerlik + kulüp yöneticiliği** simülasyonu. Küçük bir kulüpten başlayıp taktik, oyuncu yetiştirme, transfer, finans ve akıllı yönetimle dünyanın en büyük kulüplerinden biri olmayı hedefler. Tek oyunculu, Türkçe arayüzlü, telefon + masaüstü tarayıcı.
 
-> **Durum: TASARIM AŞAMASI. Henüz oyun kodu yok.** Geliştirmeye Gurkan'ın onayından sonra geçilir.
+> **Durum: Aşama 2 geliştirmesi.** Kapsam ve ilerleme için `docs/YOL_HARITASI.md` ile `PROGRESS.md` dosyalarına bakın.
 
 ## Temel ilkeler
 - Derinlik menü sayısından değil, **kararların sahada ve kulübün geleceğindeki gerçek sonuçlarından** gelir (`docs/SISTEM_ILISKILERI.md`).
@@ -34,3 +34,9 @@ Derin, kurgusal bir **futbol menajerlik + kulüp yöneticiliği** simülasyonu. 
 
 ## Çalışma düzeni
 Codex planlar ve denetler; Claude dar iş paketleriyle yazar; Mühendis koordine eder. Her aşama test kriterlidir, çalışan bozulmaz (`docs/YOL_HARITASI.md`). İlerleme: `PROGRESS.md`.
+
+## Geliştirme
+
+- `npm run dev` geliştirme sunucusunu başlatır.
+- `npm run build` üretim derlemesini oluşturur; `npm run preview` derlemeyi sunar.
+- `npm run typecheck` TypeScript denetimini, `npm test` testleri çalıştırır.

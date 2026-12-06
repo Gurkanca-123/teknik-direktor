@@ -1,0 +1,14 @@
+# liste: kulup
+# surum: 2026.12.06-1
+# satir: 8
+# sha256: a106881c1f0aa9c453402ec0919c132efd4f41da670d3333f9c5d74e09cf31dc
+# kaynak: elle derlendi + yaygın olgusal ad dizeleri
+# gozden_geciren: proje
+Juventus
+Arsenal
+Chelsea
+Paris Saint Germain
+Inter Milan
+AC Milan
+Ajax
+Borussia Dortmund
