@@ -1,8 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { generateWorld } from '../../src/data/generators/world';
 import { ProhibitedNameChecker, loadProhibitedEntries } from '../../src/data/prohibited';
+import { NameGenerator } from '../../src/data/names';
+import { generateClubs } from '../../src/data/generators/club';
+import type { League } from '../../src/data/generators/club';
+import { WORLD_CONFIG } from '../../src/shared/constants';
+import { cultures } from '../../src/data/cultures';
 
 describe('kurgusal kulüp adları', () => {
+  it('1000 seed boyunca kişi, soyad, şehir ve kulüp adlarında biçim sızıntısı üretmez', () => {
+    const config = { ...WORLD_CONFIG, leagueCount: 1, clubsPerLeague: 4 };
+    const noPlaceholderOrBadCase = (value: string) => {
+      expect(value).toMatch(/^[\p{Lu}][\p{Ll}]*(?:[- ][\p{Lu}][\p{Ll}]*)*$/u);
+    };
+
+    for (let seed = 0; seed < 1_000; seed += 1) {
+      const generator = new NameGenerator(seed);
+      const person = generator.personFromCulture(cultures[seed % cultures.length]!.id).name;
+      const [givenName, familyName] = person.split(' ');
+      noPlaceholderOrBadCase(givenName!);
+      noPlaceholderOrBadCase(familyName!);
+
+      const league: League = {
+        id: 'league', countryId: 'vey', name: 'Deneme Ligi', tier: 1,
+        teamCount: config.clubsPerLeague, pointsWin: 3, rounds: 2, clubIds: [], reputation: 60,
+      };
+      const clubs = generateClubs(seed, 'vey', [league], config);
+      for (const club of clubs) {
+        expect([...club.city].filter((letter) => /\p{L}/u.test(letter)).length).toBeGreaterThanOrEqual(4);
+        noPlaceholderOrBadCase(club.city);
+        noPlaceholderOrBadCase(club.name);
+      }
+    }
+  });
+
   it('tohumlar farklı şehir ve kulüp adı kümeleri üretir', () => {
     const signatures = new Set<string>();
     for (let seed = 0; seed < 20; seed += 1) {
@@ -18,7 +49,7 @@ describe('kurgusal kulüp adları', () => {
       const world = generateWorld(seed);
       const names = world.clubs.map((club) => club.name);
       expect(new Set(names).size).toBe(24);
-      expect(names.every((name) => /^[\p{Lu}][\p{L}]+(?: [\p{Lu}][\p{L}]+)*$/u.test(name))).toBe(true);
+      expect(names.every((name) => /^[\p{Lu}][\p{Ll}]*(?:[- ][\p{Lu}][\p{Ll}]*)*$/u.test(name))).toBe(true);
       expect(names.every((name) => checker.check(name, 'club').accepted)).toBe(true);
       for (const league of world.leagues) {
         const forms = world.clubs.filter((club) => club.leagueId === league.id).map((club) => club.name.split(' ').at(-1));

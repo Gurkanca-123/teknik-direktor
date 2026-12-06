@@ -7,10 +7,15 @@ export interface GeneratedName { name: string; normalized: string; fallback: boo
 
 function syllables(pattern: string, culture: Culture, random: Random): string {
   return pattern.split('-').map((syllable) => [...syllable].map((symbol) => {
-    if (symbol === 'C') return random.pick([...culture.consonants]);
-    if (symbol === 'V') return random.pick([...culture.vowels]);
-    return symbol;
-  }).join('')).join('');
+    if (symbol.toUpperCase() === 'C') return random.pick([...culture.consonants]);
+    if (symbol.toUpperCase() === 'V') return random.pick([...culture.vowels]);
+    return symbol.toLocaleLowerCase('tr');
+  }).join('')).map(titleCase).join('-');
+}
+
+function titleCase(value: string): string {
+  const lower = value.toLocaleLowerCase('tr');
+  return lower.charAt(0).toLocaleUpperCase('tr') + lower.slice(1);
 }
 
 export class NameGenerator {

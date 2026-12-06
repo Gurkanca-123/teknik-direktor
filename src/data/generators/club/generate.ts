@@ -6,7 +6,7 @@ import { loadProhibitedEntries, ProhibitedNameChecker } from '../../prohibited';
 import { NameGenerator } from '../../names';
 import { cultures } from '../../cultures';
 
-const forms = ['Spor','FK','Atletik','Birlik','SK','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları','Yılanları'];
+const forms = ['Spor','Fk','Atletik','Birlik','Sk','İdman Yurdu','Kırmızı','Mavi','Yeşil','Kartalları','Kurtları','Boğaları','Yılanları'];
 
 export function generateClubs(seed: Seed, countryId: string, leagues: League[], config: WorldConfig = WORLD_CONFIG): Club[] {
   const random = new Random(seed).derive('clubs');
@@ -21,6 +21,7 @@ export function generateClubs(seed: Seed, countryId: string, leagues: League[], 
     const culture = cityRandom.pick(cultures);
     const generated = cityNames.personFromCulture(culture.id).name.split(' ')[0]!;
     const city = generated.charAt(0).toLocaleUpperCase('tr') + generated.slice(1);
+    if ([...city].filter((letter) => /\p{L}/u.test(letter)).length < 4) continue;
     if (!usedCities.has(city.toLocaleLowerCase('tr')) && checker.check(city, 'club').accepted) {
       cities.push(city);
       usedCities.add(city.toLocaleLowerCase('tr'));

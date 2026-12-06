@@ -58,3 +58,14 @@ Kodlayan: Claude Code (3 tur); denetim: 3 ayrı Codex oturumu (salt okunur). Kap
 - [x] Ölçülen (20 000 maç): 3.01 gol, 29.0 şut, xG/şut 0.104, isabet %34.4, ev/ber/dep 44.1/22.8/33.1; ΔE200 62.1/20.7/17.2 (S 0.724), ΔE400 77.0/16.2/6.8 (S 0.851); 0-0 %8.0; kaleci 8→16 +41 Elo; saha mevkileri 38–44 Elo (≤45); en büyük tek nitelik ≈+10 Elo; 0.74 ms/maç ort, p95 1.30 ms.
 - [ ] Mekansal 10 Hz model ve taktik motoru: yalnız arayüz/iskelet (`spatial/`), `modelMode:'spatial'` hızlı modele düşer.
 Karar bekleyen K3 sapmaları (KARARLAR güncellenmedi): K2 gol sabiti −0.806 → −1.34 (gerçek K1 dağılımında −0.806 ≈3.85 gol veriyordu); σ_m 0.30 → 0.52 (0.30 ile ΔE200 güçlü %65, S 0.75, 0-0 %5.9); rol becerisinde γ=0.50 genel nitelik payı + yeni mevki ağırlıkları (≤+45 Elo için). Açık test notları: T1 nokta başına 1 500 maç (plan 10 000), var/ort eşiği 1.45 (bant 1.40), T2 sütun 2SE yalnız uyarı.
+
+## Aşama 3 — Oyuncular ve kadro (6 Ara 2026, 17:53–21:15 İstanbul)
+Gurkan onayı: t118u (Aşama 2 onaylandı; uyruk önemli; ölçek sonra artırılabilir; Netlify yok). Kodlayan: Codex (T1–T7, `codex exec -s workspace-write`); denetim: ayrı Codex oturumu (salt okunur, 16 bulgu → T6'da giderildi). Testleri/build/ui:check'i koordinatör çalıştırdı.
+- [x] Uyruk: 8 kurgusal ülke (3 harfli kod + renk çifti, bayrak yok), ikinci uyruk, isim kültürüyle tutarlı; Veyruna kulüplerinde yerli çoğunluk, maç kadrosunda yabancı ≤ 6; şema v2 + v1→v2 migration (içe aktarma dahil); VERI_MODELI/DUNYA güncel.
+- [x] Kulüp adları: seed'e bağlı şehir + kalıp (Spor, FK, SK, Atletik, Birlik, İdman Yurdu, renk, hayvan); TELIF yasaklı denetimi çalışır.
+- [x] WORLD_CONFIG: lig/kulüp/kadro/havuz sayıları tek yapılandırmadan; küçük dünya testi (2×4 kulüp).
+- [x] Oyuncu kartı (49 görünür nitelik Türkçe, mevki uyumu, uyruk rozeti, sözleşme, form/kondisyon, TD notu); CA/PA ve gizli özellik arayüzde yok, 'Genel' görünür niteliklerden türetilir.
+- [x] İlk 11 + 7 yedek: 6 diziliş, mevki uyumu, sakat/cezalı engeli, otomatik seçim, kadro seçimi kayıt şemasında.
+- [x] Form/kondisyon: K4 (±%4, tavan 0.90–1.10), K5; haftalık dinlenme; PlayerInput projeksiyonu (maç motoru arayüzü); scouting aralık/güven API'si.
+- Test: tüm paket 121 test (Aşama 2–3: 71, maç motoru: 50) geçti; typecheck, build ve `npm run ui:check` temiz. Ekran görüntüleri: `screenshots-out/` (`npm run screenshot:stage3`).
+Bilinçli sınırlar / açıklar: yasaklı liste başlangıç kümesi; scouting yorumları gizli yönü ima edebilir (ürün kararı); gerçek tarayıcıda IndexedDB elle denenmedi; yabancı sınırı 11+7'ye uygulanır; PlayerInput'ta bazı alanlar Aşama 4+'ta doldurulacak (minutesRecent, relationshipVector, roleAssignments).
