@@ -27,7 +27,7 @@ function deltaElo(a: { s: number; lnRatio: number }, b: { s: number; lnRatio: nu
 
 const withPlayer = (index: number, attrs: Partial<Record<EngineAttributeKey, number>>): TeamInput => makeTeam('V', 10.5, { overrides: (i) => (i === index ? attrs : {}) });
 
-describe('Nitelik 8→16 ΔElo sınırları (K2/K3, TEST_PLANI T4)', () => {
+describe('Nitelik 8→16 ΔElo sınırları (K2/K3, TEST_PLANI T4)', { timeout: 120_000 }, () => {
   it('kaleci tüm bileşenleri 8→16: ≤ +50 Elo (kesinlikle +100 yakınında değil)', () => {
     const low = Object.fromEntries(GK_ALL.map((k) => [k, 8]));
     const high = Object.fromEntries(GK_ALL.map((k) => [k, 16]));

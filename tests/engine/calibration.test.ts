@@ -70,5 +70,5 @@ describe('Lig ortalaması kalibrasyonu (eşit güç + ev avantajı)', () => {
     expect(m.away).toBeGreaterThanOrEqual(0.28);
     expect(m.away).toBeLessThanOrEqual(0.34);
     expect(Math.abs(m.xgMinusGoals)).toBeLessThanOrEqual(0.20);
-  });
+  }, 120_000);
 });

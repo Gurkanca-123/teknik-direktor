@@ -44,11 +44,12 @@ describe('K4 birleşik çarpan tavanı (T3)', () => {
   });
 
   it('seyirci çarpanı h ile çift sayılmaz: maç ölçekli ev etkisi = h·s', () => {
-    const out = simulateMatch({ matchId: 'h', seed: 3, homeTeam: makeTeam('H'), awayTeam: makeTeam('A') });
-    expect(out.diagnostics.homeAdvantage).toBeCloseTo(0.20, 6);
-    // ΔE (G kanalı) seyirci çarpanını içerir; λ oranı yine yalnız h kadar olmalı (diagnostics.lambda).
-    const ratio = Math.log(out.diagnostics.lambda[0] / out.diagnostics.lambda[1]);
-    expect(ratio).toBeCloseTo(0.20 + 0.0045 * 12 * ((out.diagnostics.strength[0] - out.diagnostics.strength[1]) - 0), 1);
-    expect(ratio).toBeLessThan(0.30);
+    const home = simulateMatch({ matchId: 'h', seed: 3, homeTeam: makeTeam('H'), awayTeam: makeTeam('A') });
+    const neutralOut = simulateMatch({ matchId: 'h', seed: 3, homeTeam: makeTeam('H'), awayTeam: makeTeam('A'), environment: { homeAdvantage: 0 } });
+    expect(home.diagnostics.homeAdvantage).toBeCloseTo(0.20, 6);
+    // G kanalı seyirci çarpanını içerir (ev G'si yükselir) ama λ oranındaki toplam ev etkisi yine tam h = 0.20.
+    expect(home.diagnostics.strength[0] - home.diagnostics.strength[1]).toBeGreaterThan(neutralOut.diagnostics.strength[0] - neutralOut.diagnostics.strength[1]);
+    const ratio = (o: typeof home): number => Math.log(o.diagnostics.lambda[0] / o.diagnostics.lambda[1]);
+    expect(ratio(home) - ratio(neutralOut)).toBeCloseTo(0.20, 6);
   });
 });

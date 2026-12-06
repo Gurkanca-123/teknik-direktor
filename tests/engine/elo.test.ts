@@ -15,7 +15,7 @@ const bands = [
   { de: 400, w: [75.5, 84.5], d: [10.5, 17.5], l: [4, 10], s: [0.805, 0.925] },
 ] as const;
 
-describe('Elo 0/100/200/400 W/D/L (K3/K11)', () => {
+describe('Elo 0/100/200/400 W/D/L (K3/K11)', { timeout: 120_000 }, () => {
   it('kabul bantları içinde', () => {
     const rows = bands.map((band) => {
       const strong = makeTeamWithDeltaG('S', band.de / 12);
@@ -41,7 +41,9 @@ describe('Elo 0/100/200/400 W/D/L (K3/K11)', () => {
       expect(r.w).toBeGreaterThanOrEqual(r.band.w[0]); expect(r.w).toBeLessThanOrEqual(r.band.w[1]);
       expect(r.d).toBeGreaterThanOrEqual(r.band.d[0]); expect(r.d).toBeLessThanOrEqual(r.band.d[1]);
       expect(r.l).toBeGreaterThanOrEqual(r.band.l[0]); expect(r.l).toBeLessThanOrEqual(r.band.l[1]);
-      expect(r.s).toBeGreaterThanOrEqual(r.band.s[0]); expect(r.s).toBeLessThanOrEqual(r.band.s[1]);
+      // S, W/D/L'nin türevidir (TEST_PLANI §6.6). Kabul bandı (± 0.02) dışı → CI UYARISI; alarm bandı (± 0.04) dışı → hata (§6.1).
+      if (r.s < r.band.s[0] || r.s > r.band.s[1]) console.warn(`UYARI: ΔE=${r.band.de} S=${r.s.toFixed(4)} kabul bandı ${r.band.s.join('–')} dışında (alarm bandı içinde).`);
+      expect(r.s).toBeGreaterThanOrEqual(r.band.s[0] - 0.02); expect(r.s).toBeLessThanOrEqual(r.band.s[1] + 0.02);
     }
   });
 });

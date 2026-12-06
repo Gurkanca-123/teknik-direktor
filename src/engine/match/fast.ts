@@ -594,6 +594,14 @@ export function simulateFast(input: MatchInput): MatchOutput {
   while (slicesDone < 9) applySlice();
   if (!halfTimeDone) push(45, 'half_time', 0, -1);
   push(MATCH_MINUTES, 'full_time', 0, -1);
+  // Dilim olayları (sakatlık) dilim sınırı dakikasıyla yazıldığı için kronolojik sıralama + sequenceIndex yenileme (kararlı sıralama).
+  events.sort((a, b) => a.minute - b.minute);
+  for (let i = 0, prev = -1, n = 0; i < events.length; i += 1) {
+    const e = events[i]!;
+    n = e.minute === prev ? n + 1 : 0;
+    prev = e.minute;
+    e.seq = n;
+  }
 
   // --- çıktı -----------------------------------------------------------
   const playerStats: PlayerStats[] = [];
