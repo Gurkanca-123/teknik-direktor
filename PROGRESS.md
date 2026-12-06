@@ -51,3 +51,10 @@ Kodlayan: Codex (`codex exec -s workspace-write`; Claude limiti 15:30'a kadar do
 - [x] A2-12 Türkçe HTML arayüz (yeni kariyer, lig tablosu, kulüpler, kadro, fikstür, kayıt yuvaları); ekran görüntüleri `screenshots-out/`
 Komutlar: `npm test`, `npm run typecheck`, `npm run build`, `npm run ui:check`, `npm run screenshot`, `npm run golden:update`.
 Kalan açıklar / bilinçli sınırlar: yasaklı listeler küçük başlangıç kümesi; oyuncu CA/PA ve pozisyon-nitelik ilişkisi için ayrıntılı kabul testi yok; hash 32 bit (kazara bozulma içindir); tarayıcıda gerçek IndexedDB elle denenmedi (testler fake-indexeddb). Maç motoru ve taktik YAZILMADI; Aşama 3–4 Gurkan'ın yeni onayını bekler.
+
+## Maç motoru — hızlı olay modeli (6 Ara 2026, 17:55–19:50 İstanbul)
+Kodlayan: Claude Code (3 tur); denetim: 3 ayrı Codex oturumu (salt okunur). Kapsam: `src/engine/match/**`, `tests/engine/**` (19 dosya, 50 test, ≈55 sn). Commitler: 0773037, 860d1dc, f5f7436, c334dad.
+- [x] Deterministik, seed'li, saf TS (DOM/Math.random/Date yok); adaptör Player → motor girdisi; K1 şut konumu + xG, K2 tek koşullu şut ağacı (kaleci gol yolunda), K3 Elo→λ negatif binom, K4 birleşik tavan, K5 kondisyon, K6 matris, K7 olay profili.
+- [x] Ölçülen (20 000 maç): 3.01 gol, 29.0 şut, xG/şut 0.104, isabet %34.4, ev/ber/dep 44.1/22.8/33.1; ΔE200 62.1/20.7/17.2 (S 0.724), ΔE400 77.0/16.2/6.8 (S 0.851); 0-0 %8.0; kaleci 8→16 +41 Elo; saha mevkileri 38–44 Elo (≤45); en büyük tek nitelik ≈+10 Elo; 0.74 ms/maç ort, p95 1.30 ms.
+- [ ] Mekansal 10 Hz model ve taktik motoru: yalnız arayüz/iskelet (`spatial/`), `modelMode:'spatial'` hızlı modele düşer.
+Karar bekleyen K3 sapmaları (KARARLAR güncellenmedi): K2 gol sabiti −0.806 → −1.34 (gerçek K1 dağılımında −0.806 ≈3.85 gol veriyordu); σ_m 0.30 → 0.52 (0.30 ile ΔE200 güçlü %65, S 0.75, 0-0 %5.9); rol becerisinde γ=0.50 genel nitelik payı + yeni mevki ağırlıkları (≤+45 Elo için). Açık test notları: T1 nokta başına 1 500 maç (plan 10 000), var/ort eşiği 1.45 (bant 1.40), T2 sütun 2SE yalnız uyarı.
