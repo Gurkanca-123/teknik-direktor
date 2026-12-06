@@ -9,7 +9,8 @@
 - Claude'a verilen işler küçük, dosya kapsamı belirli ve tek oturumda tamamlanabilir olmalıdır.
 - Codex her aşamanın sonunda bağımsız denetim yapar.
 - Aşama sonunda “çalışanı bozma” kuralı: önceki aşamaların tüm testleri yeniden geçmeden yeni aşama tamamlanmış sayılmaz.
-- **Çalışma düzeni: tek kişi + yapay zekâ kodlayıcı.** Geliştirici tek kişidir (Gurkan); kod oturumlarını Claude yürütür, Codex denetler. Bu nedenle aşamalar (M/L/XL) doğrudan iş birimi değildir; her aşama **S boy paketlere** bölünür (§3). Bir paket:
+- **Paket kabul kontrol listesi (§1):** [ ] Her paket tek oturumda bitecek; [ ] tek ana amaç ve tek dosya grubu; [ ] sayısal kabul testi, örneklem ve seed yazılı; [ ] dar prompt başlığı ve bağımlılıklar tanımlı; [ ] §8 teslim şablonu doldurulabilir; [ ] XL/L boyutunda paket sayısı 0 (büyük işler S paketlere bölünür).
+- **Çalışma düzeni: tek kişi + yapay zekâ kodlayıcı.** Geliştirici tek kişidir (Gurkan); kod oturumlarını Claude yürütür, Codex denetler. Bu nedenle aşama tahminlerinde XL/L paket bulunmaz; her aşama **S boy paketlere** bölünür (§3). Bir paket:
   - tek oturumda biter (tek ana amaç; tipik 2–6 kaynak dosyası + test dosyaları);
   - tek dosya grubuna dokunur (MIMARI §3.1 ağacında tek klasör veya tek API sınırı);
   - en az bir **sayısal** kabul testine sahiptir (eşik, örneklem, seed kümesi yazılı);
@@ -86,7 +87,7 @@ V0.1'in kritik yolu: A2-01…A2-11 (dünya + fikstür + kayıt iskeleti) → A3 
 
 ## 3. Aşama tanımları
 
-Aşamaların M/L/XL büyüklüğü takvim tahminidir; iş birimi değildir. Her aşamanın "Claude iş paketleri" tablosu, aşamayı S boy (tek oturum) paketlere böler. Tablo sütunları: **Paket** (kimlik) · **Prompt başlığı** (Claude'a verilecek dar başlık) · **Dosya grubu** (MIMARI §3.1 yolu) · **Sayısal kabul testi** · **Kapı** (§9'daki sayısal kapı; yoksa "—"). Tüm paketlerin durumu: **planlandı**.
+Her aşamadaki iş paketlerinin boyutu S ve tek oturumdur; XL/L paket sayısı 0’dır. Her aşamanın "Claude iş paketleri" tablosu, aşamayı S boy (tek oturum) paketlere böler. Tablo sütunları: **Paket** (kimlik) · **Prompt başlığı** (Claude'a verilecek dar başlık) · **Dosya grubu** (MIMARI §3.1 yolu) · **Sayısal kabul testi** · **Kapı** (§9'daki sayısal kapı; yoksa "—"). Tüm paketlerin durumu: **planlandı**.
 
 ## Aşama 1 — Araştırma ve GDD
 
@@ -266,7 +267,7 @@ Durum: belge çıktıları üretildi (6 Ara 2026; ayrıca MIMARI, VERI_MODELI, M
 | A3-01 | shared/math: nitelik ölçeği N(a) ve sigmoid/lojit yardımcıları | `src/shared/math/` | N(1) = 0, N(20) = 1, N(10,5) = 0,5; σ(logit(p)) = p (10⁴ rastgele p, hata < 10⁻¹²) | — |
 | A3-02 | data/generators/player: yaş, CA/PA üretimi | `src/data/generators/player/` | Yaş 15–40; CA ≤ PA, ikisi 1–100; yaş grubu dağılımı DUNYA §6.1 hedefinin ±5 puanı; 100 000 üretimde boş/yinelenen kimlik 0 | — |
 | A3-03 | data/generators/player: 49 nitelik + pozisyon profili | `src/data/generators/player/` | Her nitelik 1–20; anahtar seti VERI_MODELI §9.4 ile birebir (49/49); pozisyon için ağırlıklı nitelik ortalaması ile CA arasında Spearman ρ ≥ 0,6 (10 000 oyuncu) | G-K3c (ön koşul) |
-| A3-04 | data/generators/player: 20 gizli özellik (V0.1'de 7 etkin) | `src/data/generators/player/` | 20 anahtar saklanır, `MatchInput`'a yalnız 7 etkin anahtar gider; UI projeksiyonlarında gizli değer sızıntısı 0 (statik + çalışma zamanı testi) | — |
+| A3-04 | data/generators/player: 16 saklanan gizli özellik (V0.1’de 12 etkin: 7 maç motoru + 5 motor dışı) | `src/data/generators/player/` | 16 gizli anahtar saklanır; 12 etkin (7 maç motoru + 5 motor dışı), `card_tendency` türetilmiş ve saklanmaz; UI projeksiyonlarında gizli değer sızıntısı 0 (statik + çalışma zamanı testi) | — |
 | A3-05 | sim/world/squad: kadro kuralları | `src/sim/world/squad/` | Kadro 20–24; maç kadrosu 11 + ≤ 7 yedek; yabancı ≤ 6; sakat/cezalı oyuncu ilk 11'e girmez (10 sınır senaryosu) | — |
 | A3-06 | store/projections: kadro → `PlayerInput` (form, injuryState dönüşümü) | `src/store/projections/` | MIMARI §3.2.1 MatchInput tablosundaki her alan doldurulur (%100); `formHistory` → `form` 1–20; aynı girdi aynı çıktı | — |
 | A3-07 | sim/ai/scouting: bilgi aralığı ve güven | `src/sim/ai/scouting/` | Güven arttıkça aralık genişleyemez (10 000 rastgele adım); güven 100'de aralık = 0 | — |
@@ -406,7 +407,7 @@ Aşama 4'ün L büyüklüğü 11 pakete bölünür. A4-01…A4-03 sözleşme, A4
 
 ### Claude iş paketleri
 
-Aşama 5'in XL büyüklüğü 28 pakete, dört alt hatta bölünür: **5A motor çekirdeği** (A5-01…A5-15), **5B kalibrasyon ve kapılar** (A5-16…A5-23), **5C görsel maç** (A5-24…A5-27), **5D performans ve uzun koşu ön kapısı** (A5-28). Sıra: 5A tamamlanmadan 5B koşmaz; 5C, A5-14'ten sonra 5A/5B ile paralel yürüyebilir. Hızlı model sayısal testleri aksi yazılmadıkça orta profilde (λ toplam 2,95, h = 0,20), eşit güçte (ΔE = 0) ve sabit seed kümesiyle koşar.
+Aşama 5’in kapsamı 28 adet S pakete, dört alt hatta bölünür: **5A motor çekirdeği** (A5-01…A5-15), **5B kalibrasyon ve kapılar** (A5-16…A5-23), **5C görsel maç** (A5-24…A5-27), **5D performans ve uzun koşu ön kapısı** (A5-28). Sıra: 5A tamamlanmadan 5B koşmaz; 5C, A5-14'ten sonra 5A/5B ile paralel yürüyebilir. Hızlı model sayısal testleri aksi yazılmadıkça orta profilde (λ toplam 2,95, h = 0,20), eşit güçte (ΔE = 0) ve sabit seed kümesiyle koşar.
 
 **5A — Motor çekirdeği**
 
@@ -482,7 +483,7 @@ Aşama 5'in XL büyüklüğü 28 pakete, dört alt hatta bölünür: **5A motor 
 
 ### Büyüklük ve risk
 
-- Tahmin: XL.
+- Paket boyutu: S; XL/L paket: 0.
 - Riskler: futbol hissinin zayıf olması, simülasyon performansı, olay çeşitliliği.
 
 ## Aşama 6 — Transfer ve scout
@@ -716,7 +717,7 @@ V0.1 kapsamı (§2.2): opsiyonsuz kiralık; satın alma opsiyonu V0.2, menajer �
 
 ### Claude iş paketleri
 
-Aşama 9'un XL büyüklüğü 13 pakete bölünür. Kural: YZ ve kullanıcı aynı kural tablolarını kullanır; YZ yalnız görünür ve scout bilgisine erişir (gizli özellik ham değeri yasak). V0.1'de 3 TD arketipi (§2.2 K satırı).
+Aşama 9’un kapsamı 13 adet S pakete bölünür. Kural: YZ ve kullanıcı aynı kural tablolarını kullanır; YZ yalnız görünür ve scout bilgisine erişir (gizli özellik ham değeri yasak). V0.1'de 3 TD arketipi (§2.2 K satırı).
 
 | Paket | Prompt başlığı | Dosya grubu | Sayısal kabul testi | Kapı |
 |---|---|---|---|---|
@@ -759,7 +760,7 @@ Aşama 9'un XL büyüklüğü 13 pakete bölünür. Kural: YZ ve kullanıcı ayn
 
 ### Büyüklük ve risk
 
-- Tahmin: XL.
+- Paket boyutu: S; XL/L paket: 0.
 - Riskler: YZ'nin anlamsız transferleri, karar maliyeti, oyuncuya hile hissi.
 
 ## Aşama 10 — Uzun sezon testleri ve denge
@@ -791,7 +792,7 @@ Aşama 9'un XL büyüklüğü 13 pakete bölünür. Kural: YZ ve kullanıcı ayn
 
 ### Claude iş paketleri
 
-Aşama 10'un XL büyüklüğü 12 pakete bölünür. Bu aşama yeni oyun sistemi eklemez; yalnız uzun koşu, kapı ve araç işidir.
+Aşama 10’un kapsamı 12 adet S pakete bölünür. Bu aşama yeni oyun sistemi eklemez; yalnız uzun koşu, kapı ve araç işidir.
 
 | Paket | Prompt başlığı | Dosya grubu | Sayısal kabul testi | Kapı |
 |---|---|---|---|---|
@@ -837,7 +838,7 @@ Aşama 10'un XL büyüklüğü 12 pakete bölünür. Bu aşama yeni oyun sistemi
 
 ### Büyüklük ve risk
 
-- Tahmin: XL.
+- Paket boyutu: S; XL/L paket: 0.
 - Riskler: uzun dönem ekonomi sapması, kayıt göçü, maç istatistiği tekrarı.
 
 ## 4. Sürüm matrisi (KANONİK)

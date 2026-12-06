@@ -1601,12 +1601,12 @@ Gol sayısı negatif binomdur (maç-takım gamma çarpanı σ_m = 0.30, k ≈ 11
 |---:|---:|---:|---:|---:|---:|---:|---|---|
 | 0 | %38 | %25 | %38 | 0.50 | 0.50 | 0.50 | her oran ±2.5 puan; S 0.48–0.52 | her oran ±5 puan dışı; S < 0.46 veya > 0.54 |
 | 100 | %50 | %24 | %27 | **0.62** | 0.62 | 0.64 | her oran ±2.5 puan; S 0.60–0.64 | her oran ±5 puan dışı; S < 0.58 veya > 0.66 |
-| 200 | **%60–63** | %20–21 | %17–19 | 0.705–0.73 | 0.73–0.76 | 0.76 | aralık uçlarına ±2.5 puan; S 0.685–0.75 | aralık uçlarına ±5 puan dışı; S < 0.665 veya > 0.77 |
-| 400 | %78–82 | %13–15 | **%5–10 hedef kuyruk** (denemelerde %5–7) | 0.855–0.885 | **0.85–0.87** | 0.91 | zayıf galibiyeti **%4–10**; güçlü/beraberlik ±2.5 puan; S 0.835–0.905 | zayıf galibiyeti **< %4 veya > %10** (tek bant: kabul dışı = alarm); güçlü/beraberlik ±5 puan dışı; S < 0.815 veya > 0.925 |
+| 200 | **%60–63** | %20–21 | %17–19 | 0.70–0.735 | 0.73–0.76 | 0.76 | aralık uçlarına ±2.5 puan; S 0.685–0.75 | aralık uçlarına ±5 puan dışı; S < 0.665 veya > 0.77 |
+| 400 | %78–82 | %13–15 | **%5–10 hedef kuyruk** (denemelerde %5–7) | 0.845–0.895 | **0.85–0.87** | 0.91 | zayıf galibiyeti **%4–10**; güçlü/beraberlik ±2.5 puan; S 0.805–0.935 (W/D/L bandından türetilen S = W + D/2; ±0.02 kabul, ±0.04 alarm) | zayıf galibiyeti **< %4 veya > %10** (tek bant: kabul dışı = alarm); güçlü/beraberlik ±5 puan dışı; S < 0.805 veya > 0.935 |
 
 - **400'de klasik Elo'dan (0.91) sapmanın gerekçesi (bilinçli kalibrasyon tercihi, K11):** futbolda gol az ve maç başına varyans yüksektir; tek maçta 1–2 golle sonuç değişir, beraberlik %13–15 düzeyinde kalır. Klasik Elo eğrisi (\(S=1/(1+10^{-\Delta E/400})\)) satranç gibi düşük varyanslı oyunlar için kalibre edilmiştir. Bizim skor modelimiz negatif binom (gamma-karışımlı Poisson) olduğundan güçlü takımın kötü günü (gamma çarpanı < 1) ve zayıf takımın iyi günü kuyruğu kalınlaştırır; bu yüzden aynı ΔE'de S klasik değerin altında kalır (400 → 0.85–0.87). Bu, "en güçlü en zayıfa nadiren yenilir" ilkesini korur: zayıf takım ≈ 10–20 maçta bir kazanır, hiçbir zaman sıfır değildir. 100'de S = 0.62 (klasik 0.64) de aynı nedenle hafif aşağıdadır.
 - **Zayıf galibiyet sınırı (ΔE = 400, K11):** kabul %4–10, bunun dışı doğrudan alarmdır (tek bant; ayrı uyarı bölgesi yok). %4'ün altı "sürpriz sıfırlanıyor", %10'un üstü "güç farkı etkisiz" demektir. Eski gevşek alt/üst alarm sınırları kaldırıldı.
-- **S eşiği tek kuralı (`TEST_PLANI.md` §6.6):** satırın W/D/L bantlarından toplamı %100 olan (G, B, Z) üçlüleri için S = G + B/2 hesaplanır; [en küçük, en büyük] = S bandı; kabul = bant ± 0.02, alarm = bant ± 0.04 dışı. 200: (60, 21, 19) → 0.705, (63, 20, 17) → 0.73; 400: (78, 15, 7) → 0.855, (82, 13, 5) → 0.885. K3'te yazılı S (200: 0.73–0.76; 400: 0.85–0.87) bilgi sütunudur: 0.76 saf Poisson/klasik Elo değeridir ve negatif binom W/D/L bantlarıyla (G %60–63) üretilemez; eşik her zaman türetilmiş banttır. Klasik Elo'ya yaklaşma (400'de S ≈ 0.91) kabul üst ucunun (0.905) dışında kalır ve Z < %4 alarmıyla birlikte görünür.
+- **S eşiği tek kuralı (`TEST_PLANI.md` §6.6):** satırın W/D/L bantlarından toplamı %100 olan (G, B, Z) üçlüleri için S = G + B/2 hesaplanır; [en küçük, en büyük] = S bandı; kabul = bant ± 0.02, alarm = bant ± 0.04 dışı. 200: S = W + D/2 → 0.60 + 0.20/2 = 0.70, 0.63 + 0.21/2 = 0.735; 400: 0.78 + 0.13/2 = 0.845, 0.82 + 0.15/2 = 0.895. K3'te yazılı S (200: 0.73–0.76; 400: 0.85–0.87) bilgi sütunudur: 0.76 saf Poisson/klasik Elo değeridir ve negatif binom W/D/L bantlarıyla (G %60–63) üretilemez; eşik her zaman türetilmiş banttır. Klasik Elo'ya yaklaşma (400'de S ≈ 0.91) kabul üst ucunun (0.905) dışında kalır ve Z < %4 alarmıyla birlikte görünür.
 - Eşit güç + ev avantajı (ΔE = 0, h = 0.20): ev ≈ %45, beraberlik ≈ %24, deplasman ≈ %30 (bantlar ev 43–49, ber 18–28, dep 28–34). Ev sahibi güçlü/zayıf varyantları aynı köprüyle (ΔE ± 45 Elo eşdeğeri) koşulur.
 - **ESKİ/GEÇERSİZ (tarihçe):** önceki "200 puan → güçlü %64–70, beraberlik %17–23, zayıf %12–17" tablosu kaldırıldı; yerine yukarıdaki tablo geçer.
 
@@ -1886,7 +1886,7 @@ Test, çok sayıda sabit seed üzerinde ortalama sonuç farkını karşılaştı
 | Form etkisi | **0.96–1.04 (±%4)** | §8.10 (K4) |
 | Birleşik bağlam çarpanı tavanı | 0.90–1.10 | §8.13 (K4) |
 | Elo köprüsü | ln(λ_ev/λ_dep) = 0.0045·ΔE + h; λ toplamı 2.95; negatif binom σ_m = 0.30 | §12.2 (K3) |
-| Elo 400 zayıf takım galibiyeti | %5–10 (kabul %4–10, dışı alarm; S bandı 0.855–0.885, K3 yazılı 0.85–0.87) | §12.2 tek tablo (K11) |
+| Elo 400 zayıf takım galibiyeti | %5–10 (kabul %4–10, dışı alarm; S bandı 0.845–0.895, K3 yazılı 0.85–0.87) | §12.2 tek tablo (K11) |
 | Toleranslar | kabul/alarm iki düzey | §12.5 (K3 tek tablo) |
 | Geç şut/aksiyon baskısı | 75. dakika sonrası | Maç durumuna bağlı |
 | Kalibrasyon örneği | 50.000 maç/tur | Büyük örneklem hedefi |

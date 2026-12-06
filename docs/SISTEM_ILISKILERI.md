@@ -552,7 +552,7 @@ Her yeni ilk 11 oyuncusu: **Q +1.5** (iyi bir yükseltme ≈ +18 Elo nominal), t
 | Ertesi yaz | Maaş kuralıyla 4 oyuncu satılır, yerine 4 ucuz oyuncu: Q 84, olgunluk 0.60 (T 1.008), uyum 0.40 (K 0.992), Mo 0.98 → ΠM 0.980 → M 0.980 → **G 82.3** | Aynı çekirdek: Q 82, olgunluk 0.90 (T 1.032), uyum 0.88 (K 1.030), Mo 1.02 → ΠM 1.085 → M 1.069 → **G 87.7** |
 | Sezon 2 başı farkı | — | Y **+5.4 G ≈ +64 Elo ≈ +0.42 gol farkı/maç ≈ +0.22 puan/maç ≈ +5 puan / 22 maç** |
 
-**Ders (K4 ile):** Para Q'yu satın alır; tavan bağlam cezasının sonsuz olmasından değil, (1) Q artışının sezon başında yalnız ≈ %30–40'ının sahaya yansımasından, (2) dengeli kulübün parasız ±%10 bağlam bandının üst ucunu kullanmasından ve (3) maaş yapısının "her yaz yeniden kur" döngüsünü ekonomik olarak sürdürülemez kılmasından gelir. Eski tablodaki "G farkı ≈ 8 ≈ 17–20 puan" K3 köprüsüyle tutarsızdı (8 G ≈ 96 Elo ≈ 0.34 puan/maç ≈ 7.4 puan / 22 maç); kaldırıldı.
+**Ders (K4 ile):** Buradaki parasız ±%10 bağlam bandı, tekil çarpanların aralığı değil, K4 birleşik tavanının (M_toplam 0,90–1,10) yaklaşık saha etkisidir; tekil kimya/uyum, form ve moral/mental çarpanların her biri ±%4, seyirci çarpanı ±%2,5 ile sınırlıdır. Para Q'yu satın alır; tavan bağlam cezasının sonsuz olmasından değil, (1) Q artışının sezon başında yalnız ≈ %30–40'ının sahaya yansımasından, (2) dengeli kulübün parasız ±%10 bağlam bandının üst ucunu kullanmasından ve (3) maaş yapısının "her yaz yeniden kur" döngüsünü ekonomik olarak sürdürülemez kılmasından gelir. Eski tablodaki "G farkı ≈ 8 ≈ 17–20 puan" K3 köprüsüyle tutarsızdı (8 G ≈ 96 Elo ≈ 0.34 puan/maç ≈ 7.4 puan / 22 maç); kaldırıldı.
 
 ### 5.5 Transfer tavanını oluşturan 6 mekanizma (özet)
 
@@ -570,6 +570,8 @@ Her yeni ilk 11 oyuncusu: **Q +1.5** (iyi bir yükseltme ≈ +18 Elo nominal), t
 ---
 
 ## 6. V0.1 karar testleri (T, N, O, S, D, E)
+
+**İçindekiler:** T/Aşama Sonu §6.1; N/Sponsorluk §6.2; O/Stadyum §6.3; S/Medya §6.4; D/Scout §6.5; E/Taktik §6.6. Her alt bölümde A/B karar → sonuç → metrik ve kabul eşiği tablosu bulunur.
 
 **Ortak test kuralı.** Her satır: en az **iki makul karar** (A/B), en az **iki başka sistemde ölçülebilir dış etki**, ekranda **neden** satırı ve sayısal **test eşiği**. Yöntem: aynı tohum kümesi; karar A ve B dışında her şey sabit. Sezon düzeyi metrikler ≥ 200 dünya tohumu × 1 sezon (V0.1: 24 kulüp, 12+12, 22 lig haftası; K8); maç düzeyi metrikler ≥ 10 000 maç. Geçme: fark (i) eşiği aşmalı, (ii) 2 standart hatadan büyük olmalı, (iii) "aşırı" üst sınırının altında kalmalı (dominant karar yok). Sayılar **başlangıç değeridir**, kalibrasyonla ayarlanır; değişiklik `TEST_PLANI.md` sürüm kapısından geçer. Ölçek: nitelik N(a) = (a − 1)/19; bağlam değişkenleri [0,1]; itibar, güven, memnuniyet, medya ilişkisi 0–100; moral 0–20.
 
@@ -639,7 +641,7 @@ Talep `D(p) = 2·T_baz / (1 + (p/p_ref)^ε)`, ε = 2.0: p = 1.3·p_ref'te D = 0.
 | Taktik olgunluk 0.40 → 0.90 (aynı plan 8–12 hafta + taktiksel antrenman) | T 0.992 → 1.032 (+%4) | +3.0 G ≈ +36 Elo | **+0.24** (K11 bandı 0.15–0.30) | E-4 |
 | Kimya/uyum 0.40 → 0.90 | K +%4 | +36 Elo | **+0.24** | T3 |
 | Form veya moral alt uç → üst uç (tek çarpan) | F veya Mo ±%4 | ±36 Elo | **±0.24** | T3 |
-| Tüm bağlam en iyi vs en kötü | M_toplam 1.0935 vs 0.9095 | 14.7 G ≈ 176 Elo | **≈ 1.1** | T3 (0.90–1.10) |
+| Tüm bağlam en iyi vs en kötü | ΠM=1,04⁴=1,1699 → M=1+0,10·tanh(1,699)=1,0935; ΠM=0,96⁴=0,8493 → M=1+0,10·tanh(−1,507)=0,9093 | 14,74 G ≈ 177 Elo | **≈ 1,1** | T3 (K4: 0,90–1,10) |
 | Rakibe uygun plan (uyum matrisi, `TAKTIK.md` §14.7) | hücre +0.03…+0.06 fayda | +0.03…+0.06 S ≈ +25…+50 Elo | **+0.17…+0.33** | T2, E-2 |
 | En kötü eşleşme (ör. topa sahip olma vs yüksek pres −0.07) | hücre −0.07 | ≈ −0.05 S ≈ −40 Elo | **≈ −0.27** | T2 |
 | Yüksek pres, orta plana karşı (K5) | 0–60': top kazanma +%30–40; 60–90': pres −%10–14, FatigueFactor 0.88 vs 0.916 | 0–60' +; 60–90' − | **net 0.00…+0.10** (0–60' +0.10…+0.15; 60–90' −0.05…−0.10); 4–6 hafta sonra sakatlık +%20 → C_s ≈ −0.01 | T1, E-1 |

@@ -621,7 +621,7 @@ Ayrı alt skor (0–100), son 10 yılda A takıma çıkan + satılan akademi oyu
 
 ### R7. Atmosfer
 `Atmosfer = Doluluk^0.7 · (0.5 + Memnuniyet/200) · TribünÇarpanı(açık 1.0, kapalı 1.1) · M_önem^0.5`, 0–1'e kırpılır.
-**MAC_MOTORU.md girdisi:** `EvAvantajıÇarpanı = 0.85 + 0.30·Atmosfer` (0.85–1.15 × motorun temel ev avantajı); ayrıca ev sahibi oyuncuların baskı altında karar kalitesi büyük maçta ±%2 (`OYUNCU_KARAKTERI.md` "büyük maç" özelliğiyle etkileşir). Kalibrasyon hedefi: lig ortalaması ev galibiyet %43–49 (bağlam tablosu).
+**MAC_MOTORU.md girdisi:** atmosfer ±%15 yalnız ev avantajı h üzerindeki ara ölçeklemedir; K4 birleşik oyuncu/bağlam tavanı M_toplam 0,90–1,10'a eklenmez. Seyirci etkisi ayrıca yalnız h içinde sayılır; ayrı maç çarpanı uygulanmaz (çift sayım yok). K3 temel ev avantajı h=0,20 (≈+0,3 gol, ≈+45 Elo); atmosfer bu ev avantajını h bileşeni içinde sınırlar, K11 sonuç bantlarını değiştirmez. Kalibrasyon hedefi: lig ortalaması ev galibiyet %43–49.
 
 ### R8. Kulüp itibarı (0–100)
 `İtibar_yeni = İtibar + 0.15·(PerformansPuanı − İtibar)`, sezon sonu; `PerformansPuanı = LigSeviyeTabanı + SıraBonusu + Kupa + Kıta` (örn. Ülke-1 1. lig şampiyonu ≈ 72, kıta yarı finali +15).
@@ -634,7 +634,7 @@ Ayrı alt skor (0–100), son 10 yılda A takıma çıkan + satılan akademi oyu
 
 **V0.1 kapsamı:** 2 profil (Üye kulübü, Kâr odaklı), zorunlu (1) + tercih (1–2) hedefleri, güven formülü, kovulma kuralları, memnuniyet + taraftar tabanı büyümesi, atmosfer → ev avantajı (h ölçeklemesi, R7), itibar güncellemesi. **V0.2:** bütçe/tesis talebi, vizyon planı, genel kurul, protesto olayları.
 
-**Riskler:** (1) Kovulmanın keyfi görünmesi → her güven değişiminin nedeni okunabilir (tıklanınca olay listesi). (2) Hedef pazarlığının sömürülmesi (sürekli düşür) → başlangıç güveni bedeli ve "çekingen TD" etiketi TD itibarına yansır. (3) Atmosfer ev avantajını abartırsa kalibrasyon bozulur → çarpan tavanı ±%15.
+**Riskler:** (1) Kovulmanın keyfi görünmesi → her güven değişiminin nedeni okunabilir (tıklanınca olay listesi). (2) Hedef pazarlığının sömürülmesi (sürekli düşür) → başlangıç güveni bedeli ve "çekingen TD" etiketi TD itibarına yansır. (3) Atmosfer ev avantajını abartırsa kalibrasyon bozulur → atmosferin h içindeki ölçeklemesi ±%15; K4 M_toplam tavanı 0,90–1,10 olarak ayrı uygulanır.
 
 ---
 
