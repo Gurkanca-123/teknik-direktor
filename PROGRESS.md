@@ -32,3 +32,12 @@ Claude kotası doldu; **10:20 (İstanbul)** sonrası devam. Bekleyen iş paketle
 - F: `MAC_MOTORU_ELESTIRI.md`, `DENETIM.md`: eski sayıları "tarihsel/geçersiz" etiketle.
 - G/H: `TEST_PLANI.md` Elo tablosu (100 → 0.62, 400 → 0.85–0.87 sapma gerekçesi), K10 test durum alanı; `YOL_HARITASI` sayısal kapılar.
 Kod yok; Gurkan onayı beklenir.
+
+## Düzeltme turu 3 (6 Ara 2026, 10:33–12:10 İstanbul)
+Yazan: Claude (k1–k5, 10:34–10:59, paket A–H); Claude 5 saatlik limite ~11:20'de takıldı (sıfırlanma **15:30 İstanbul**, rutin kurulmadı). Kalan düzeltmeleri **Codex** (`codex exec -s workspace-write`, 11:24–11:54) yazdı; bağımsız denetim Codex (read-only).
+- K11 (Gurkan t116u) `KARARLAR.md`'ye eklendi: taktik/yetenek etkili, lig ort. ≈3 gol, Elo 400'de zayıf takım %5–10 (kabul %4–10).
+- A–H uygulandı; kayıtlar: `DUZELTME_KAYDI_MAC/ILISKI/YOL/DUNYA/VERI/KALAN.md`.
+- K3 düzeltmesi: Elo 200 beklenen skor 0.73–0.76 → **0.705–0.73** (S=G+B/2; eski aralık G/B bantlarından türetilemiyordu).
+- Gizli özellik sayımı: 49 görünür + **16 saklanan** (BRIF'teki 20'den sapma; Gurkan onayına sunulur); V0.1'de 12 etkin (7 maç + 5 motor dışı); `card_tendency` türetilmiş.
+
+Kalan açıklar: bkz. sonraki bağımsız denetim; hiçbir sayı simülasyonla yeniden doğrulanmadı (Python kalibrasyonu yalnız K1–K3 için yapıldı, kod yazılmadı). Gurkan onayı beklenir.

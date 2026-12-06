@@ -64,7 +64,7 @@ Sistem harfleri brifteki listedir (Q yok). "Ertelenen" sütunundaki sürümler �
 | F Hücum/savunma organizasyonları | Kanat/merkez tercihi, kontra (kapalı/seçici/sık), korner (hücum 2 rutin; savunma adam/bölge/karma), penaltı atıcısı | Serbest vuruş rutinleri, taç, pres tuzağı → V0.2 |
 | G Antrenman + gelişim | Haftalık plan (8 seans tipi), yoğunluk, bireysel nitelik odağı, 4 kategori antrenör uzmanlığı, asistana devir | Rol eğitimi, pozisyon öğrenme, 3 ek seans tipi → V0.2 |
 | H Kondisyon + sakatlık | Kondisyon (K5), keskinlik, maç içi ve antrenman sakatlığı, kart/ceza | Tıbbi ekip ve rehabilitasyon programı → V0.2 |
-| I Kimya + psikoloji | Moral, uyum ±%4 (K4), 7 etkin gizli özellik, yedek kalan yıldızın huzursuzluğu (tek eşik kuralı) | Takım toplantısı → V0.2; takım içi ilişki ağı ve klikler → V0.5 |
+| I Kimya + psikoloji | Moral, uyum ±%4 (K4), 12 etkin gizli özellik (7 maç motoru + 5 motor dışı), yedek kalan yıldızın huzursuzluğu (tek eşik kuralı) | Takım toplantısı → V0.2; takım içi ilişki ağı ve klikler → V0.5 |
 | J 2D maç | Hızlı model (izlenmeyen maçlar) + uzamsal model (izlenen maç, 10 Hz, **üstten 2D**), olay akışı, tekrar, istatistik, "neden" özeti; maç içi komut yalnız duruşta/devre arasında: değişiklik, taktik slotu, takım konuşması | Kenar talimatı, maç içi tek parametre/oyuncu talimatı → V0.2; izometrik görünüm → V0.3 |
 | K Rakip TD YZ | 3 arketip, son 5 maçtan okuma + karşı plan (sınır `ai.counterCap` = 0,06), 60./75. dk uyum, markaja adaptasyon (K6) | 6 arketip, rakip analiz departmanı → V0.2 |
 | L Lig/kupa | 2 lig, ulusal kupa, fikstür, tablo, 2/2 yükselme–düşme | Baraj, play-off, Süper Kupa → V0.2; kıta turnuvası → V0.3 |
@@ -229,7 +229,7 @@ Durum: belge çıktıları üretildi (6 Ara 2026; ayrıca MIMARI, VERI_MODELI, M
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: fikstür köşe durumları, benzer adlar, veri şeması değişiklik maliyeti.
 
 ## Aşama 3 — Oyuncu ve kadro
@@ -299,7 +299,7 @@ Durum: belge çıktıları üretildi (6 Ara 2026; ayrıca MIMARI, VERI_MODELI, M
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: özelliklerin maç motoruna fazla/az etki etmesi, CA ve rol uyumsuzluğu.
 
 ## Aşama 4 — Taktik motoru
@@ -374,7 +374,7 @@ Aşama 4'ün L büyüklüğü 11 pakete bölünür. A4-01…A4-03 sözleşme, A4
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: çok sayıda ayar, oyuncu rollerinin anlaşılmaması, denge dışı taktik istismarı.
 
 ## Aşama 5 — İlk oynanabilir maç simülasyonu
@@ -552,7 +552,7 @@ V0.1 kapsamı (§2.2): opsiyonsuz kiralık; satın alma opsiyonu V0.2, menajer �
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: YZ'nin anlamsız transferleri, ücret enflasyonu, bilgi sızıntısı.
 
 ## Aşama 7 — Antrenman ve gelişim
@@ -619,7 +619,7 @@ V0.1 kapsamı (§2.2): opsiyonsuz kiralık; satın alma opsiyonu V0.2, menajer �
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: gençlerin aşırı hızlı gelişmesi, antrenmanın angaryaya dönüşmesi, sakatlık sıklığı.
 
 ## Aşama 8 — Finans ve kulüp yönetimi
@@ -686,7 +686,7 @@ V0.1 kapsamı (§2.2): opsiyonsuz kiralık; satın alma opsiyonu V0.2, menajer �
 
 ### Büyüklük ve risk
 
-- Tahmin: L.
+- Aşama kapsam tahmini: L; S paketlere bölündü, L paket sayısı 0.
 - Riskler: enflasyon, borç sarmalı, küçük kulüpler için erişilemez büyüme.
 
 ## Aşama 9 — YZ kulüpler
@@ -956,7 +956,7 @@ Her kapı: bağlayıcı karar, tanımın durduğu belge bölümü, kapıyı üre
 | G-K1b | K1 şut konumu dağılımı (T9) | MAC_MOTORU §7.8; TEST_PLANI §6.7 T9 | A5-03 → dağılım raporu | ≥ 100 000 şut (≈ 3 500 maç) | Ortalama d = 18,5 ± 0,5 m; θ = 0,41 ± 0,02 rad; KS D ≤ 0,02; y SS dilim başına 6 + 0,15x'in ± %10'u; xG/şut 0,105 ± 0,005 | planlandı |
 | G-K2 | K2 tek koşullu şut ağacı | MAC_MOTORU §7.9–§7.10; TEST_PLANI §6.3 | A5-05 → ağaç oranları raporu | 100 000 şut | P(bloksuz) 0,74 ± 0,01; SoT/şut 0,34 ± 0,01; gol\|SoT 0,309 ± 0,01; xG/şut 0,105 ± 0,005; 29 şut → 3,04 gol (± 0,10); kaleci 8 → 16 kurtarış %67,1 → %71,1 (± 0,7 puan) | planlandı |
 | G-K3a | K3 kalibrasyon toleransları | TEST_PLANI §6.2; MAC_MOTORU §12.5 | A5-16 → kalibrasyon özeti (§22.1); A5-23 → uzamsal/hızlı fark raporu | 3 lig profili × 10 000 maç | Kabul / alarm: gol ± 0,10 / ± 0,25; şut ± 1,5 / ± 3; isabet % ± 1,5 / ± 3 puan; korner ± 0,7 / ± 1,5; faul ± 1,5 / ± 3; sarı ± 0,4 / ± 0,8; ev galibiyeti ± 2,5 / ± 5 puan | planlandı |
-| G-K3b | K3 + K11 Elo → sonuç tablosu (T5) | TEST_PLANI §6.6; MAC_MOTORU §12.2 | A5-17 → W/D/L tablosu | Her ΔE için 20 000 maç, nötr saha + ev varyantı | Nötr: ΔE 0 → G %38 B %25 M %38; 100 → %50 / %24 / %27 (S ≈ 0,62); **200 → güçlü %60–63, B %20–21, zayıf %17–19 (S bandı 0,705–0,73; K3 yazılı 0,73–0,76)**; **400 → güçlü %78–82, B %13–15, zayıf %5–10 kuyruk (kabul bandı %4–10, dışı alarm; denemelerde %5–7), S bandı 0,855–0,885 (K3 yazılı 0,85–0,87)**; hücre toleransı ± 2,5 (kabul) / ± 5 (alarm); S eşiği TEST_PLANI §6.6 tek kuralıyla W/D/L'den türetilir (bant ± 0,02 kabul / ± 0,04 alarm). Eşit güç + h = 0,20: ev 43–49, ber 18–28, dep 28–34 | planlandı |
+| G-K3b | K3 + K11 Elo → sonuç tablosu (T5) | TEST_PLANI §6.6; MAC_MOTORU §12.2 | A5-17 → W/D/L tablosu | Her ΔE için 20 000 maç, nötr saha + ev varyantı | Nötr: ΔE 0 → G %38 B %25 M %38; 100 → %50 / %24 / %27 (S ≈ 0,62); **200 → güçlü %60–63, B %20–21, zayıf %17–19 (S=W+D/2’den türetilen S bandı 0,705–0,73; K3 yazılı 0,73–0,76’nın üst ucu bantlarla uyuşmaz)**; **400 → güçlü %78–82, B %13–15, zayıf %5–10 kuyruk (kabul bandı %4–10, dışı alarm; denemelerde %5–7), S bandı 0,845–0,885 (K3 yazılı 0,85–0,87)**; hücre toleransı ± 2,5 (kabul) / ± 5 (alarm); S eşiği TEST_PLANI §6.6 tek kuralıyla W/D/L'den türetilir (bant ± 0,02 kabul / ± 0,04 alarm). Eşit güç + h = 0,20: ev 43–49, ber 18–28, dep 28–34 | planlandı |
 | G-K3c | K3 nitelik 8 → 16 (T4) | TEST_PLANI §6.7 T4; MAC_MOTORU §7.10 | A5-18 → ΔxG/ΔElo tablosu (A3-03 ön koşul) | 20 000 maç/senaryo | Tek nitelik ΔElo ≤ +25 (uyarı +40; +100'e yaklaşma hata); tüm rol nitelikleri kaleci ≤ +50, diğer ≤ +45; kaleci ≈ +33 Elo (± 10); 1 G puanı ≈ 12 Elo | planlandı |
 | G-K3d | K3 gol kalıbı alarmı + gol dağılımı | TEST_PLANI §6.3, §23.2; MAC_MOTORU §12.7 | A5-21 → tür/bölge histogramı | ≥ 10 000 maç/lig tipi (≈ 30 000 gol) | Tür payı < %45 **ve** tek bölge kalıbı < %15 (iki ayrı ölçüt); negatif binom σ_m = 0,30 kutu farkı ≤ 1,0 puan; varyans/ortalama 1,05–1,25 | planlandı |
 | G-K4 | K4 çarpan yığılması (T3) | MAC_MOTORU §8.13; TEST_PLANI §6.7 T3 | A4-05 → birim testi; A5-12 → maç içi denetim | 2⁴ köşe + 10 000 rastgele kombinasyon; 10 000 maç | 0,90 ≤ M_toplam ≤ 1,10 (ihlal 0); uyum ve form 0,96–1,04; seyirci h ile çift sayılmaz (ev gol farkı ≈ +0,3, ≤ +0,4) | planlandı |

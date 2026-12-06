@@ -90,7 +90,7 @@
 - `MAC_MOTORU.md` §4.1–4.4 s. 175–245: teknik 17, zihinsel 15, fiziksel 9, kaleci 9 satırı; kümeler arası tekrarları (ör. karar verme, çeviklik, denge, hava topu) sayma yöntemi belirtilmemiş. Envanter, 30 nitelikten açıkça farklı görünüyor.
 - `DUNYA.md` §6.3 s. 352–356 ile `VERI_MODELI.md` §9.3 s. 229–236’de kullanılan adlar da birebir eşleşmiyor: ör. “hız”/“hızlanma, sürat”, “ilk kontrol”/“kontrol”, “şut”/“bitiricilik, şut tekniği”, “pozisyon alma” kaleci ve saha oyuncusunda farklı kullanılıyor.
 - `OYUNCU_KARAKTERI.md` §3.1 s. 50–77: gizli karakterde **en az 16**, tasarım listesinde **20**, ilk sürümde etkin kalibre edilecek **16** özellik ifadesi var. `DUNYA.md` s. 356 sekiz örnek verir; bu “tam liste” değil.
-- **Önerilen doğru karar:** Tek kanonik nitelik sözlüğü oluşturun: benzersiz alan anahtarı, Türkçe görünen ad, grup, ölçek, sahibi olan modül, maç/training/scout kullanım durumu. Gizli karakter için 16 etkin + 4 sonraki sürüm gibi açık ayrım yapın. **[ESKİ/GEÇERSİZ örnek: güncel `VERI_MODELI.md` §9.3–§9.4 — 49 görünür, 20 saklanan gizli özellik, ölçek 1–20; V0.1 etkin sayısı (6/7) DENETIM_2 Paket E ile tekleştiriliyor.]**
+- **Önerilen doğru karar:** Tek kanonik nitelik sözlüğü oluşturun: benzersiz alan anahtarı, Türkçe görünen ad, grup, ölçek, sahibi olan modül, maç/training/scout kullanım durumu. [ESKİ/GEÇERSİZ öneri] Gizli karakter için 16 etkin + 4 sonraki sürüm gibi açık ayrım yapın. **[ESKİ/GEÇERSİZ örnek: güncel `VERI_MODELI.md` §9.3–§9.4 — 49 görünür, 20 saklanan gizli özellik, ölçek 1–20; [ESKİ/GEÇERSİZ] V0.1 etkin sayısı (6/7); güncel karar 12 etkin (7 maç motoru + 5 motor dışı).]**
 
 ### 2.6 Oyuncu başına bayt ve kayıt boyutu
 

@@ -58,7 +58,7 @@
 ## 2. Belgeler arası kalan çelişkiler
 
 - **Tolerans tablosu:** `TEST_PLANI.md` §6.2 güncel kabul/alarm toleranslarını içeriyor; `MAC_MOTORU.md` §12.5 ve §15’te eski toleranslar ve farklı hedefler sürüyor. Tek kaynak `TEST_PLANI.md` olmalı veya motor bölümü aynı tabloya açıkça bağlanmalı.
-- **Nitelik/gizli özellik sayısı:** `VERI_MODELI.md` §9.3–§9.4 görünür 49, gizli 20 ve V0.1 etkin 7 derken §9.2 “yalnız etkin 6” diyor. `SOZLUK_ARAYUZ.md` etkin özellik listesi ve `card_tendency` türetmesini de kapsıyor: sayım 6/7 olarak tekleştirilmeli. “Card tendency” türetilmiş özellik olduğundan saklanan gizli özellik sayımına dahil olup olmadığı açıklanmalı.
+- **Nitelik/gizli özellik sayısı [ESKİ/GEÇERSİZ — tur 2 bulgusu]:** Tur 2’deki “49 görünür, 20 gizli, etkin 6/7” sayımları §3 tur 3’te giderildi. Güncel tek sayı: 49 görünür + 16 saklanan gizli; 12 etkin (7 maç motoru + 5 motor dışı), 4 pasif. `card_tendency` türetilmiş, saklanmaz, maç girdisinde etkin.
 - **Parametre adları:** `SOZLUK_ARAYUZ.md` motor takma adlarını kanonik anahtarlara eşliyor. `MAC_MOTORU.md` hâlâ Türkçe takma adlar (`N(teknik_şut)`, `N(bitiricilik)`, `N(kaleci_bileşik)`) ve bazı motor alanlarını kullanıyor; her formülde sözlük karşılığını ve giriş alanını göstermeli. Kalıcı `formHistory` ile MatchInput `form`, `injuryStatus` ile `injuryState` dönüşümü `VERI_MODELI.md` §9.5’te tanımlı; diğer dokümanlarda eski alan adları aranmalı.
 - **V0.1 ölçeği:** K8’deki 24 kulüp/12+12, tek etkin ülke, 22 hafta, kadro 20–24 ve 540–640 toplam kayıt; `DUNYA.md`, `TASARIM.md`, `TASARIM_KULUP.md` ve `YOL_HARITASI.md` boyunca eksiksiz ve aynı rakamlarla uygulanmış değil.
 - **Takvim:** 46 haftalık sezon çerçevesi ile 38 aktif gelişim haftası kararı var; lig formatları ve kupa/transfer takvimi farklı belgelerde uyuşmuyor. 12 takımlı çift devre 22 maç haftasıdır; 14 takımlı çift devre 26, 12 takımlı üç devre 33 haftadır.
@@ -85,57 +85,57 @@ Arama, sayının herhangi bir bağlamda geçmesini listeler; bazıları tarihçe
 
 ## 4. K1–K3 sayılarının iç tutarlılık kontrolü
 
-- `29 × 0.105 = 3.045`; iki takımın toplam şut sayısı 29 ve her şutun ortalama raporlanan xG’si 0.105 ise beklenen toplam gol yaklaşık **3.05** olur. KARARLAR’daki **3.04** yuvarlama/örneklem farkıyla uyumludur. [tur 3'te giderildi]
-- Şut ağacında blok dışı olasılık 0.74 ve isabet olasılığı blok dışı şutta 0.46 ise `0.74 × 0.46 = 0.3404`. Bu, **SoT/şut ≈ 34%** ile uyumlu. [tur 3'te giderildi]
-- `0.74 × 0.46 × 0.309 = 0.1051`. Dolayısıyla **gol|SoT = 0.309**, ortalama xG/şut 0.105 ve şut başına ağaç olasılığı matematiksel olarak birbirini doğrular. [tur 3'te giderildi]
-- Kaleci kurtarış oranı 67.1% → 71.1% değişimi **4.0 yüzde puanıdır**. Yaklaşık 4.95 isabetli şutta `4.95 × 0.04 ≈ 0.20` gol/maç farkı çıkar. Bunun +33 Elo’ya dönüşmesi oyun modelinin kalibrasyonuna bağlıdır; KARARLAR sayısı aritmetik açıdan makuldür. [tur 3'te giderildi]
-- ΔE için verilen Elo beklentisi, klasik `S = 1/(1+10^(−ΔE/400))` ile kıyaslanınca: [tur 3'te giderildi]
+- `29 × 0.105 = 3.045`; iki takımın toplam şut sayısı 29 ve her şutun ortalama raporlanan xG’si 0.105 ise beklenen toplam gol yaklaşık **3.05** olur. KARARLAR’daki **3.04** yuvarlama/örneklem farkıyla uyumludur.
+- Şut ağacında blok dışı olasılık 0.74 ve isabet olasılığı blok dışı şutta 0.46 ise `0.74 × 0.46 = 0.3404`. Bu, **SoT/şut ≈ 34%** ile uyumlu.
+- `0.74 × 0.46 × 0.309 = 0.1051`. Dolayısıyla **gol|SoT = 0.309**, ortalama xG/şut 0.105 ve şut başına ağaç olasılığı matematiksel olarak birbirini doğrular.
+- Kaleci kurtarış oranı 67.1% → 71.1% değişimi **4.0 yüzde puanıdır**. Yaklaşık 4.95 isabetli şutta `4.95 × 0.04 ≈ 0.20` gol/maç farkı çıkar. Bunun +33 Elo’ya dönüşmesi oyun modelinin kalibrasyonuna bağlıdır; KARARLAR sayısı aritmetik açıdan makuldür.
+- ΔE için verilen Elo beklentisi, klasik `S = 1/(1+10^(−ΔE/400))` ile kıyaslanınca:
   - **200 Elo:** klasik beklenti ≈ 0.760. KARARLAR’ın 0.73–0.76 bandı uyumlu.
   - **400 Elo:** klasik beklenti ≈ 0.909. KARARLAR’ın 0.85–0.87 bandı klasik Elo beklentisiyle **uyumlu değil**; belge bunu yüksek futbol varyansı nedeniyle bilinçli sapma olarak kabul ediyor. Bunun ΔE→gol oranı formülüyle aynı modelden türetilmesi ve testte açık sapma kabul ölçütü olması gerekir.
-- **Ek sayı uyuşmazlığı:** `TEST_PLANI.md` §6.6’da 100 Elo için `S=0.62` yazıyor; klasik beklenti 0.640. Burada da aynı varyans/beraberlik modeli açıklanmalı. 400 Elo’da “zayıf takım galibiyeti >%3” eşiği, KARARLAR’ın %5–7 bandıyla çelişmiyor; fakat eşik karar bandından daha gevşek. [tur 3'te giderildi]
+- **Ek sayı uyuşmazlığı:** `TEST_PLANI.md` §6.6’da 100 Elo için `S=0.62` yazıyor; klasik beklenti 0.640. Burada da aynı varyans/beraberlik modeli açıklanmalı. 400 Elo’da “zayıf takım galibiyeti >%3” eşiği, KARARLAR’ın %5–7 bandıyla çelişmiyor; fakat eşik karar bandından daha gevşek.
 
 ## 5. Claude iş paketleri — kesin düzeltme listesi
 
 Her paket tek dosya ya da ilişkili dosya grubu olmalı; tamamlanma koşulları sayısal ve denetlenebilir olmalı.
 
-- **Paket A — `docs/MAC_MOTORU.md`** [tur 3'te giderildi]
+- **Paket A — `docs/MAC_MOTORU.md`**
   - §12.1, §12.5 ve §15’i K1–K3’e göre güncelle; eski 3.00 gol/maç ve 0.34 xG/şut profilini 29 × 0.105 ≈ 3.05 ile aynı hedefe getir.
   - §15’te toleransları K3 tablosuna bağla; uyum/form için 0.96–1.04, birleşik tavan için 0.90–1.10 yaz.
   - §12.7 ve §15 gol kalıbı alarmını aynı tek tanımla ver: tür ≥%45, bölge çifti ≥%15.
   - Kabul: `rg` ile §15’te aktif 0.92–1.08, 0.94–1.06, eski tolerans veya yalnız %45 tanımı kalmamalı; 29 × 0.105 hedefi 3.045–3.05 olarak görünmeli.
 
-- **Paket B — `docs/TASARIM.md`, `docs/TASARIM_KULUP.md`, `docs/DUNYA.md`** [tur 3'te giderildi]
+- **Paket B — `docs/TASARIM.md`, `docs/TASARIM_KULUP.md`, `docs/DUNYA.md`**
   - Tüm V0.1 lig/kulüp/kadro/takvim özetlerini K8’e göre 24 kulüp (12+12), 22 lig haftası, kadro 20–24 (ortalama 22), 480–576 kulüp oyuncusu + yaklaşık 60 serbest/akademi = 540–640 toplam kayıt olarak düzelt.
   - `DUNYA.md` kadro üretim kuralını bu sayıların kaynağı yap.
   - 46 haftalık çerçeve ile lig/kupa/transfer/tatil haftalarını tek takvim tablosunda açıkla.
   - Kabul: üç dosyada V0.1 için “26 kulüp”, “14+12”, “700 oyuncu” aktif kapsam değeri olarak sıfır kez; K8’in tüm bileşenleri aynı biçimde yer almalı.
 
-- **Paket C — `docs/YOL_HARITASI.md`** [tur 3'te giderildi]
+- **Paket C — `docs/YOL_HARITASI.md`**
   - XL/L paketlerini tek kişinin tamamlayabileceği küçük işlere böl; V0.1’i dikey dilim olarak, uçtan uca çalışan dar kapsamla tanımla.
   - Tek sürüm matrisi ekle: sürüm, oynanabilir kapsam, dışarıda kalan sistem, giriş/çıkış kapısı ve bağlı test.
   - Kabul: her paket tek modül/çıktı ve açık kabul eşiğine sahip; V0.1 matrisi K8 ölçeğiyle aynı; her XL/L satırı bölünmüş paketlere bağlanmış.
 
-- **Paket D — `docs/SISTEM_ILISKILERI.md`** [tur 3'te giderildi]
+- **Paket D — `docs/SISTEM_ILISKILERI.md`**
   - §5 etkin güç modelini K4 birleşik çarpan tavanına göre yeniden hesapla; eski ayrı uyum/form etkilerini kaldır.
   - T/N/O/S/scout kararlarını girdi → karar → saha/dünya sonucu → ölçülebilir test biçiminde tabloya ekle.
   - Taktik uyum matrisi ve rakibe özel markajı `TAKTIK.md` §14.7 ve `TEST_PLANI.md` T2’ye bağla.
   - Kabul: §5 örnek hesapta tüm bağlam çarpanlarının toplamı `0.90–1.10` aralığında; her karar satırında metrik ve eşik mevcut.
 
-- **Paket E — `docs/VERI_MODELI.md`, `docs/SOZLUK_ARAYUZ.md`** [tur 3'te giderildi]
+- **Paket E — `docs/VERI_MODELI.md`, `docs/SOZLUK_ARAYUZ.md`**
   - 49 görünür ve 20 saklanan gizli özellik sayısını; V0.1’de etkin 6/7 sayımını tekleştir. `card_tendency` türetilmiş özellikse ayrı saklanan anahtar gibi sayılmadığını açıkça belirt.
   - Motor parametre adlarını kanonik sözlük anahtarları ve MatchInput alanlarıyla eşle.
   - Kabul: `VERI_MODELI.md` §9.2 ve §9.3–§9.5’te etkin özellik adedi aynı; her motor takma adı tek kanonik anahtara bağlanıyor.
 
-- **Paket F — `docs/MAC_MOTORU_ELESTIRI.md`, `docs/DENETIM.md`** [tur 3'te giderildi]
+- **Paket F — `docs/MAC_MOTORU_ELESTIRI.md`, `docs/DENETIM.md`**
   - Eski sayısal örnekleri tarihsel/uygulanmayan olarak etiketle; yeni K1–K10 kararlarından ayrıştır.
   - `DENETIM.md` içindeki önceki kulüp/kadro/takvim önerilerini güncel K8 kararına göre yenile veya açıkça “önceki denetim, geçersiz” diye işaretle.
   - Kabul: iki belgede K1–K10 ile çelişen aktif öneri kalmamalı; tarihsel sayıların her biri “eski/yanlış” etiketi taşımalı.
 
-- **Paket G — `docs/TEST_PLANI.md`** [tur 3'te giderildi]
+- **Paket G — `docs/TEST_PLANI.md`**
   - 100 Elo ve 400 Elo sonuç bantlarını ΔE→gol oranı modeli, beraberlik ve varyans varsayımlarıyla açıklığa kavuştur; 200/400 sonucu ile klasik Elo farkının bilinçli kalibrasyon tercihi olduğunu tek tabloda göster.
   - K10 testlerinin sonuç durumunu (planlandı/çalıştırıldı/geçti) raporlayacak alan ekle.
   - Kabul: 0/100/200/400 için tek tablo; her satırda W/D/L, beklenen skor, kabul/alarm eşiği; 400 klasik beklentiden sapma gerekçesi ve sayısal bandı belirtilmiş.
 
-- **Paket H — `docs/YOL_HARITASI.md`, `docs/TEST_PLANI.md`** [tur 3'te giderildi]
+- **Paket H — `docs/YOL_HARITASI.md`, `docs/TEST_PLANI.md`**
   - Sayısal kapıları ilgili iş paketlerine bağla: K1 baskı 0.1/0.3/0.5/0.7; K3 toleranslar; K6 her çift için 10.000 maç; K10 1.000+ sezon, golden seed ve sürüm kapısı.
   - Kabul: her test için belge bölümü, paket sahibi/çıktısı, örneklem büyüklüğü ve geçme eşiği mevcut; çalıştırılmamış testler açıkça “planlandı” durumunda.

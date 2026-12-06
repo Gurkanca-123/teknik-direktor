@@ -641,7 +641,7 @@ Talep `D(p) = 2·T_baz / (1 + (p/p_ref)^ε)`, ε = 2.0: p = 1.3·p_ref'te D = 0.
 | Taktik olgunluk 0.40 → 0.90 (aynı plan 8–12 hafta + taktiksel antrenman) | T 0.992 → 1.032 (+%4) | +3.0 G ≈ +36 Elo | **+0.24** (K11 bandı 0.15–0.30) | E-4 |
 | Kimya/uyum 0.40 → 0.90 | K +%4 | +36 Elo | **+0.24** | T3 |
 | Form veya moral alt uç → üst uç (tek çarpan) | F veya Mo ±%4 | ±36 Elo | **±0.24** | T3 |
-| Tüm bağlam en iyi vs en kötü | ΠM=1,04⁴=1,1699 → M=1+0,10·tanh(1,699)=1,0935; ΠM=0,96⁴=0,8493 → M=1+0,10·tanh(−1,507)=0,9093 | 14,74 G ≈ 177 Elo | **≈ 1,1** | T3 (K4: 0,90–1,10) |
+| Tüm bağlam en iyi vs en kötü | Üst: ΠM=1,04⁴=1,1699; x=(1,1699−1)/0,10=1,6986; tanh(x)≈0,9354; M=1+0,10×0,9354=**1,0935**. Alt: ΠM=0,96⁴=0,8493; x=(0,8493−1)/0,10=−1,5065; tanh(x)≈−0,9064; M=1+0,10×(−0,9064)=**0,9094** | ΔM×Q=0,1841×80=**14,73 G ≈ 177 Elo** | **≈ 1,1** | T3 (K4: 0,90–1,10) |
 | Rakibe uygun plan (uyum matrisi, `TAKTIK.md` §14.7) | hücre +0.03…+0.06 fayda | +0.03…+0.06 S ≈ +25…+50 Elo | **+0.17…+0.33** | T2, E-2 |
 | En kötü eşleşme (ör. topa sahip olma vs yüksek pres −0.07) | hücre −0.07 | ≈ −0.05 S ≈ −40 Elo | **≈ −0.27** | T2 |
 | Yüksek pres, orta plana karşı (K5) | 0–60': top kazanma +%30–40; 60–90': pres −%10–14, FatigueFactor 0.88 vs 0.916 | 0–60' +; 60–90' − | **net 0.00…+0.10** (0–60' +0.10…+0.15; 60–90' −0.05…−0.10); 4–6 hafta sonra sakatlık +%20 → C_s ≈ −0.01 | T1, E-1 |
@@ -650,7 +650,7 @@ Talep `D(p) = 2·T_baz / (1 + (p/p_ref)^ε)`, ε = 2.0: p = 1.3·p_ref'te D = 0.
 | Tek nitelik 8 → 16 | Q | ≤ +25 Elo (uyarı +40) | **≤ +0.17** | T4 |
 | Bir oyuncunun tüm rol nitelikleri 8 → 16 | Q | ≤ +45 Elo (kaleci ≤ +50; kaleci bileşiği ≈ +33) | **≤ +0.30** (kaleci ≈ +0.20) | T4 |
 | Ev avantajı (referans, karar değil) | h = 0.20 | ≈ +45 Elo | **≈ +0.30** | T3 |
-| Kadro gücü farkı ΔE 200 / 400 | Q (≈ 17 / 33 G) | 200 / 400 Elo | ≈ 1.2 / 2.1; güçlü G %60–63 / %78–82; **zayıfın galibiyeti 400'de %5–7 (kabul bandı %4–10)** | T5 |
+| Kadro gücü farkı ΔE 200 / 400 | Q (≈ 17 / 33 G) | 200 / 400 Elo | ≈ 1.2 / 2.1; güçlü G %60–63 / %78–82; **400: zayıf galibiyeti hedef %5–10 (deneme %5–7; kabul %4–10, dışı alarm)** | T5 |
 
 **Gol düzeyi kuralı (K11):** Taktik ve yetenek etkisi gol **farkında** görünür; lig ortalaması ≈ 3 gol/maç (2.75–3.44; varsayılan 2.95–3.05) K3 toleransı (±0.10 kabul / ±0.25 alarm) içinde kalır. Gol sayısını artırarak etkiyi "görünür kılmak" yasaktır.
 

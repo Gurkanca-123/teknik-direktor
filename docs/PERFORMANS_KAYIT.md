@@ -77,7 +77,7 @@ Bağlayıcı sütun K8 senaryosu (≈ 600 oyuncu, 24 kulüp) ve telefon referans
 
 | Bileşen | K8: 24 kulüp / ≈ 600 oyuncu | Genişleme: 500 kulüp / ~12 000 oyuncu | Türetme / not |
 |---|---:|---:|---|
-| Kalıcı dünya çekirdeği (RAM temsili) | 2–4 MiB | 40–80 MiB | Oyuncu JS nesnesi ≈ 2–4 KiB (49 görünür + 20 gizli alan `Uint8Array` içinde, durum, isim, referanslar) × 600 ≈ 1,2–2,4 MiB + kulüp, sözleşme, personel, fikstür ≈ 0,5–1 MiB; genişleme × 20 |
+| Kalıcı dünya çekirdeği (RAM temsili) | 2–4 MiB | 40–80 MiB | Oyuncu JS nesnesi ≈ 2–4 KiB (49 görünür + 16 saklanan gizli alan (`card_tendency` türetilmiş, saklanmaz; V0.1’de 12 etkin: 7 maç motoru + 5 motor dışı) `Uint8Array` içinde, durum, isim, referanslar) × 600 ≈ 1,2–2,4 MiB + kulüp, sözleşme, personel, fikstür ≈ 0,5–1 MiB; genişleme × 20 |
 | Aktif sezon ve lig tabloları | 1–2 MiB | 15–30 MiB | 287 maç istatistiği × ≈ 2 KiB ≈ 0,6 MiB + 600 oyuncu sezon satırı ≈ 0,2 MiB |
 | Olay kuyruğu ve son maç ayrıntıları | 2–5 MiB | 8–20 MiB | Maç başına ≈ 740 olay × 16 B ≈ 12 KiB; son 4 hafta (≈ 60 maç) bellekte ≈ 0,7 MiB + komut/olay kuyruğu |
 | Maç motoru anlık çalışma belleği | 1–2 MiB | 1–2 MiB | Tek maç; ölçekten bağımsız |
