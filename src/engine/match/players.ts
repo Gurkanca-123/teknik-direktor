@@ -80,6 +80,7 @@ export interface MultiplierContext {
   confidence: number; // 0–100
   crowd: number; // seyirci çarpanı (ev 1 + 0.025s, dep 1 − 0.010s)
   importance: number; // 0–1
+  tacticalFit: number; // 0–100, K4 bileşeni
 }
 
 /** K4: kimya × form × moral × seyirci × büyük maç → birleşik tavan 0.90–1.10. */
@@ -89,7 +90,8 @@ export function contextMultiplierProduct(player: EnginePlayer, bigMatch: number,
   const morale = clamp(player.morale ?? 50, 0, 100);
   const mental = clamp(1 + MULTIPLIERS.moraleCoef * (morale - 50) / 50 + MULTIPLIERS.confidenceCoef * (clamp(ctx.confidence, 0, 100) - 50) / 50, MULTIPLIERS.mentalMin, MULTIPLIERS.mentalMax);
   const big = 1 + MULTIPLIERS.bigMatchCoef * (norm(bigMatch) - 0.5) * clamp(ctx.importance, 0, 1);
-  return chemistry * form * mental * big * (withCrowd ? ctx.crowd : 1);
+  const tactical = 0.96 + 0.08 * clamp(ctx.tacticalFit, 0, 100) / 100;
+  return chemistry * form * mental * big * tactical * (withCrowd ? ctx.crowd : 1);
 }
 
 export function preparePlayer(player: EnginePlayer, index: number, ctx: MultiplierContext, rng: Random): PreparedPlayer {

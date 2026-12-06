@@ -84,6 +84,8 @@ export interface TeamStateInput {
   cohesion?: number;
   /** Takım güveni 0–100 (MentalFactor). Varsayılan 50. */
   confidence?: number;
+  /** Kadro × taktik uyumu 0–100; K4 içinde ±%4 etki. */
+  tacticalFit?: number;
 }
 
 export interface TeamInput {

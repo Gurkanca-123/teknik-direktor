@@ -6,6 +6,7 @@
  * "Sırtı dönük oyun" = first_touch + strength, kalecide "pas" = distribution.
  */
 import type { EnginePosition } from '../../../../engine/match/types';
+import { attributeKeys, type Player } from '../../../../data/generators/player';
 import type { PositionGroup, RoleDefinition, RoleId } from './types';
 
 export const ROLE_IDS = [
@@ -134,4 +135,25 @@ export function rolesForPosition(position: EnginePosition): RoleId[] {
 
 export function isRoleAllowed(role: RoleId, position: EnginePosition): boolean {
   return isRoleId(role) && ROLE_CATALOG[role].positions.includes(position);
+}
+
+/** Rolün öncelikli görünür nitelik ortalaması (1–20), gizli özellik okumaz. */
+function roleAttributeAverage(player: Player, role: RoleId): number {
+  const definition = ROLE_CATALOG[role];
+  let score = 0;
+  for (const [key, weight] of Object.entries(definition.keyAttributes)) {
+    const index = attributeKeys.indexOf(key as (typeof attributeKeys)[number]);
+    score += (player.attributes[index] ?? 10) * (weight ?? 0);
+  }
+  return score;
+}
+
+/** Oyuncunun role uygunluğu: öncelikli nitelikler %70, mevki uyumu ve aşinalık %30. */
+export function roleFit(player: Player, role: RoleId, position: EnginePosition): number {
+  const definition = ROLE_CATALOG[role];
+  const attributeFit = ((roleAttributeAverage(player, role) - 1) / 19) * 100;
+  const allowed = definition.positions.includes(position);
+  const familiarity = player.positions[position] ?? 0;
+  const positionalFit = allowed ? Math.max(60, familiarity) : familiarity * 0.35;
+  return Math.max(0, Math.min(100, attributeFit * 0.7 + positionalFit * 0.3));
 }

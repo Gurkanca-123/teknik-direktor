@@ -35,7 +35,7 @@ export interface RoleDefinition {
   keyAttributes: Readonly<Partial<Record<AttributeKey, number>>>;
 }
 
-/** V0.1 takım talimatları (10 ayar). Anahtarlar TAKTIK §5.2 `tactics.team.<alan>` adlarıdır. */
+/** V0.1 takım talimatları (9 ayar). Anahtarlar TAKTIK §5.2 `tactics.team.<alan>` adlarıdır. */
 export type TeamInstructionKey =
   | 'possession_patience' | 'pass_length_bias' | 'tempo_intent' | 'attack_width' | 'press_intensity'
   | 'defensive_line_height' | 'attacking_commitment' | 'counterattack_intent'

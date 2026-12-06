@@ -4,6 +4,7 @@
  */
 import { attributeKeys, hiddenTraitKeys, type Player, type Position } from '../../data/generators/player/types';
 import { clamp } from './math';
+import { calculateTacticalFit, instructionsToTacticsInput, type TacticPackage } from '../../sim/world/squad/tactics';
 import {
   ENGINE_ATTRIBUTE_KEYS, ENGINE_HIDDEN_KEYS, type EngineAttributeKey, type EngineHiddenKey, type EnginePlayer, type EnginePosition,
   type TacticsInput, type TeamInput, type TeamStateInput,
@@ -53,16 +54,25 @@ export interface TeamSelection {
   lineup: readonly { player: Player; position: Position }[];
   substitutes?: readonly Player[];
   tactics?: TacticsInput;
+  tacticPackage?: TacticPackage;
   teamState?: TeamStateInput;
 }
 
 export function buildTeamInput(selection: TeamSelection): TeamInput {
+  const tacticalFit = selection.tacticPackage
+    ? calculateTacticalFit(selection.lineup, selection.tacticPackage)
+    : undefined;
+  const tactics = selection.tacticPackage
+    ? instructionsToTacticsInput(selection.tacticPackage)
+    : selection.tactics;
   return {
     teamId: selection.teamId,
     lineup: selection.lineup.map((slot) => ({ player: playerToEngine(slot.player), position: slot.position })),
     substitutes: (selection.substitutes ?? []).map(playerToEngine),
-    ...(selection.tactics ? { tactics: selection.tactics } : {}),
-    ...(selection.teamState ? { teamState: selection.teamState } : {}),
+    ...(tactics ? { tactics } : {}),
+    ...(selection.teamState || tacticalFit !== undefined ? {
+      teamState: { ...selection.teamState, ...(tacticalFit === undefined ? {} : { tacticalFit }) },
+    } : {}),
   };
 }
 

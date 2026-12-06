@@ -151,6 +151,7 @@ export function simulateFast(input: MatchInput): MatchOutput {
     const ctx: MultiplierContext = {
       cohesion: team.teamState?.cohesion ?? 50,
       confidence: team.teamState?.confidence ?? 50,
+      tacticalFit: team.teamState?.tacticalFit ?? 50,
       crowd: side === 0 ? 1 + MULTIPLIERS.crowdHome * s : 1 - MULTIPLIERS.crowdAway * s,
       importance,
     };
