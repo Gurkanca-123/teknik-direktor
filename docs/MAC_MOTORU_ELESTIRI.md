@@ -1,10 +1,23 @@
 # Maç Motoru Eleştirisi
 
+> **Durum (6 Ara 2026): tarihsel eleştiri; sayısal örnekler geçersiz olabilir, güncel değerler `MAC_MOTORU.md` ve `KARARLAR.md`'dedir.** Bu belge `MAC_MOTORU.md`'nin ilk taslağına yazılmıştır; bulguların büyük kısmı KARARLAR K1–K11 ile uygulanmıştır. Aşağıdaki metin değiştirilmeden korunur; eski sayı içeren her örneğin yanına **[ESKİ — uygulandı: …]** etiketi ve çözüldüğü bölüm eklenmiştir. Etiketli bir sayı güncel tasarım değeri olarak alıntılanamaz.
+>
+> | Eski örnek (bu belgede) | Güncel değer | Nerede çözüldü |
+> |---|---|---|
+> | xG sabiti `+2.77` | a = **0.40** | `MAC_MOTORU.md` §7.8; K1 |
+> | Önerilen ara sabit `1.00` | ≈ 5 gol/maç üretti → a = 0.40 | `MAC_MOTORU.md` §7.8 tarihçe; K1 |
+> | 16 m merkez `θ = 0.22 rad` | θ ≈ **0.45 rad** (0.22 ≈ 30 m merkez) | `MAC_MOTORU.md` §7.8; K1 |
+> | Ayrı `P_save` / `P_save\|isabet`, `P_goal = xG·F` | tek koşullu şut ağacı; P_save\|isabet ≡ 1 − P_gol\|isabet | `MAC_MOTORU.md` §7.9–§7.10; K2 |
+> | Kaleci 8→16 ≈ **+120 Elo** (motorun ilk taslağındaki sonuç; bu belgede sayı olarak geçmez, "kaleci kurtarış değeri" eleştirisinin konusudur) | ≈ **+33 Elo** | `MAC_MOTORU.md` §7.9 "Kaleci etkisinin büyüklüğü"; K2 |
+> | 200 Elo %64–70 / %17–23 / %12–17 | %60–63 / %20–21 / %17–19; 400'de zayıf %5–10 | `MAC_MOTORU.md` §12.2 tek tablo = `TEST_PLANI.md` §6.6; K3/K11 |
+
 ## Öncelik sırasına göre bulgular
 
 ### KRİTİK — xG başlangıç sabiti tipik şutlara aşırı yüksek olasılık veriyor
 
 **Yer:** `MAC_MOTORU.md` §7.8, şut kalitesi
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §7.8 (K1). Sabit 2.77 kaldırıldı, a = 0.40; şut konumu dağılımı (x = 5.5 + Gamma(2, 5.5), y ~ Normal(0, 6 + 0.15x)) üzerinde ortalama xG/şut = 0.105. Ayrıca bu örnekteki θ = 0.22 rad YANLIŞTIR: 16 m merkez için θ ≈ 0.45 rad (0.22 ≈ 30 m merkez). Güncel formülle 16 m merkez (Pressure 0.3, Blockers 0.2) xG ≈ 0.11, 20 m ≈ 0.06–0.07. Aşağıdaki 0.44 / 0.30 sonuçları tarihseldir.]**
 
 **Sorun:** Formüldeki `+2.77` sabiti, ceza sahası dışı ve baskı altındaki şutlarda bile xG’yi çok yükseltiyor. Örnek olarak 16 m mesafe, `θ=0.22 rad`, `Pressure=0.25`, `Blockers=0.2` alırsak:
 
@@ -32,6 +45,8 @@ z_{xG}=1.00-0.095d+0.80\ln(\max(\theta,0.08))
 -0.75Pressure-0.35Blockers+\dots
 \]
 
+**[ESKİ — uygulandı: önerilen ara sabit 1.00, Ahmet'in şut konumu dağılımı denemesinde ≈ 5 gol/maç üretti (bu belgedeki 0.12/0.07 sağlamaları yanlış θ = 0.22/0.17 ile yapıldığı için iyimserdi); nihai değer a = 0.40, `MAC_MOTORU.md` §7.8 sabit tarihçesi ve K1.]**
+
 Örneğin 16 m’lik örnekte `z≈−2.03`, `xG≈0.12`; 20 m’lik örnekte `z≈−2.62`, `xG≈0.07` çıkar. Bu, yalnız ilk kalibrasyon tohumu olarak görülmeli; gerçek şut konumu dağılımına göre sabit yeniden ayarlanmalı. Belgede K-1 notuna yapılan atıf, eleştiri belgesi henüz yoksa kaldırılmalı veya hedef belge eklendikten sonra doğrulanmalı.
 
 ---
@@ -42,6 +57,8 @@ z_{xG}=1.00-0.095d+0.80\ln(\max(\theta,0.08))
 
 **Sorun:** Hızlı modelin “10–20 saniyelik karar aralıkları veya sahiplik zincirleri” kullandığı yazıyor; ancak zincir başlatma sıklığı, sahiplik başına ortalama aksiyon sayısı, şuta dönüşme oranı, şut başına isabet/gol oranı ve maç süresinin duraklamalarla nasıl ilerlediği tanımlanmıyor. Dolayısıyla hızlı model için varsayılan parametrelerle şut, xG, gol, korner veya faul beklentisi doğrudan hesaplanamıyor. Performans hedefi de bunu kapatmıyor.
 
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §11.1 ve §12.1 (K7): 55 dk etkin süre, ≈ 180 zincir/maç, 4.1 aksiyon/zincir, 0.16 şut/zincir → 29 şut, korner 9.6, faul 23.5, sarı 3.5, şut konumu dağılımı §7.8.]**
+
 **Önerilen düzeltme:** Hızlı modelin başlangıç parametre tablosuna en az şu değerleri ekleyin: etkin oyun süresi, sahiplik zinciri/maç, zincir başına ortalama aksiyon, şut/aksiyon, isabet/şut, korner/maç, faul/maç, sarı/faul ve şut konumu dağılımı. Bunları kalibrasyona kadar açık bir ilk profil olarak verin. Ayrıca sezon simülasyonunda ölçülecek çıktıları bu parametrelerle ilişkilendiren bir hesap bölümü ekleyin.
 
 ---
@@ -49,6 +66,8 @@ z_{xG}=1.00-0.095d+0.80\ln(\max(\theta,0.08))
 ### KRİTİK — Şut sonucu olasılıkları aynı evrende tanımlanmamış
 
 **Yer:** `MAC_MOTORU.md` §7.9–7.10
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §7.9–§7.10 (K2). İki ayrı kurtarış olasılığı ve `P_goal = xG·FinishAdjustment` kaldırıldı; yerine tek koşullu ağaç: (1) blok P_block (ort. 0.26) → (2) isabet | bloksuz (ort. 0.46) → (3) gol | isabet (ort. 0.309; kaleci yalnız burada). Kurtarış ayrı lojit değildir: P_save|isabet ≡ 1 − P_gol|isabet (ort. ≈ 0.69). Aşağıda önerilen `P_onTarget = P_goal + (1−P_goal)·P_save|isabet` biçimi de UYGULANMADI.]**
 
 **Sorun:** §7.9’da:
 
@@ -77,6 +96,8 @@ ve sonra kalan şutları blok, direk ve isabetsiz kategorilerine bölün. Altern
 **Yer:** `MAC_MOTORU.md` §4.5 ve §7.11
 
 **Sorun:** Gizli kart eğiliminin etkisi §4.5’te `+0.90N(trait)` olarak belirtilmiş; §7.11’de ise `+0.90CardTendency` yazıyor. Faul ve kart formülleri “bileşenler 0–1 aralığında” diyor ama `Aggression`, `TackleIntensity`, `DribblePressure`, `Danger`, `RefereeTolerance`, `RefereeStrictness` ve `AdvantagePlayed` için dönüşüm/ölçek tanımı verilmemiş. Bunlardan biri ham 1–20 değer olarak girerse lojit taşar ve olasılık neredeyse kesin 0 veya 1 olur.
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §3.4 ölçek sözleşmesi ve §7.11 (K7): nitelikler N(a) = (a−1)/19, bağlam [0,1]; kart lojiti merkezli biçimde, Tehlike [0,1] türetilmiş değer; ortalama ≈ 0.149 sarı/faul → 3.5 sarı/maç.]**
 
 **Önerilen düzeltme:** Tüm değişkenlerin aralığını formül yanında belirtin. Oyuncu 1–20 değerlerini açıkça `N(attribute)` ile kullanın; çevre ve aksiyon bağlamı değerlerini 0–1’de sınırlandırın. Örneğin:
 
@@ -112,7 +133,7 @@ Eğer `Danger` zaten 0–1 türetilmiş bir değer ise sembol adında ve tanım�
 - İsabet: 9.9/29 = %34.1.
 - Ortalama xG/şut: yaklaşık 0.10–0.11.
 - Toplam xG: 29 × 0.105 ≈ 3.05.
-- Gol: FinishAdjustment ortalama 1 olacaksa yaklaşık 3.0.
+- Gol: FinishAdjustment ortalama 1 olacaksa yaklaşık 3.0. **[ESKİ — uygulandı: FinishAdjustment kaldırıldı (K2); güncel orta profil hedefi 29 × 0.105 ≈ 3.05 gol/maç, `MAC_MOTORU.md` §12.1; korner 9.6 (K7).]**
 - Korner: yaklaşık 9.5/maç.
 - Faul: yaklaşık 23.5/maç.
 - Sarı kart: yaklaşık 3.5/maç; faul başına yaklaşık 0.149 sarı kart.
@@ -126,6 +147,8 @@ Bu, hedefe göre geriye dönük oran seçimi; var olan modelden türetilmiş tah
 **Yer:** `MAC_MOTORU.md` §12.2
 
 **Sorun:** Elo 200 için güçlü takım galibiyeti %64–70, beraberlik %17–23 ve zayıf takım galibiyeti %12–17 yazıyor. Bu, kullanıcının belirttiği zayıf takım galibiyeti %5–10 hedefinden daha yüksek. Ayrıca tabloda verilen aralıkların tüm kombinasyonları %100 etmiyor; örneğin güçlü %70, beraberlik %23, zayıf %17 toplamı %110. Aralıkların birlikte geçerli sonuç kümeleri olmadığı açık değil. 200 Elo beklentisi tek başına belirtilmiş; nitelik farkından Elo benzeri güce dönüşüm tanımlı değil.
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §12.2 (K3/K11): nitelik → Elo köprüsü (1 G puanı ≈ 12 Elo; ln(λ_ev/λ_dep) = 0.0045·ΔE + h; negatif binom σ_m = 0.30) ve 0/100/200/400 tek tablo (`TEST_PLANI.md` §6.6 ile aynı). 200 Elo: güçlü %60–63, beraberlik %20–21, zayıf %17–19 (eleştirinin önerdiği %67/%21/%12 merkezi DEĞİL); 400 Elo: zayıf %5–10 (kabul %4–10), S ≈ 0.85–0.87.]**
 
 **Önerilen düzeltme:** Sonuç olasılıklarını toplamı 1 olan ortak bir tablo olarak verin. Örneğin 200 Elo için hedef merkez olarak güçlü galibiyet %67, beraberlik %21, zayıf galibiyet %12; en güçlü/en zayıf uç eşleşmesi için ayrı 400+ Elo senaryosunda zayıf galibiyet %5–10 hedefi. Daha temiz yaklaşım, Elo beklentisini önce beklenen puan olarak kalibre etmektir:
 
@@ -142,6 +165,8 @@ Sonra beraberlik oranı ve saha avantajı ile üç sonuç olasılığını birli
 **Yer:** `MAC_MOTORU.md` §12.1 ve §12.5
 
 **Sorun:** “İsabet %” 8.7/27.6 = %31.5 ve 9.9/29 = %34.1 olduğundan, tabloda muhtemelen **isabetli şut / toplam şut** kastediliyor. Fakat §7.9–7.10’da “kaleye isabet”, “kurtarış”, “gol” ve “blok” kategorilerinin paydaları farklılaşabiliyor. Bloklanan şutların isabet yüzdesinin paydasına girip girmediği belirtilmiyor. Toleranslar da metrik tanımı çözülmeden anlamlı değil.
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §7.10 metrik tablosu (SoT = gol + kurtarış; bloklar paydada; direk SoT'a girmez; penaltı şut sayımına girer) ve §12.5 K3 tolerans tablosu.]**
 
 **Önerilen düzeltme:** İsabeti açıkça tanımlayın:
 
@@ -162,6 +187,8 @@ Bloklanan ve direğe çarpıp kaleye girmeyen şutları bu tanıma dahil etmeyin
 **Yer:** `MAC_MOTORU.md` §8.11
 
 **Sorun:** Ev avantajı moral/özgüven, deplasman baskısı, hakem eşiği ve tempo tercihi üzerinden uygulanıyor; ayrıca `CrowdEffect=homeAdvantage × crowdIntensity × matchImportance` ve performans faktöründe ±%2.5 sınırı var. Aynı etki hem `homeAdvantage` hem seyirci/önem üzerinden uygulanırsa çift sayım olabilir. Üstelik +0.3 gol/maç hedefinin hangi kanal ve katsayılarla üretildiği hesaplanmıyor.
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §8.11 (K3/K4): tek parametre h = 0.20 (≈ +0.3 gol ≈ +45 Elo), kanal bütçesi tablosu, seyirci çarpanı h'nin parçası (±%2.5).]**
 
 **Önerilen düzeltme:** Ev avantajı için tek bir kalibrasyon hedefi ve kanalların toplam bütçesini tanımlayın. Örneğin tüm kanalların birleşik sonucu nötr saha koşulunda +0.25 ila +0.35 beklenen gol farkı sağlayacak şekilde ölçülsün; her kanalın ayrı katkısı ve üst sınırı raporlansın. `homeAdvantage` sabitse seyirci ve maç önemi bu etkiyi ölçeklesin, ikinci bağımsız ev avantajı üretmesin.
 
@@ -198,6 +225,8 @@ Karşılaştırılacak çıktılar: maç başı ortalama ve varyans; gol/şut/is
 
 **Sorun:** `FatigueFactor=0.70+0.30×condition/100`, kondisyon sıfıra indiğinde bile hız/pres katkısını yalnız %30 azaltıyor. Ayrıca §8.6’daki kondisyon kaybı her 10 dakikada yaklaşık 0.2–1.2 puan ölçeğinde görünüyor; 90 dakikada yaklaşık 2–11 puan kayıp beklenebilir. Bu kayıp, §10.1’deki etki eğrisiyle birlikte oyuncu performansında küçük fark yaratır. `Δt/600 s` ölçeklemesi, her 10 dakikalık formül için uygun görünse de “zincir başına” kullanımda zincir süresi değişirse yükün doğru dağılıp dağılmadığı belirsiz.
 
+**[ESKİ — kısmen uygulandı: `MAC_MOTORU.md` §8.6 ve §10.1 (K5). FatigueFactor = 0.70 + 0.30·C/100 KORUNDU (aşağıdaki 0.55 + 0.45·C/100 önerisi alınmadı); görünür etki drenajın yeniden türetilmesiyle sağlandı: 90. dakika kondisyon hedefi orta tempo 70–75, yüksek pres + tempo 58–62, derin blok 80–82 (yani düşüş ≈ 25–30 / 38–42 / 18–20 puan; aşağıdaki 8–15 / 18–28 önerisi yerine).]**
+
 **Önerilen düzeltme:** Önce koşu yükü/efor dağılımından 90 dakikalık beklenen kondisyon kaybı tanımlayın. Başlangıç hedefi olarak normal tempoda 8–15 puan; yüksek pres ve yüksek tempoda 18–28 puanlık düşüş denenebilir. Etkiyi doğrusal olmayan ve gözle görülür hale getirmek için örneğin:
 
 \[
@@ -211,6 +240,8 @@ Bu, %50 kondisyon için 0.775, sıfırda 0.55 verir. Formül aynı şekilde hız
 ### ORTA — Yıldız oyuncunun etkisi iki ayrı kanalda yetersiz/ölçülemez olabilir
 
 **Yer:** `MAC_MOTORU.md` §7.9, §8.9–8.10; `OYUNCU_KARAKTERI.md` maç etkisi bölümleri
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §7.9 ve §8.14 (K2/K3/K4): gol dönüşüm çarpanı (FinishAdjustment, maks. 1.15) kaldırıldı; bitiricilik ağacın 3. düğümünde (8→16 ≈ +12 Elo), şut 2. düğümde (≈ +18 Elo), kaleci bileşiği ≈ +33 Elo (eski taslakta ≈ +120 Elo); tek nitelik ≤ +25 Elo; form/moral/kimya birleşik tavanı 0.90–1.10 (§8.13).]**
 
 **Sorun:** Bitiricilik ve soğukkanlılık yalnız gol dönüşüm çarpanını etkiliyor; maksimum çarpan 1.15. Ortalama oyuncunun üstündeki büyük fark, yıldızın takımın toplam şut üretimi ve şut kalitesine nasıl katkı verdiğiyle birlikte ölçülmüyor. Öte yandan moral, form ve kimya çarpanları ayrı kanallarda aynı karar/uygulama üzerindeki etkileriyle çakışabilir. Bu nedenle yıldız oyuncu farkı aşırı da yetersiz de kalabilir.
 
@@ -241,7 +272,7 @@ ile birleştirin. Maç başı sakatlık hedefi olmadan formülün uygunluğu de�
 **Sorun:** Birkaç küçük ama takip edilebilirlik sorunu var:
 
 - §11 başlığı iki kez yinelenmiş.
-- §7.10’da `P_save|isabet`, §7.9’da `P_save` ile karışıyor.
+- §7.10’da `P_save|isabet`, §7.9’da `P_save` ile karışıyor. **[ESKİ — uygulandı: `MAC_MOTORU.md` §7.9–§7.10 (K2): tek ağaç; P_save|isabet ≡ 1 − P_gol|isabet, ayrı sembol/formül yok.]**
 - `KeeperPosition` ve §7.8’de geçen `θ` birimleri tanımlı olsa da bazı formüllerin diğer girdileri tanımsız ölçekli.
 - Şut türü/pozisyon için 1–20 beceri normalizasyonu her yerde görünür değil.
 - Skor durumu formülünde `s` takımın bakış açısından tanımlanmış, fakat `Urgency` işaretinin önde/gerideyken nasıl kullanılacağı örnekle gösterilmemiş.
@@ -271,6 +302,8 @@ Hedeflenen xG/şut yaklaşık 0.10–0.11:
 29 \times 0.105 = 3.045 \text{ xG/maç}
 \]
 
+**[ESKİ — uygulandı: `FinishAdjustment=1.00` terimi kaldırıldı (K2); 0.44 / 0.30 örnekleri eski sabit 2.77 ve yanlış θ = 0.22 / 0.17 ile hesaplanmıştı. Güncel: a = 0.40 (K1), ağaç ortalaması 0.74 × 0.46 × 0.309 = 0.105 xG/şut, 29 şut ≈ 3.05 gol/maç (`MAC_MOTORU.md` §7.8, §7.9, §12.1); penaltının ek payı için §12.9.]**
+
 Ortalama oyuncu için `FinishAdjustment=1.00` olduğundan hedeflenen gol yaklaşık **3.05/maç** olur. Bu, istenen 2.75–3.4 bandında. Fakat mevcut xG formülündeki örnekler 16 m’den yaklaşık 0.44 ve 20 m’den yaklaşık 0.30 üretiyor. Şut konumları ağırlıklı olarak bu bölgelerde olsa, xG toplamı 29 × 0.30–0.44 = **8.7–12.8** gibi gerçek dışı bir büyüklüğe çıkar. Gol dönüşümünde ayrıca bir telafi uygulanmadıkça hedefle uyuşmaz.
 
 ### 3. Korner, faul ve kart
@@ -290,6 +323,8 @@ Hedef ev galibiyeti %43–49, beraberlik %18–28, deplasman galibiyeti kalan ol
 
 ### 5. Sonuç
 
+**[ESKİ — uygulandı: §3–§4 ve bu sonuç K7 olay profili (`MAC_MOTORU.md` §11.1), K7 kart lojiti (§7.11; 0.149 sarı/faul) ve K3 ev avantajı h = 0.20 (§8.11; ev ≈ %45, ber ≈ %24, dep ≈ %30) ile artık kafadan hesaplanabilir; ölçülmüş motor çıktısı henüz yoktur.]**
+
 Mevcut hızlı model başlangıçlarıyla hedeflere ulaşılıp ulaşılmadığı **hesaplanabilir değil**; olay frekansı varsayılanları eksik. xG formülünün örnek büyüklük sağlaması ise hedef xG/şutun çok üzerinde sonuç veriyor. Hedefe yaklaşmak için önce xG sabiti ciddi biçimde düşürülmeli; sonra hızlı modelin şut ve olay sıklıkları açıkça tanımlanıp maç başı istatistikler bu oranlardan hesaplanmalı.
 
 ## Güçlü-zayıf sıkıştırma ve uç durumlar
@@ -299,6 +334,8 @@ Mevcut hızlı model başlangıçlarıyla hedeflere ulaşılıp ulaşılmadığ�
 **Yer:** `MAC_MOTORU.md` §3.2, §7 aksiyon olasılıkları ve §12.2
 
 Lojistik fonksiyon olasılığı matematiksel olarak 0–1’de tutar; ancak bu tek başına makul sonuç tavanı/tabanı sağlamaz. `P_pass` için 0.05–0.98 sınırı var, fakat tüm aksiyonlarda aynı tutarlılık yok. 1–20 nitelik farklarının lojit katsayılarıyla birleşince 20’lik oyuncunun 1’lik oyuncuya karşı başarı olasılığının ne olacağı gösterilmiyor. Güç farkının Elo’ya dönüşümü de tanımlı değil.
+
+**[ESKİ — uygulandı: `MAC_MOTORU.md` §3.4 aksiyon tavan/taban tablosu ve ΔE = 600'de zayıf ≥ %2 / güçlü ≤ %92 eşiği; §12.2 0/100/200/400 tek tablo (200'de S ≈ 0.73–0.76, 400'de zayıf %5–10).]**
 
 **Öneri:** Aksiyon olasılıklarına her biri için açık alt/üst sınır koyun ve 0/100 nitelik uçlarıyla monotonluk testi yapın. Takım seviyesi farkı için 0, 100, 200, 400 Elo örneklerinde sonuç olasılığı tablosu yayımlayın. 200 Elo farkında beklenen puan yaklaşık 0.75 hedeflenecekse sonuç tablosu bu toplamla tutarlı olmalı; en uç eşleşmede zayıf takım galibiyeti %5–10 bandına düşmeli, sıfırlanmamalı.
 

@@ -55,7 +55,7 @@ erDiagram
 | `WorldDay` | 0–2.000.000 | Oyun başlangıcından itibaren gün indeksi; 20 sezon yaklaşık 7.300 gün. |
 | `Rating0to100` | 0–100 | İtibar, tesis veya güven gibi ölçüler. |
 | `Attribute1to20` | 1–20 | Oyuncu teknik/zihinsel/fiziksel/kaleci becerileri; 49 kanonik anahtar (§9.4). Motor formüllerine N(a) = (a − 1)/19 ile [0, 1] olarak girer (MAC_MOTORU §3.1). |
-| `HiddenTrait1to20` | 1–20 | Gizli karakter özellikleri; 20 kanonik anahtar (§9.4). Ölçek tektir: 1–20 (eski 1–100 ifadeleri geçersiz). Formüle N(·) ile girer. |
+| `HiddenTrait1to20` | 1–20 | Gizli karakter özellikleri; 16 saklanan kanonik anahtar (§9.4 B; SOZLUK_ARAYUZ A.2). Ölçek tektir: 1–20 (eski 1–100 ifadeleri geçersiz). Formüle N(·) ile girer. |
 | `AttributeKey` / `HiddenTraitKey` | Sürüm kontrollü enum | Kanonik İngilizce anahtar (`docs/SOZLUK_ARAYUZ.md` A.1/A.2); dizi dizini §9.4'te sabittir, yeni anahtar yalnız sona eklenir. |
 | `MoneyMinor` | 0–9×10^15 alt birim | Tam sayı; para birimi ülke yapılandırmasından gelir. |
 | `Probability` | 0–1 | Saklama sırasında 0–10.000 basis point tamsayı önerilir. |
@@ -198,7 +198,7 @@ erDiagram
 | `pa` | uint8 | 1–200, gizli | Potansiyel tavanı; kullanıcıya gösterilmez. |
 | `potentialRange` | uint8[2] | 1–200 | Scout bilgisiyle daralan tahmini PA aralığı. |
 | `personalityId` | string | tanımlı profil | Görünür kişilik etiketi; `hiddenTraits` değerlerinden türetilir, ayrı sayısal değer taşımaz. |
-| `hiddenTraits` | uint8[20] (`Uint8Array`) | 1–20, gizli | Gizli karakter; dizin sırası §9.4 B tablosu. V0.1'de motor yalnız "etkin = Evet" olan 6 anahtarı okur; diğerleri üretilir ve saklanır ama MatchInput'a gönderilmez. |
+| `hiddenTraits` | uint8[16] (`Uint8Array`) | 1–20, gizli | Gizli karakter; dizin sırası §9.4 B tablosu. 16 anahtarın hepsi üretilir ve saklanır. V0.1'de **12 etkin + 4 pasif** (pasif = formüllerde nötr N = 0,5). Türetilmiş alanlar (`card_tendency`, `experience`, `speed`) saklanmaz (§9.5). MatchInput'a giden alt küme §9.5'te. |
 | `reputation` | uint8 | 0–100 | Piyasa ve medya bilinirliği. |
 | `potentialKnowledge` | uint8 | 0–100 | Kullanıcı/scout bilgi seviyesi. |
 | `preferredRoleIds` | string[] | 0–8 | Oyuncunun doğal rol eğilimleri. |
@@ -235,7 +235,8 @@ Tek kaynak `docs/SOZLUK_ARAYUZ.md` A bölümüdür; bu belge yalnız saklama diz
 | Fiziksel | 9 | `attributes[31..39]` | "Hız" ayrı alan değildir: `hız = (acceleration + pace)/2` türetilir (MAC_MOTORU §3.3) |
 | Kaleci | 9 | `attributes[40..48]` | Saha oyuncusu `positioning` ile kaleci `goalkeeper_positioning` ayrı anahtarlardır; hava topu için `aerial_ability` / `goalkeeper_aerial_ability` aynı şekilde ayrılır |
 | **Görünür toplam** | **49** | `attributes: uint8[49]` | Eski "30 nitelik" sayısı kaldırıldı |
-| Gizli karakter | 20 | `hiddenTraits: uint8[20]` | V0.1 etkin: 7 (aşağıda) |
+| Gizli karakter | 16 | `hiddenTraits: uint8[16]` | V0.1 etkin: **12** saklanan anahtar (+ 4 pasif). Ayrıca türetilmiş `card_tendency` V0.1'de etkindir (K7 kart lojiti) ama saklanmadığı için bu sayıma girmez (§9.4 B notu) |
+| Türetilmiş (saklanmaz) | 3 | — | `speed`, `card_tendency`, `experience` (SOZLUK A.3); MatchInput hazırlanırken hesaplanır |
 | Anlık durum | — | §9.2 alanları | `formHistory`, `condition`, `sharpness`, `morale`, `fitness`, `injuryStatus` |
 
 ### 9.4 Kanonik dizin sırası
@@ -265,22 +266,25 @@ Tek kaynak `docs/SOZLUK_ARAYUZ.md` A bölümüdür; bu belge yalnız saklama diz
 
 **B. Gizli karakter (`hiddenTraits`, 1–20):**
 
-| Dizin | Anahtar | V0.1 etkin | Dizin | Anahtar | V0.1 etkin |
-|---:|---|---|---:|---|---|
-| 0 | `pressure_resilience` | Evet | 10 | `ego` | Hayır |
-| 1 | `big_match_temperament` | Evet | 11 | `experience` | Hayır (yaş/kariyerden türetilebilir; saklama gerekçesi sonra gözden geçirilir) |
-| 2 | `consistency` | Evet | 12 | `adaptability` | Hayır |
-| 3 | `injury_proneness` | Evet | 13 | `greed` | Hayır |
-| 4 | `professionalism` | Evet | 14 | `exclusion_sensitivity` | Hayır |
-| 5 | `ambition` | Evet | 15 | `temperament` | Hayır |
-| 6 | `card_tendency` | Evet (KARARLAR K7 kart lojiti okur; bkz. not) | 16 | `openness_to_learning` | Hayır |
-| 7 | `loyalty` | Hayır | 17 | `confidence_stability` | Hayır |
-| 8 | `discipline` | Hayır | 18 | `competitiveness` | Hayır |
-| 9 | `composure_tendency` | Hayır | 19 | `promise_sensitivity` | Hayır |
+Dizin sırası SOZLUK_ARAYUZ A.2 satır sırasıdır (dizin = A.2 # − 1). "Motor" sütunu: maç motoru bu anahtarı MatchInput üzerinden okur mu.
+
+| Dizin | Anahtar | V0.1 | Motor | Dizin | Anahtar | V0.1 | Motor |
+|---:|---|---|---|---:|---|---|---|
+| 0 | `pressure_resilience` | Etkin | Evet | 8 | `temperament` | Etkin | Hayır (yalnız `card_tendency` türetimi + moral) |
+| 1 | `big_match_temperament` | Etkin | Evet | 9 | `exclusion_sensitivity` | Etkin | Hayır (moral) |
+| 2 | `consistency` | Etkin | Evet | 10 | `confidence_stability` | Etkin | Hayır (moral/güven) |
+| 3 | `injury_proneness` | Etkin | Evet | 11 | `openness_to_learning` | Etkin | Hayır (antrenman) |
+| 4 | `professionalism` | Etkin | Evet | 12 | `greed` | Pasif | Hayır |
+| 5 | `ambition` | Etkin | Evet | 13 | `adaptability` | Pasif | Hayır |
+| 6 | `loyalty` | Etkin | Hayır (transfer kabulü) | 14 | `competitiveness` | Pasif | Hayır |
+| 7 | `discipline` | Etkin | Evet (faul lojiti; `card_tendency` türetimi) | 15 | `promise_sensitivity` | Pasif | Hayır |
+
+**Sayım (tek sayı, SOZLUK_ARAYUZ ile aynı):** 16 saklanan gizli anahtar; V0.1'de **12 etkin** (motorun okuduğu 7: dizin 0–5 ve 7; motor dışı 5: dizin 6, 8–11) + **4 pasif** (dizin 12–15). Türetilmiş `card_tendency` V0.1'de etkindir ama saklanan sayıma girmez.
 
 - Dizin değişmezdir; yeni anahtar yalnız sona eklenir ve `schemaVersion` artar (göç: yeni dizin varsayılan 10 ile doldurulur ve göç günlüğüne yazılır).
-- SOZLUK_ARAYUZ A.2'deki `leadership`, `aggression`, `determination`, `teamwork`, `versatility` satırları görünür nitelik dizinine bağlanır; gizli dizide kopyaları yoktur (25 satır − 5 = 20 gizli anahtar).
-- **Not (`card_tendency`):** SOZLUK_ARAYUZ A.2 bu alanı "V0.1 etkin: Hayır" işaretler; ancak bağlayıcı KARARLAR K7 kart lojiti P_sarı|faul = σ(−1,85 + 1,20·Tehlike + 0,90·N(kart_eğilimi) + 0,70·N(agresiflik) + 0,80·HakemKatılığı − 0,60·AvantajOynandı) bu alanı okur (Tehlike, HakemKatılığı, AvantajOynandı ∈ [0, 1]; nitelikler N(a) = (a − 1)/19). KARARLAR üstün olduğundan burada etkin sayılmıştır; çelişki DUZELTME_KAYDI_TEST'e yazılmıştır.
+- SOZLUK_ARAYUZ A.2'deki karakter kavramlarından `leadership`, `aggression`, `determination`, `teamwork`, `versatility` görünür nitelik dizinine (§9.4 A) bağlanır; gizli dizide kopyaları yoktur. OYUNCU_KARAKTERI'nin 20 satırlık tasarım listesi = 16 gizli anahtar + 4 görünür nitelik; "20 gizli alan" ifadesi geçersizdir.
+- **Eski 20'lik dizi (kaldırıldı):** önceki taslaktaki `uint8[20]` = bugünkü 16 + `card_tendency` ve `experience` (türetilmiş; saklanmaz, SOZLUK A.3) + `composure_tendency` (görünür `composure` kullanılır) ve `ego` (V0.2 adayı; sözlükte yok). Bu dört alan dizide yer almaz.
+- **Not (`card_tendency` — kayıtlı mı türetilmiş mi):** **türetilmiş, saklanmaz.** MatchInput hazırlanırken `card_tendency = 1 + 19·clip(0,60·(1 − N(discipline)) + 0,40·N(temperament), 0, 1)` (1–20; ortalama oyuncu disiplin 11, mizaç 9 → ≈ 9,6) hesaplanır. Bağlayıcı KARARLAR K7 kart lojiti P_sarı|faul = σ(−1,85 + 1,20·Tehlike + 0,90·N(kart_eğilimi) + 0,70·N(agresiflik) + 0,80·HakemKatılığı − 0,60·AvantajOynandı) bu değeri okuduğu için V0.1'de **etkindir** (Tehlike, HakemKatılığı, AvantajOynandı ∈ [0, 1]; N(a) = (a − 1)/19; `N(agresiflik)` = görünür `aggression`, türetmeye girmez → çift sayım yok). Kaynakları (`discipline`, `temperament`) etkin saklanan anahtarlardır. Önceki turdaki "SOZLUK A.2 Hayır / burada Evet" çelişkisi böylece kapandı (DUZELTME_KAYDI_VERI).
 
 ### 9.5 Kalıcı alan → maç girdisi dönüşümleri
 
@@ -289,9 +293,14 @@ Tek kaynak `docs/SOZLUK_ARAYUZ.md` A bölümüdür; bu belge yalnız saklama diz
 | `formHistory: int8[10]` (−100…100) | `form` (1–20) | `form = clamp(round(1 + 19·(m + 100)/200), 1, 20)`, m = son 10 değerin ortalaması (oynanmamış maç dizide yok sayılır; hiç maç yoksa form = 10) |
 | `injuryStatus` (enum) + `injuryDaysRemaining` (gün) | `injuryState` (yapı) | `{status, daysRemaining, restriction}`; `restriction` = rehab ise dakika sınırı (ör. ≤ 60 dk), injured ise oyuncu kadroya giremez (doğrulama MatchInput üretmeden önce) |
 | `attributes[49]` | `attributes` (AttributeSet) | Dizin → anahtar eşlemesi §9.4 A; değerler aynen 1–20 |
-| `hiddenTraits[20]` | `hiddenTraits` (HiddenTraitSet) | Yalnız V0.1 etkin = Evet olan 7 anahtar gönderilir |
+| `hiddenTraits[16]` | `hiddenTraits` (HiddenTraitSet) | Yalnız motorun okuduğu 7 etkin anahtar gönderilir (§9.4 B "Motor = Evet": `pressure_resilience`, `big_match_temperament`, `consistency`, `injury_proneness`, `professionalism`, `ambition`, `discipline`); değerler 1–20 aynen, motor N(·) uygular. Motor dışı 5 etkin anahtar ilgili sistemlerce (transfer, moral, antrenman) okunur; 4 pasif gönderilmez |
+| `hiddenTraits[7]` `discipline` + `[8]` `temperament` | `derived.card_tendency` (1–20) | `1 + 19·clip(0,60·(1 − N(discipline)) + 0,40·N(temperament), 0, 1)`; K7 kart lojiti `N(kart_eğilimi)` bunu okur |
+| `attributes[31]` `acceleration` + `[32]` `pace` | `derived.speed` (1–20) | `(acceleration + pace)/2`; motor `N(hız)` |
+| Kariyer resmî maç sayısı | `derived.experience` (1–20) | `1 + 19·min(1, maç/400)`; V0.1 pasif (motorda katsayı yok) |
 | `positions` (0–100) | `positions` + `roleAssignments[].position_familiarity` | Seçili pozisyonun değeri `position_familiarity` olarak taşınır |
 | `Fixture.matchSeed` | `seed` | Aynen |
+
+**Motor formül takma adı → kanonik anahtar → kalıcı alan (Paket E):** `N(teknik_şut)` → `shooting` → `attributes[4]`; `N(bitiricilik)` → `finishing` → `attributes[5]`; `N(kaleci_bileşik)` → `reflexes`, `one_on_ones`, `goalkeeper_positioning`, `handling`, `distribution` ağırlıklı bileşiği → `attributes[40, 42, 41, 43, 45]` (ağırlıklar MAC_MOTORU §7.10); `N(agresiflik)` → `aggression` → `attributes[30]`; `N(disiplin)` → `discipline` → `hiddenTraits[7]`; `N(kart_eğilimi)` → `derived.card_tendency`; `N(hız)` → `derived.speed`; `N(tutarlılık)` → `consistency` → `hiddenTraits[2]`; `N(baskıDayanımı)` → `pressure_resilience` → `hiddenTraits[0]`; `N(hırs)` → `ambition` → `hiddenTraits[5]`. Tam liste SOZLUK_ARAYUZ A.1 "takma adlar" paragrafı; motor belgesindeki adların sözlüğe çekilmesi MAC görevindedir.
 
 ## 10. Personel ve teknik direktör
 
@@ -554,14 +563,14 @@ JavaScript çalışma belleğindeki nesne boyutu (≈ 2–4 KiB/oyuncu) dördün
 |---|---:|---|
 | Kimlik, doğum, ülke, kulüp, menajer, sözleşme, tarihçe referansları | 48 | 32 bit alanlar ve hizalama payı |
 | Görünür nitelikler (`attributes`) | 49 | 49 anahtar × 1 bayt (§9.4 A); eski "30 nitelik" yanlıştı |
-| Gizli karakter (`hiddenTraits`) | 20 | 20 anahtar × 1 bayt (§9.4 B) |
+| Gizli karakter (`hiddenTraits`) | 16 | 16 anahtar × 1 bayt (§9.4 B); türetilmiş alanlar saklanmaz |
 | CA, PA, `potentialRange`, `potentialKnowledge`, pozisyon uyumu (≈ 14 pozisyon) | 20 | 5 + 14 bayt + hizalama |
 | Fiziksel profil ve etiketler (`preferredFoot`, `heightCm`, `weightKg`, `reputation`, `squadStatus`, `personalityId` dizini, `generationId`) | 8 | Küçük tamsayılar |
 | Durum (`fitness`, `condition`, `sharpness`, `morale`, `formHistory[10]`, `injuryStatus`, `injuryDaysRemaining`) | 20 | 4 + 10 + 1 + 2 bayt + hizalama |
 | Tercih edilen roller (`preferredRoleIds`, ≤ 8 enum dizini) | 8 | 1 bayt/rol |
 | İstatistik özeti | 64 | Kariyer toplamı; sezon detayları ayrı |
 | Sözleşme özeti | 32 | Ücret, vade, rol ve koşul başvurusu |
-| **Yapısal toplam** | **≈ 270 B** | Tasarım hedefi **≤ 320 B** |
+| **Yapısal toplam** | **≈ 265 B** | Tasarım hedefi **≤ 320 B** |
 | İsim metni (UTF-8) | 24–64 | Ad + soyad, kültüre göre |
 | IndexedDB nesne ek yükü (alan adları, tip başlıkları, indeks girdileri) | 500–850 | ≈ 35 alan adı × ≈ 12 B + typed array başlıkları + 3–4 indeks girdisi |
 | **IndexedDB toplam** | **≈ 0,8–1,2 KiB** | Tasarım hedefi **≤ 1,2 KiB** |

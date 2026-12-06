@@ -238,21 +238,25 @@ Hedefler `td-report/context.md` gerçek dünya kalibrasyon tablosu ve MAC_MOTORU
 - Tek bir taktik tüm takım profillerinde baskın hale gelmemelidir (sayısal ölçüt: §6.7 T2).
 - Her taktik talimatı alanının motor tarafından gerçekten tüketildiği, `docs/SOZLUK_ARAYUZ.md` B.1–B.3 tablolarındaki test adlarıyla (ör. `press_intensity_changes_press_rate`, `line_height_changes_defensive_x`, `cross_timing_changes_cross_location`) ayrı ayrı doğrulanır. Kural: alan, en düşük ve en yüksek değeri arasında, sabit seed kümesiyle (≥ 2 000 maç) ilgili ölçüyü beklenen yönde değiştirmelidir; etkisi istatistiksel olarak sıfırdan ayrılmayan (|fark| < 2 standart hata) V0.1 alanı "tüketilmiyor" sayılır ve arayüzden çıkarılır ya da V0.2'ye ertelenir.
 
-### 6.6 Güç farkı → sonuç tablosu (KARARLAR K3)
+### 6.6 Güç farkı → sonuç tablosu (KARARLAR K3 + K11) — TEK KAYNAK
 
-Model: ln(λ_ev/λ_dep) = 0,0045·ΔE + h; λ_ev + λ_dep = 2,95 (orta profil); gol sayısı negatif binom (σ_m = 0,30). ΔE: Elo puanı farkı (güçlü − zayıf), birimsiz Elo ölçeği; h: ev avantajı, lojit-oran birimi. Test nötr sahada (h = 0) ve ev sahibi güçlü/zayıf iki varyantla koşulur.
+**Bu tablo güç farkı → sonuç bantlarının tek kaynağıdır.** `MAC_MOTORU.md` §12.2 aynı tabloya bağlanır (§12.2 aynı sayıları taşır ve bu tabloya atıf verir). Eski "200 puan → %64–70" tablosu ve ΔE = 400 için eski gevşek alt-sınır/üst-sınır zayıf galibiyet eşikleri kaldırılmıştır; tek bant aşağıdadır (kabul %4–10, dışı alarm).
 
-| ΔE (nötr, h = 0) | Güçlü galibiyet | Beraberlik | Zayıf galibiyet | Beklenen skor S |
-|---:|---:|---:|---:|---:|
-| 0 | %38 | %25 | %38 | 0,50 |
-| 100 | %50 | %24 | %27 | 0,62 |
-| 200 | %60–63 | %20–21 | %17–19 | 0,73–0,76 |
-| 400 | %78–82 | %13–15 | %5–7 | 0,85–0,87 |
+Model: ln(λ_güçlü/λ_zayıf) = 0,0045·ΔE + h; λ_güçlü + λ_zayıf = 2,95 (orta profil); gol sayısı negatif binom (gamma-karışımlı Poisson, maç-takım çarpanı σ_m = 0,30, şekil k ≈ 11,1). ΔE: Elo puanı farkı (güçlü − zayıf), birimsiz Elo ölçeği; h: ev avantajı, lojit-oran birimi. **Tablo nötr sahadır (h = 0); ev avantajı hariçtir.** Ev varyantları (güçlü evde / zayıf evde, h = 0,20 ≈ +45 Elo) ayrıca koşulur ve ΔE ± 45 satırının enterpolasyonuyla karşılaştırılır. S = G + B/2 (beklenen skor); olasılıklar [0, 1], yüzde puan olarak raporlanır.
 
-- Örneklem: her ΔE satırı için 20 000 maç (oran standart hatası ≈ 0,35 puan).
-- Geçme eşiği: tablo aralığı ±2,5 puan (kabul), ±5 puan (alarm); aralık olarak verilen hücrelerde tolerans aralık uçlarına uygulanır.
-- Ek kural: ΔE = 400'de zayıf takım galibiyeti **> %3** olmalıdır (sürpriz payı sıfırlanmaz); S, klasik Elo 0,91 değerine çıkmamalı (futbol varyansı nedeniyle 0,86 kabul).
-- MAC_MOTORU §12.2'deki eski "200 puan → %64–70" tablosunun yerine bu tablo geçer.
+| ΔE (nötr, h = 0) | λ_güçlü / λ_zayıf | Güçlü G | Beraberlik | Zayıf G | S bandı (W/D/L'den türetilmiş, S = G + B/2) | K3'te yazılı S | Klasik Elo S | Kabul eşiği | Alarm eşiği |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 0 | 1,48 / 1,48 | %38 | %25 | %38 | 0,50 | 0,50 | 0,50 | G/B/Z ±2,5 puan; \|G − Z\| ≤ 1,0 puan (simetri); S 0,48–0,52 | G/B/Z ±5 puan; \|G − Z\| > 2,0 puan; S < 0,46 veya > 0,54 |
+| 100 | 1,80 / 1,15 | %50 | %24 | %27 | 0,62 | 0,62 | 0,64 | G/B/Z ±2,5 puan; S 0,60–0,64 | G/B/Z ±5 puan; S < 0,58 veya > 0,66 |
+| 200 | 2,10 / 0,85 | %60–63 | %20–21 | %17–19 | 0,705–0,73 | 0,73–0,76 | 0,76 | G %57,5–65,5; B %17,5–23,5; Z %14,5–21,5; S 0,685–0,75 | G < %55 veya > %68; Z < %12 veya > %24; S < 0,665 veya > 0,77 |
+| 400 | 2,53 / 0,42 | %78–82 | %13–15 | **%5–7** (K11 kuyruk %5–10) | 0,855–0,885 | 0,85–0,87 | 0,91 | G %75,5–84,5; B %10,5–17,5; **Z %4–10** (K11; genel ±2,5 kuralının yerine geçer); S 0,835–0,905 | G < %73 veya > %87; B < %8 veya > %20; **Z < %4 veya > %10** (tek bant: kabul dışı = alarm); S < 0,815 veya > 0,925 |
+
+- **Örneklem:** her ΔE satırı ve her ev varyantı için 20 000 maç (oran standart hatası ≈ 0,35 puan; %5 civarındaki kuyrukta ≈ 0,15 puan; S standart hatası ≈ 0,003). Kabul bantları ≥ 7 standart hata genişliğindedir.
+- **Tolerans kuralı:** G/B/Z hücrelerinde K3 kabul ±2,5 / alarm ±5 puan, aralık hücrelerinde aralık uçlarına uygulanır. **S eşiği için TEK KURAL (her satır):** (1) Satırın W/D/L deneme bantlarından toplamı %100 olan tüm (G, B, Z) üçlüleri alınır; (2) her biri için S = G + B/2 hesaplanır; (3) bunların [en küçük, en büyük] aralığı satırın **S bandı**dır; (4) kabul = S bandı ± 0,02, alarm = S bandı ± 0,04 dışı. S ayrı bir hedef değildir, W/D/L'nin türevidir; satır başına özel S istisnası yoktur (eski 0 satırı ±0,01, 200 satırı genişletilmiş bant ve 400 satırı "S ≥ 0,90" özel kuralları bu kurala indirgendi). Türetme: 0 → simetri gereği 0,50; 100 → 0,50 + 0,24/2 = **0,62**; 200 → en düşük (60, 21, 19) = 0,60 + 0,105 = 0,705, en yüksek (63, 20, 17) = 0,63 + 0,10 = 0,73 → **0,705–0,73**; 400 → en düşük (78, 15, 7) = 0,78 + 0,075 = 0,855, en yüksek (82, 13, 5) = 0,82 + 0,065 = 0,885 → **0,855–0,885**. ΔE = 400 zayıf galibiyet hücresi (%4–10) K11 özel kuralıdır (tabloda kalın); klasik Elo'ya yaklaşma (S ≈ 0,91) S kabul üst ucunun (0,905) dışında kalır ve aynı anda Z < %4 alarmını tetikler.
+- **K11 güçlü-zayıf kuyruk ilkesi:** en güçlünün en zayıfa yenilmesi NADİR ama MÜMKÜN olmalıdır. ΔE = 400'de zayıf takım galibiyeti tasarım kuyruğu %5–10, otomatik kalibrasyon kabul bandı **%4–10**, denemelerde %5–7. %4'ün altı "sürpriz sıfırlanıyor" (aşırı deterministik), %10'un üstü "güç farkı etkisiz" (aşırı rastgele) alarmıdır. Güç farkıyla 4-0, 5-1 gibi skorlar normaldir (T12 raporu).
+- **Klasik Elo'dan sapmanın gerekçesi (bilinçli kalibrasyon tercihi):** klasik Elo S = 1/(1 + 10^(−ΔE/400)) ikili sonuçlu ve beraberlik modellemeyen bir lojistik eğridir; futbolda sonuç düşük skorlu, beraberlikli ve aşırı dağılımlı bir gol sürecinden doğar. (1) **Düşük skor + beraberlik:** maç başına ≈ 3 gol olduğundan tek bir gol sonucu çevirir; beraberlik S'ye 0,5 katkı verdiği için B payı S'yi 0,5'e doğru çeker. (2) **Yüksek varyans (negatif binom σ_m = 0,30):** maç-takım gamma çarpanı aynı λ oranında bile dağılımı Poisson'dan geniş tutar; ΔE = 400'de λ oranı ≈ 6:1 (2,53 / 0,42) iken zayıf takım yine maçların yaklaşık üçte birinden fazlasında gol atar, güçlü takım ≈ %8–10'unda gol atamaz. Bu yüzden S, büyük farklarda klasik eğriden daha yavaş 1'e yaklaşır (doyum). (3) **Eğim seçimi:** 0,0045 katsayısı orta farklarda klasik eğriye yakın kalacak şekilde seçilmiştir — 100'de 0,62 (klasik 0,64), 200'de 0,705–0,73 (K3 yazılı 0,73–0,76; klasik 0,76) — sapma yalnız büyük farkta belirgindir: 400'de 0,855–0,885 (K3 yazılı 0,85–0,87; klasik 0,91). (4) **Nötr saha:** tablo ev avantajı içermez; ev avantajı h = 0,20 ayrıca eklenir, çift sayılmaz. Sonuç: oyun içi "Elo" ölçeği klasik Elo ile 0–200 arasında uyumlu, 400'de bilinçli olarak daha az belirleyicidir; K11 kuyruğu (%5–10) bu tercihin doğrudan sonucudur.
+- **Neden 200'de K3 "0,73–0,76" yazar, eşik ise 0,705–0,73'tür:** K3'ün S değerleri W/D/L ile aynı koşudan türetilmemiş özet değerlerdir — 0,73 negatif binom denemesinin üst ucu (63/20/17), 0,76 ise σ_m = 0 (saf Poisson) koşusunun ve klasik Elo'nun değeridir. Negatif binom W/D/L bantlarıyla tutarlı S en fazla 0,73'tür; 0,76'yı üretmek için B %20–21 iken güçlü G ≥ %65,5 gerekir ki bu K3'ün %60–63 bandının dışındadır. Aynı nedenle 400'de K3'ün 0,85–0,87'si türetilmiş 0,855–0,885 bandının alt yarısıdır. Kural: **eşik her zaman W/D/L'den türetilmiş banttır**; K3'te yazılı S bilgi sütunudur ve kabul bandının içinde kalır (200: 0,73–0,75 kısmı; 0,75–0,76 uyarı bölgesi). Fark KARARLAR sahibine bildirildi (DUZELTME_KAYDI_KALAN); K3 S değerlerinin türetilmiş bantla değiştirilmesi önerilir.
+- Bağlı testler: §6.7 T5 (tablonun tamamı), T12 (K11 kuyruğu), T4 (nitelik farkının ΔE'ye dönüşümü bu tablonun model eğrisiyle tersine çevrilir).
 
 ### 6.7 Kalibrasyon ve denge test listesi (KARARLAR K10 — Ahmet)
 
@@ -263,14 +267,49 @@ Bu dokuz test, maç motorunun "taktik ve nitelik farkı anlamlı ama aşırı de
 | T1 | Kaydırıcı ±%25 duyarlılık eğrileri | Her taktik kaydırıcısının sonucu monoton ve ölçülü değiştirdiğini göstermek | Eşit güçlü iki takım (ΔE = 0), varsayılan taktik; tek kaydırıcı motor değeri 0,50 → 0,375 / 0,625 (±%25), diğerleri sabit; her nokta 10 000 maç, sabit seed kümesi | Kaydırıcının doğrudan ölçüsü (ör. pres → PPDA ve yüksek top kazanımı; çizgi → savunma x; tempo → aksiyon/dk), gol farkı, beklenen puan (S), 90. dk kondisyon | (i) Doğrudan ölçü beklenen yönde ve monoton (3 noktada işaret değişmez); (ii) tek kaydırıcının ±%25 değişimi S'yi en çok **±0,04** (≈ ±33 Elo; ΔE = 0 civarında §6.6'ya göre 100 Elo ≈ 0,12 S) oynatır; S değişimi > 0,06 (≈ 50 Elo) ise "aşırı" alarmı; (iii) doğrudan ölçüdeki değişim 2 standart hatadan büyük (aksi hâlde "etkisiz" uyarısı) | 4 (taktik) parametre aralığı; 5 (maç) tam ölçüm |
 | T2 | Hücum × savunma × kaydırıcı taraması | Baskın (dominant) taktik olmadığını ve uyum matrisinin ≈ sıfır toplamlı kaldığını göstermek | MAC_MOTORU §9.1 hücum planları × savunma planları × kaydırıcı üçlü değerleri (düşük/orta/yüksek); **her çift için 10 000 maç**, ΔE = 0 | Çift başına beklenen skor S ve gol farkı; matris satır/sütun ortalamaları; her plan için maximin (en kötü rakip planındaki S − 0,5); zayıf baskınlık (weak dominance) kontrolü | (i) Satır ve sütun ortalamaları \|S − 0,5\| ≤ 0,02; (ii) hiçbir plan başka bir planı tüm sütunlarda zayıf baskın etmez; (iii) en iyi planın maximin değeri ≤ +0,01 (≈ 0); (iv) matris hücre girdileri ±0,08 aralığında (K6); ölçülen tek çift \|S − 0,5\| > 0,10 ise çift inceleme listesine girer; rapor: maximin/dominans tablosu (Ahmet'in `dom.py` karşılaştırma betiğiyle aynı ölçüt) | 4 (matris değerleri), 5 (tam tarama), 9 (YZ karşı önlem testine girdi) |
 | T3 | Çarpan yığılması | Bağlamsal çarpanların birleşik etkisinin 0,90–1,10 tavanını aşmadığını göstermek | Kimya/uyum, form, moral/mental (her biri 0,96–1,04), seyirci (±%2,5) çarpanlarının tüm uç kombinasyonları (2⁴ köşe + 10 000 rastgele kombinasyon); kondisyon ayrı (K5) | M_toplam = 1 + 0,10·tanh((ΠM_i − 1)/0,10) | Tüm kombinasyonlarda 0,90 ≤ M_toplam ≤ 1,10; ΠM_i'ye göre monoton artan; ev avantajı h ile seyirci çarpanının çift sayılmadığı birim testi (h'li ve seyirci çarpanlı maçta ev gol farkı ≈ +0,3, +0,4'ü aşmaz) | 4 (formül birim testi), 5 (maç içi) |
-| T4 | Nitelik 8→16 ΔxG ve ΔElo | Tek oyuncu/tek nitelik farkının etkisini sınırlamak | Referans takım (tüm nitelikler 10); tek oyuncunun (a) tek bir niteliği 8→16, (b) tüm rol nitelikleri 8→16; her senaryo 20 000 maç, ΔE ölçümü S'den Elo'ya geri dönüşümle (S = 1/(1+10^(−ΔE/400)) eşdeğeri, K3 tablosuyla) | ΔxG/maç, Δgol/maç, ΔElo | (a) Tek nitelik: ΔElo **≤ +25**; **uyarı eşiği +40**; hiçbir tek nitelik +100'e yaklaşmaz (hata). (b) Tüm rol nitelikleri: kaleci ≤ +50, diğer pozisyonlar ≤ +45. Kaleci kontrol noktası: N(kaleci_bileşik) 8→16'da kurtarış %67,1 → %71,1 (±0,7 puan), ≈ +0,20 gol/maç, ≈ +33 Elo (±10) | 3 (nitelik tanımı), 5 (ölçüm) |
-| T5 | Elo 0/100/200/400 W/D/L tablosu | Güç farkı → sonuç eğrisinin K3 bandında olduğunu göstermek | §6.6 tablosu; her ΔE için 20 000 maç, nötr saha + ev varyantı | Güçlü G / B / zayıf G yüzdesi, S | §6.6 eşikleri (±2,5 kabul / ±5 alarm); ΔE = 400'de zayıf galibiyet > %3 | 5 |
+| T4 | Nitelik 8→16 ΔxG ve ΔElo | Tek oyuncu/tek nitelik farkının etkisini sınırlamak | Referans takım (tüm nitelikler 10); tek oyuncunun (a) tek bir niteliği 8→16, (b) tüm rol nitelikleri 8→16; her senaryo 20 000 maç, ΔE ölçümü S'den Elo'ya geri dönüşümle (klasik S = 1/(1+10^(−ΔE/400)) formülüyle DEĞİL; §6.6 model eğrisinin — ln(λ_güçlü/λ_zayıf) = 0,0045·ΔE, negatif binom σ_m = 0,30 — tersiyle; klasik formül S = 0,62'yi ≈ 85 Elo okuyacağı için küçük farkları ≈ %15 eksik ölçerdi) | ΔxG/maç, Δgol/maç, ΔElo | (a) Tek nitelik: ΔElo **≤ +25**; **uyarı eşiği +40**; hiçbir tek nitelik +100'e yaklaşmaz (hata). (b) Tüm rol nitelikleri: kaleci ≤ +50, diğer pozisyonlar ≤ +45. Kaleci kontrol noktası: N(kaleci_bileşik) 8→16'da kurtarış %67,1 → %71,1 (±0,7 puan), ≈ +0,20 gol/maç, ≈ +33 Elo (±10) | 3 (nitelik tanımı), 5 (ölçüm) |
+| T5 | Elo 0/100/200/400 W/D/L tablosu | Güç farkı → sonuç eğrisinin K3 bandında olduğunu göstermek | §6.6 tablosu; her ΔE için 20 000 maç, nötr saha + ev varyantı | Güçlü G / B / zayıf G yüzdesi, S | §6.6 tablosundaki kabul/alarm eşikleri (G/B/Z ±2,5 kabul / ±5 alarm; S türetilmiş bant); ΔE = 400'de zayıf galibiyet **%4–10** kabul, dışı alarm (K11; tek bant); S eşiği §6.6 tek kuralıyla W/D/L'den türetilir | 5 |
 | T6 | 1 000+ sezonluk hızlı model simülasyonu | Uzun örneklemde gol dağılımı, puan dağılımı ve şampiyon çeşitliliğinin sağlıklı olduğunu göstermek | §23'teki iki mod (A: sabit dünya × 1 000 maç seed'i; B: 1 000 dünya seed'i × 1 sezon) | Gol sayısı histogramı, puan dağılımı, şampiyon dağılımı | §23 eşikleri | 5 (ilk koşu ve referans dondurma), 10 (kapı) |
 | T7 | Golden-seed + sürüm kapısı | Bilinçsiz davranış değişikliğinin birleştirilmesini engellemek | §22 golden kümesi | Olay dizisi hash'i, özet istatistikler | Parametre/motor değişmeden hash farkı = 0; parametre değişince golden yenilenmeden ve kapı raporu onaylanmadan birleştirme yok (§22) | 2'den itibaren her aşama |
 | T8 | Baskı 0,1/0,3/0,5/0,7 duyarlılık tablosu | Baskı (Pressure) değişkeninin xG ve şut ağacını beklenen ölçüde değiştirdiğini göstermek | Penaltı noktası şutu (x = 11 m, y = 0, ayak, ilk vuruş değil), Blockers = 0,2; Pressure ∈ {0,1; 0,3; 0,5; 0,7} ([0,1] bağlam ölçeği); nitelikler ortalama (N = 0,5) | xG = σ(z_xG); P_block; P_isabet\|bloksuz | xG: 0,24 / 0,21 / 0,19 / 0,17 (her biri ±0,01); P_block: 0,23 / 0,24 / 0,26 / 0,28 (±0,01); P_isabet\|bloksuz Pressure ile kesin monoton azalan; tüm satırlar monoton | 5 (birim testi; MAC_MOTORU §7.8–7.9 formülleri sabitlenince) |
 | T9 | Şut konumu dağılımı istatistik testi | Hızlı modelin ürettiği şut konumlarının K1 referans dağılımına uyduğunu göstermek | ≥ 100 000 şut (≈ 3 500 maç), orta profil, ΔE = 0 | x (kale çizgisine dik uzaklık, m), y (m), d = √(x²+y²), θ (açıklık açısı, rad), xG/şut | Ortalama d = 18,5 ± 0,5 m; ortalama θ = 0,41 ± 0,02 rad; x − 5,5 için Gamma(2,0; 5,5) referansına iki örneklem KS istatistiği **D ≤ 0,02** (n büyük olduğundan p değeri yerine D kullanılır); y'nin x dilimlerindeki standart sapması 6 + 0,15x'in ±%10'u; \|y\| > 30 m şut = 0; xG/şut = 0,105 ± 0,005 | 5 |
 
 T8 referans değerleri: z_xG = a + 0,80·ln(max(θ, 0,08)) − 0,095·d − 0,75·Pressure − 0,35·Blockers + BodyPart + FirstTime + Situation, a = 0,40 (K1). Pressure her 0,2 artışta z_xG'yi 0,15 düşürür; σ(logit(0,21) ± 0,15) → 0,24 / 0,19, ±0,30 → 0,17. P_block = σ(−1,046 + 1,6·(Blockers − 0,23) + 0,5·(Pressure − 0,38)) (K2). Sayılar MAC_MOTORU §7.8 referans tablosuyla birebir aynı olmalıdır; fark çıkarsa iki belgeden biri hatalıdır ve test kırmızıdır.
+
+### 6.8 K11 tasarım ilkesi testleri (Gurkan teyidi — taktik/yetenek etkisi, lig ortalaması, güçlü-zayıf kuyruğu)
+
+KARARLAR K11 tasarım ilkesini üç ölçülebilir teste çevirir: (1) taktik ve oyuncu yetenekleri sonuca GERÇEKTEN etki eder; (2) lig ortalaması ≈ 3 gol/maç kalır, gol sayısı artırılarak oyun "kolaylaştırılmaz"; (3) güçlü takım zayıfa NADİREN yenilir. Ölçek kuralı §6.7 ile aynıdır: nitelikler N(a) = (a − 1)/19, bağlam ve taktik motor değerleri [0, 1], ΔE Elo puanı, gol farkı gol/maç.
+
+| # | Test | Amaç | Girdi | Ölçü | Kabul eşiği | Alarm eşiği | Aşama |
+|---|---|---|---|---|---|---|---|
+| T10 | Taktik ve yetenek etkisi | Taktik uyumunun ve nitelik farkının sonuca ölçülebilir, simetrik ve ölçülü yansıdığını göstermek | **(a) Taktik:** eşit güçlü iki takım (ΔE = 0, nötr saha); referans = her iki takım varsayılan taktik. "İyi uyum" = taktik planı kadro profiline uygun (rol uygunluğu `role_fit` ≥ 75, plan rakip planına karşı TAKTIK §14.7 matrisinde lehte hücre); "kötü uyum" = aynı kadro, profile ters plan (`role_fit` ≤ 40, aleyhte hücre). Her senaryo 20 000 maç, sabit seed kümesi. **(b) Yetenek:** aynı taktik, takım gücü farkı ΔG = 10 G puanı (K3: 1 G ≈ 12 Elo → beklenen ΔE ≈ 120); 20 000 maç | (a) Referansa göre gol farkı Δ(GA − GY)/maç ve S; (b) ölçülen ΔE (§6.6 model eğrisinin tersi) | (a) İyi uyum **+0,15…+0,30** gol farkı/maç; kötü uyum **−0,15…−0,30**; simetri \|iyi + kötü\| ≤ 0,05; (b) ölçülen ΔE = 120 ± 24 (±%20) | (a) \|etki\| < 0,10 ("taktik etkisiz") veya > 0,40 ("taktik aşırı/baskın"); simetri farkı > 0,10; (b) ΔE 120 ± 42 (±%35) dışı | 4 (matris + rol uygunluğu birim testi), 5 (tam ölçüm), 9 (YZ karşı önlemi T2 ile birlikte) |
+| T11 | Lig ortalaması gol 2,95–3,05 | Lig ortalamasının ≈ 3 gol/maç kaldığını ve parametre değişikliklerinin gol enflasyonu yaratmadığını göstermek | Orta profil (λ_ev + λ_dep = 2,95, h = 0,20), K8 lig formatı; §23 Mod A (264 000 maç) ve her PR'da 10 000 maçlık hızlı örneklem; düşük/yüksek profil 2,75 / 3,44 ayrıca | Gol/maç ortalaması; 29 şut × 0,105 xG/şut tutarlılığı (≈ 3,045) | Orta profil **2,95–3,05** (K11 varsayılan bandı); xG toplamı ile gol farkı ≤ 0,10/maç | < 2,75 veya > 3,25 (K3 alarm ±0,25); 2,75–2,95 ve 3,05–3,25 arası **uyarı**. Ortalamayı 3,05 üstüne taşıyan parametre değişikliği KARARLAR revizyonu olmadan birleştirilmez (K11: "gol artırarak kolaylaştırma yok") | 5, her PR (kısa örneklem), 10 (kapı) |
+| T12 | Güçlü-zayıf kuyruğu | En güçlünün en zayıfa nadiren ama mümkün biçimde yenildiğini göstermek | ΔE = 400 ve ΔE = 200, nötr saha (h = 0) + iki ev varyantı; her biri 20 000 maç; ayrıca §23 Mod B'de sezon öncesi en yüksek ve en düşük G'li takım eşleşmeleri | ΔE = 400 zayıf galibiyet payı; ΔE = 200 güçlü galibiyet payı; güçlünün ≥ 3 farklı galibiyet payı (4-0, 5-1 vb.) | ΔE = 400: zayıf galibiyet **%4–10** (hedef %5–7; tasarım kuyruğu %5–10), S 0,835–0,905 (§6.6 tek kural); ΔE = 200: güçlü galibiyet **%60–63** ± 2,5 puan | ΔE = 400: zayıf galibiyet **< %4 veya > %10**, S < 0,815 veya > 0,925; ΔE = 200: güçlü galibiyet ± 5 puan dışı. ≥ 3 farklı galibiyet payı yalnız raporlanır (eşik ilk tam koşudan sonra dondurulur; sıfır ise alarm) | 5 |
+
+- T10, T2'yi tamamlar: T2 matrisin **dengesini** (baskın plan yok, maximin ≈ 0) ölçer; T10 iyi/kötü uyumun **büyüklüğünü** ölçer. İkisi birlikte "taktik önemli ama tek doğru taktik yok" ilkesini sayısallaştırır.
+- T11 ile §6.2 / §23.2 gol/maç satırları arasında fark: §6.2 K3 toleransını (hedef 3,00 ± 0,10) verir; K11 orta profil için daha dar varsayılan bandı (2,95–3,05) bağlayıcı kabul bandı yapar. Çakışmada K11 bandı geçerlidir.
+- T12, §6.6 tablosunun 200 ve 400 satırlarının K11 açısından ayrı raporlanan alt kümesidir; eşikler §6.6 ile aynıdır.
+
+### 6.9 Kalibrasyon testleri durum tablosu (K10 + K11)
+
+Durum alanı her test için şu değerlerden birini alır: **planlandı** (tanımlı, kod/koşu yok) → **çalıştırıldı** (en az bir tam koşu var, sonuç raporu bağlantısı eklendi, eşiklerden en az biri henüz sağlanmıyor veya onay bekliyor) → **geçti** (son `simVersion`'da tüm kabul eşikleri sağlandı, kalibrasyon özeti §22.1'e yazıldı). Kırmızıya dönen test "çalıştırıldı"ya geri alınır. Durum değişikliği yalnız kapı raporu (§22.2) ile yapılır.
+
+| # | Test | Durum | Son çalıştırma (`simVersion`, tarih) | Sonuç raporu |
+|---|---|---|---|---|
+| T1 | Kaydırıcı ±%25 duyarlılık | planlandı | — | — |
+| T2 | Hücum × savunma × kaydırıcı taraması | planlandı | — | — |
+| T3 | Çarpan yığılması | planlandı | — | — |
+| T4 | Nitelik 8→16 ΔxG / ΔElo | planlandı | — | — |
+| T5 | Elo 0/100/200/400 W/D/L (§6.6) | planlandı | — | — |
+| T6 | 1 000+ sezon hızlı model | planlandı | — | — |
+| T7 | Golden-seed + sürüm kapısı | planlandı | — | — |
+| T8 | Baskı 0,1/0,3/0,5/0,7 duyarlılığı | planlandı | — | — |
+| T9 | Şut konumu dağılımı | planlandı | — | — |
+| T10 | Taktik ve yetenek etkisi (K11) | planlandı | — | — |
+| T11 | Lig ortalaması gol 2,95–3,05 (K11) | planlandı | — | — |
+| T12 | Güçlü-zayıf kuyruğu (K11) | planlandı | — | — |
+
+Not: Tasarım aşamasında (kod yok) hiçbir test çalıştırılmamıştır; tüm satırlar "planlandı"dır. KARARLAR'daki sayılar tek seferlik kalibrasyon denemelerinden (td-report/calib) gelir; bunlar bu tablodaki "çalıştırıldı" sayılmaz, çünkü oyun motoru üzerinde değil analitik model üzerinde yapılmıştır.
 
 ## 7. Transfer ve scout testleri
 
@@ -690,7 +729,7 @@ Senaryo ve cihaz profili **tektir** (KARARLAR K8): 24 kulüp (12+12), tek etkin 
 | 2. Dünya + veri | Seed, isim, fikstür, yükselme/düşme, veri göçü |
 | 3. Oyuncu + kadro | CA/PA, yaş, pozisyon, uygunluk, gizli bilgi |
 | 4. Taktik | Parametre aralıkları, rol uyumu, maç girdisi eşitliği |
-| 5. Maç | Golden-seed, kalibrasyon, olay tekrarı, performans; §6.7 T1–T9 (T6 ilk referans koşusu), §6.6 güç tablosu, gol kalıbı alarmı |
+| 5. Maç | Golden-seed, kalibrasyon, olay tekrarı, performans; §6.7 T1–T9 (T6 ilk referans koşusu), §6.8 T10–T12 (K11), §6.6 güç tablosu, gol kalıbı alarmı; durum §6.9 |
 | 6. Transfer + scout | Teklif, bilgi aralığı, ihale, maaş ve kiralık |
 | 7. Antrenman | Gelişim, yük, sakatlık, yaşlanma |
 | 8. Finans | Defter, nakit, bütçe, borç, maaş tavanı |
@@ -857,7 +896,7 @@ Rapor, sonucu tek bir sebebe bağlamaz. Birden çok etkiyi katkı sırasına gö
 - Açık S0/S1 hatası bulunmuyor.
 - Sürüm ve simülasyon parametreleri belgelenmiş.
 - Golden-seed kapısı (§22) yeşil; golden yenilendiyse kapı raporu onaylı.
-- 1 000+ sezon koşusu (§23) eşikler içinde; §6.7 T1–T9 yeşil.
+- 1 000+ sezon koşusu (§23) eşikler içinde; §6.7 T1–T9 ve §6.8 T10–T12 yeşil (§6.9 durum tablosunda "geçti").
 - Telif çalıştırılabilir politikası (`docs/TELIF.md` §"Çalıştırılabilir politika") raporu imzalı.
 
 ## 22. Golden-seed ve sürüm kapısı
@@ -882,7 +921,7 @@ if params_hash, engine_code_hash değişmedi:
 else (bilinçli davranış değişikliği):
     1. simVersion artırılır
     2. golden yeniden üretilir (otomatik iş)
-    3. kapı raporu üretilir: eski/yeni §6.2 metrikleri, §6.6 tablosu, T1–T9, gol kalıbı alarmı
+    3. kapı raporu üretilir: eski/yeni §6.2 metrikleri, §6.6 tablosu, T1–T12, gol kalıbı alarmı; §6.9 durum tablosu güncellenir
     4. tüm metrikler kabul bandında → SARI-YEŞİL: insan onayı (PR sahibi dışında bir gözden geçiren) ile birleşir
        herhangi biri alarm bandında   → KIRMIZI: birleştirme yok
 ```
@@ -909,7 +948,7 @@ Süre tahmini (PERFORMANS_KAYIT §2): hızlı model dizüstü p50 ≈ 2 ms/maç 
 
 | Ölçü | Tanım | Eşik |
 |---|---|---|
-| Gol/maç | Tüm maçların ortalaması | §6.2 orta profil 3,00 (λ toplam 2,95 + kalibrasyon); kabul ±0,10, alarm ±0,25 |
+| Gol/maç | Tüm maçların ortalaması | Orta profil kabul **2,95–3,05** (K11; §6.8 T11), uyarı 2,75–2,95 / 3,05–3,25, alarm < 2,75 veya > 3,25 (K3 ±0,25) |
 | Gol sayısı dağılımı | Takım-maç başına gol histogramı (0, 1, …, 6+) | Negatif binom (σ_m = 0,30) beklenen frekanslarına göre her kutuda \|gözlenen − beklenen\| ≤ 1,0 puan; varyans/ortalama oranı 1,05–1,25 (saf Poisson 1,0 alarm: aşırı dağılım kayboldu) |
 | 0-0 ve ≥ 5 gollü maç payı | Toplam gol = 0; toplam gol ≥ 5 | Model beklentisinin ±1,5 puanı (rapor) |
 | Beraberlik oranı | Tüm maçlar | %18–28 |

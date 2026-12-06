@@ -1,6 +1,6 @@
 # Arayüz Sözlüğü
 
-**Durum:** Kanonik sözlük — **KESİNLEŞTİ (TAKTIK düzeltme turu, 6 Ara 2026)**. A bölümündeki nitelik ve gizli özellik sayıları ile adları tek kanonik listedir; `OYUNCU_KARAKTERI.md` ve `TAKTIK.md` bu sözlüğe göre düzeltildi (bkz. `DUZELTME_KAYDI_TAKTIK.md`). `VERI_MODELI.md`, `MAC_MOTORU.md` ve diğer belgelere gidecek düzeltmeler E bölümünde işaretlidir; o belgeleri başka görevler düzeltir. Sayısal kararlarda `td-report/calib/KARARLAR.md` (K1–K10) bağlayıcıdır.
+**Durum:** Kanonik sözlük — **KESİNLEŞTİ (TAKTIK düzeltme turu, 6 Ara 2026; VERI turunda sayımlar `VERI_MODELI.md` ile tekleştirildi)**. A bölümündeki nitelik ve gizli özellik sayıları ile adları tek kanonik listedir; `OYUNCU_KARAKTERI.md`, `TAKTIK.md` ve `VERI_MODELI.md` §9 bu sözlüğe göre düzeltildi (bkz. `DUZELTME_KAYDI_TAKTIK.md`, `DUZELTME_KAYDI_VERI.md`). `MAC_MOTORU.md`, `DUNYA.md`, `YOL_HARITASI.md` ve diğer belgelere gidecek düzeltmeler E bölümünde işaretlidir; o belgeleri başka görevler düzeltir. Sayısal kararlarda `docs/KARARLAR.md` (K1–K11) bağlayıcıdır.
 
 **Ölçek kuralı (tüm formüller):** görünür nitelik ve gizli özellik değerleri 1–20 saklanır, formüle yalnız \(N(a)=(a-1)/19\) ile [0,1] olarak girer; bağlam değişkenleri (baskı, maç önemi, hakem katılığı, taktik kaydırıcılarının motor değeri vb.) [0,1] veya adıyla belirtilen [−1,1]; kondisyon/moral/uyum göstergeleri 0–100 saklanır ve formüle \(S(x)=x/100\) ile girer.
 
@@ -8,13 +8,17 @@
 
 | Küme | Sayı | Not |
 |---|---:|---|
-| Görünür nitelik (`attributes`) | **49** | Teknik 17 + Zihinsel 14 + Fiziksel 9 + Kaleci 9 (A.1) |
-| Saklanan gizli karakter özelliği (`hiddenTraits`) | **16** | A.2; V0.1'de **12 etkin + 4 pasif** |
-| Karakter belgesinin kullandığı ama görünür nitelik olan alan | 5 | `leadership`, `aggression`, `teamwork`, `versatility`, `determination` (tek alan; çift kayıt yok) |
-| Türetilmiş (saklanmaz) | 3 | `speed` (hız), `card_tendency` (kart eğilimi), `experience` (tecrübe) — A.3 |
+| Görünür nitelik (`attributes: uint8[49]`) | **49** | Teknik 17 + Zihinsel 14 + Fiziksel 9 + Kaleci 9 (A.1); `VERI_MODELI.md` §9.4 A dizinleri |
+| Saklanan gizli karakter özelliği (`hiddenTraits: uint8[16]`) | **16** | A.2; `VERI_MODELI.md` §9.4 B dizinleri (dizin = # − 1) |
+| — V0.1 etkin (saklanan) | **12** | Motorun MatchInput'tan okuduğu **7** (#1–#6, #8) + motor dışı **5** (#7 sadakat, #9 mizaç, #10–#12) |
+| — V0.1 pasif (saklanan) | **4** | #13–#16; formüllerde nötr N = 0.5 |
+| Karakter belgesinin kullandığı ama görünür nitelik olan alan | 5 | `leadership`, `aggression`, `teamwork`, `versatility`, `determination` (49'un içinde; çift kayıt yok) |
+| Türetilmiş (saklanmaz) | 3 | `speed` (hız), `card_tendency` (kart eğilimi), `experience` (tecrübe) — A.3. V0.1'de `speed` ve `card_tendency` **etkin** (K7 kart lojiti `N(kart_eğilimi)` okur), `experience` pasif |
 | Kaldırılan | 2 | `composure_tendency` (görünür `composure` kullanılır), `ego` (V0.2 adayı; sözlükte yok) |
 
-`OYUNCU_KARAKTERI.md` §3.1'deki "20 özellik" = 16 gizli + 4 görünür nitelik (`leadership`, `aggression`, `versatility`, `teamwork`) olarak okunur; "en az 16 / 20 / 16 etkin" ifadeleri bu tabloya göre düzeltildi.
+**Tek sayı kuralı:** "V0.1 etkin gizli özellik sayısı" = **12** (saklanan anahtar sayımı). Türetilmiş `card_tendency` etkin bir motor girdisidir ama saklanmadığından bu sayıya **eklenmez**; "13" veya "7" yazılmaz (7 yalnız MatchInput'a giden alt kümedir). Eski "20 gizli" sayısı (önceki `VERI_MODELI.md` `uint8[20]` dizisi ve `DENETIM_2.md` §2) = 16 + 2 türetilmiş (`card_tendency`, `experience`) + 2 kaldırılmış (`composure_tendency`, `ego`) idi; geçersizdir (D-28).
+
+`OYUNCU_KARAKTERI.md` §3.1'deki "20 özellik" = 16 gizli + 4 görünür nitelik (`leadership`, `aggression`, `versatility`, `teamwork`) olarak okunur; "en az 16 / 20 / 16 etkin" ifadeleri bu tabloya göre düzeltildi. Kayıtta oyuncu başına karakter/nitelik baytı: 49 + 16 = 65.
 
 ## A. Nitelik sözlüğü
 
@@ -76,7 +80,7 @@ Motor ve veri modelindeki yinelenen kavramlar tek anahtarda birleştirildi. Öl�
 
 **Karar gerekçesi:** `VERI_MODELI.md` §18.1’deki 30 nitelik sayısı, `MAC_MOTORU.md` §4’teki kümelerin toplamıyla ve `DUNYA.md` §6.3’teki özet listeyle uyuşmuyor; motorun tanımladığı **49** ayrı beceri anahtarı (teknik 17, zihinsel 14, fiziksel 9, kaleci 9; eski metindeki "50" sayım hatasıydı, `DENETIM.md` §2.5'teki "zihinsel 15" de motor tablosunda 14 satırdır) korunup “30” sayımı kaldırılmalıdır. Kaleci ile saha oyuncusundaki aynı adlı kavramlar (pozisyon alma, hava hâkimiyeti, karar verme, çeviklik) ayrı anahtardır ve ayrı sayılır.
 
-**Motor formüllerindeki takma adların kanonik karşılığı (K2/K7):** `N(teknik_şut)` → `N(shooting)`; `N(bitiricilik)` → `N(finishing)`; `N(kaleci_bileşik)` → `reflexes`, `one_on_ones`, `goalkeeper_positioning`, `handling`, `distribution` ağırlıklı bileşiği (ağırlıklar `MAC_MOTORU.md` §7.10'da); `N(agresiflik)` → `N(aggression)`; `N(kart_eğilimi)` → A.3 türetilmiş `card_tendency`; `N(hız)` → A.3 türetilmiş `speed`.
+**Motor formüllerindeki takma adların kanonik karşılığı (K2/K7):** `N(teknik_şut)` → `N(shooting)`; `N(bitiricilik)` → `N(finishing)`; `N(kaleci_bileşik)` → `reflexes`, `one_on_ones`, `goalkeeper_positioning`, `handling`, `distribution` ağırlıklı bileşiği (ağırlıklar `MAC_MOTORU.md` §7.10'da); `N(agresiflik)` → `N(aggression)`; `N(kart_eğilimi)` → A.3 türetilmiş `card_tendency`; `N(hız)` → A.3 türetilmiş `speed`; `N(disiplin)` → A.2 `discipline`; `N(tutarlılık)` → `consistency`; `N(baskıDayanımı)` → `pressure_resilience`; `N(hırs)` → `ambition`. Kalıcı alan dizinleri `VERI_MODELI.md` §9.5 sonundaki eşleme satırındadır. (MAC_MOTORU §7.11'deki "gizli agresiflik varsa ikisinin ortalaması" ifadesi geçersizdir: gizli agresiflik alanı yoktur, D-07; düzeltme MAC görevinde.)
 
 ### A.2 Gizli karakter özellikleri
 
@@ -84,7 +88,7 @@ Temel ölçek **1–20**’dir; formüle \(N(\cdot)\) ile girer. `DUNYA.md` §6.
 
 **V0.1 etkinlik tanımı:** özellik, V0.1'de çalışan bir sistemin (maç motoru, antrenman, moral, transfer kabulü) adı geçen formülüne girer **ve** yönlü kabul testi vardır → "Evet". "Pasif" özellik yine üretilir ve saklanır (kayıt uyumu, scout raporu), fakat V0.1 formüllerinde nötr değer (N = 0.5) kabul edilir; V0.2'de açılınca kayıt göçü gerekmez.
 
-**Kanonik gizli karakter listesi — 16 alan (`hiddenTraits`, sıra = dizi dizini):**
+**Kanonik gizli karakter listesi — 16 alan (`hiddenTraits: uint8[16]`, sıra = dizi sırası; dizin = # − 1, `VERI_MODELI.md` §9.4 B). V0.1: 12 etkin (7 motor + 5 motor dışı) + 4 pasif:**
 
 | # | Kanonik anahtar | Türkçe ad | Ölçek | V0.1 | Tüketen formül (ölçekli) | Test (yön) |
 |---:|---|---|---:|---|---|---|
@@ -96,7 +100,7 @@ Temel ölçek **1–20**’dir; formüle \(N(\cdot)\) ile girer. `DUNYA.md` §6.
 | 6 | `ambition` | Hırs | 1–20 | **Evet** | Motor §6.4 \(b_{risk}(a)\cdot N\); moral: yedek huzursuzluğu eşiği | `ambition_raises_risky_action_share` |
 | 7 | `loyalty` | Sadakat | 1–20 | **Evet** (motor dışı) | Transfer kabulü: `TeklifÇekiciliği` içinde `SadakatUyumu` (ağırlık 0.10) | `loyalty_raises_stay_probability` |
 | 8 | `discipline` | Disiplin | 1–20 | **Evet** | Motor §7.11 faul lojiti \(-0.70N\); A.3 `card_tendency` türetimi | `discipline_reduces_fouls` |
-| 9 | `temperament` | Öfke / mizaç | 1–20 | **Evet** | A.3 `card_tendency` türetimi; moral olay hassasiyeti | `temperament_raises_card_rate` |
+| 9 | `temperament` | Öfke / mizaç | 1–20 | **Evet** (motor dışı; motora yalnız türetilmiş `card_tendency` üzerinden girer) | A.3 `card_tendency` türetimi; moral olay hassasiyeti | `temperament_raises_card_rate` |
 | 10 | `exclusion_sensitivity` | Dışlanma hassasiyeti | 1–20 | **Evet** (motor dışı) | Moral: `Hassasiyet = 0.70 + 0.60N` | `exclusion_sensitivity_amplifies_bench_morale_loss` |
 | 11 | `confidence_stability` | Öz güven istikrarı | 1–20 | **Evet** (motor dışı) | Moral/güven: kötü form sonrası `teamState.confidence` düşüşünü \((1-0.5N)\) ile ölçekler | `confidence_stability_damps_confidence_drop` |
 | 12 | `openness_to_learning` | Öğrenme açıklığı | 1–20 | **Evet** (motor dışı) | Antrenman: \(0.85+0.30N\) | `openness_raises_training_gain` |
@@ -112,10 +116,10 @@ Temel ölçek **1–20**’dir; formüle \(N(\cdot)\) ile girer. `DUNYA.md` §6.
 | Anahtar | Ölçek | Türetme | Kullanım |
 |---|---:|---|---|
 | `speed` | 1–20 | \((acceleration+pace)/2\) | Motor \(N(hız)\) |
-| `card_tendency` | 1–20 | \(1+19\cdot clip(0.60(1-N(discipline))+0.40N(temperament),0,1)\) — ortalama oyuncu (disiplin 11, mizaç 9) ≈ 9.6 | K7 kart lojiti \(+0.90N(card\_tendency)\). Agresiflik türetmeye girmez; K7'de ayrı terim \(+0.70N(aggression)\) olduğundan çift sayım olmaz |
+| `card_tendency` | 1–20 | \(1+19\cdot clip(0.60(1-N(discipline))+0.40N(temperament),0,1)\) — ortalama oyuncu (disiplin 11, mizaç 9) ≈ 9.6 | **V0.1 etkin (türetilmiş; saklanan sayıma girmez).** MatchInput `derived.card_tendency`. K7 kart lojiti \(+0.90N(card\_tendency)\). Agresiflik türetmeye girmez; K7'de ayrı terim \(+0.70N(aggression)\) olduğundan çift sayım olmaz |
 | `experience` | 1–20 | Kariyer resmî maç sayısından: \(1+19\cdot\min(1,\ maç/400)\) | Motor §4.5 "Tecrübe" (maç sonu karar gürültüsü). V0.1'de **pasif** (motorda sayısal katsayı yok) |
 
-**Sayım kararı (kesin):** gizli karakter sözlüğü **16 saklanan alan**dır; V0.1'de **12 etkin + 4 pasif**. `OYUNCU_KARAKTERI.md` §3.1'deki 20'lik liste = bu 16 + 4 görünür nitelik. Motor §4.5'teki 16 satırlık liste farklı bir kümedir: 8'i gizli alan (#1–#8), 4'ü görünür nitelik (liderlik, agresiflik, kararlılık, takım oyunculuğu), 2'si türetilmiş (kart eğilimi, tecrübe), 1'i görünür niteliğe birleşti (soğukkanlılık eğilimi → `composure`), 1'i kaldırıldı (kibir). Bu eşleme E bölümünde `MAC_MOTORU.md` §4.5 düzeltmesi olarak işaretlidir.
+**Sayım kararı (kesin):** gizli karakter sözlüğü **16 saklanan alan**dır; V0.1'de **12 etkin + 4 pasif**. MatchInput `hiddenTraits` yalnız motorun okuduğu 7 etkin alanı taşır (#1–#6, #8); türetilmiş `card_tendency` ve `speed` `derived` alanında gider (C.1). `OYUNCU_KARAKTERI.md` §3.1'deki 20'lik liste = bu 16 + 4 görünür nitelik. Motor §4.5'teki 16 satırlık liste farklı bir kümedir: 8'i gizli alan (#1–#8), 4'ü görünür nitelik (liderlik, agresiflik, kararlılık, takım oyunculuğu), 2'si türetilmiş (kart eğilimi, tecrübe), 1'i görünür niteliğe birleşti (soğukkanlılık eğilimi → `composure`), 1'i kaldırıldı (kibir). Bu eşleme E bölümünde `MAC_MOTORU.md` §4.5 düzeltmesi olarak işaretlidir.
 
 ## B. Motor arayüzü ↔ taktik eşlemesi
 
@@ -277,8 +281,9 @@ Kanonik sözleşme `MAC_MOTORU.md` §2’deki `MatchInput` ve `MatchOutput` adla
 | `formationVersion` | string/uint | Kullanılan taktik paketi sürümü. |
 | `playerId` | EntityId | Oyuncu kimliği. |
 | `attributes` | AttributeSet | A bölümündeki görünür 1–20 alanların kanonik anahtarlarla değerleri. |
-| `hiddenTraits` | HiddenTraitSet | A.2 sözlüğündeki etkin gizli alanlar; V0.1 dışı alanlar gönderilmez. |
-| `form` | 1–20 veya normalize float | Motor belgesi 1–20, diğer belgeler 0–100/−100…100 biçimleri kullanıyor. Sözleşme 1–20 seçer; kaynak durum `form10`/maç geçmişinden dönüştürülür: \(form=1+19\cdot Form10/100\) (Form10 0–100; `OYUNCU_KARAKTERI.md` §9.2). Motor etkisi K4: \(0.96+0.08N(form)\). |
+| `hiddenTraits` | HiddenTraitSet | A.2'deki motorun okuduğu 7 etkin alan (#1–#6, #8: `pressure_resilience`, `big_match_temperament`, `consistency`, `injury_proneness`, `professionalism`, `ambition`, `discipline`), 1–20. Motor dışı 5 etkin alan ve 4 pasif alan gönderilmez (`VERI_MODELI.md` §9.5). |
+| `derived` | `{speed, card_tendency, experience}`, her biri 1–20 | A.3 türetilmiş alanlar; MatchInput hazırlanırken hesaplanır, saklanmaz. `experience` V0.1'de pasif (motor okumaz). |
+| `form` | 1–20 veya normalize float | Motor belgesi 1–20, diğer belgeler 0–100/−100…100 biçimleri kullanıyor. Sözleşme 1–20 seçer; kaynak durum `form10`/maç geçmişinden dönüştürülür: \(form=1+19\cdot Form10/100\) (Form10 0–100; `OYUNCU_KARAKTERI.md` §9.2). Bu, `VERI_MODELI.md` §9.5'teki \(form=clamp(round(1+19(m+100)/200),1,20)\) ile **aynı** dönüşümdür (Form10 = (m+100)/2, m = `formHistory` ortalaması −100…100; D-29). Motor etkisi K4: \(0.96+0.08N(form)\). |
 | `condition` | uint8 0–100 | Maç başı kondisyon. |
 | `sharpness` | uint8 0–100 | Maç keskinliği. |
 | `morale` | uint8 0–100 | Oyuncu morali. |
@@ -344,7 +349,7 @@ Kanonik sözleşme `MAC_MOTORU.md` §2’deki `MatchInput` ve `MatchOutput` adla
 | D-01 | `VERI_MODELI.md` §18.1 “30 nitelik”; motor §4 toplamı bundan fazla ve yinelenen/örtüşen kavramlar net sayılmıyor. | Kanonik sözlük alan anahtarı üzerinden sayılır; motor §4 envanteri esas alınır, “30” iddiası kaldırılır. |
 | D-02 | Görünür adlar: “hız” / “hızlanma, sürat”; “şut” / “bitiricilik, şut tekniği”; “kontrol” / “ilk kontrol”; “pozisyon alma” saha/kaleci. | Ayrı anlamlar ayrı anahtara; eş anlamlar tek anahtara bağlanır. |
 | D-03 | `DUNYA.md` karakter ölçeği 1–100; `VERI_MODELI.md` ve `OYUNCU_KARAKTERI.md` 1–20. | 1–20 tek ölçek; arayüz tahmin aralıkları ayrıca 0–100 güven yüzdesi olabilir. |
-| D-04 | Gizli özellik sayısı 16/20; listeler ve motor envanteri birbirine uymuyor. | **Kesin:** 16 saklanan gizli alan (V0.1: 12 etkin + 4 pasif) + 5 görünür karakter niteliği + 3 türetilmiş alan (A.2/A.3). `OYUNCU_KARAKTERI.md` aynı sayıyı yazar. |
+| D-04 | Gizli özellik sayısı 16/20; listeler ve motor envanteri birbirine uymuyor. | **Kesin:** 49 görünür nitelik + 16 saklanan gizli alan (V0.1: 12 etkin + 4 pasif) + 3 türetilmiş alan (A.2/A.3); 5 görünür karakter niteliği 49'un içindedir. `OYUNCU_KARAKTERI.md` ve `VERI_MODELI.md` §9 aynı sayıyı yazar (VERI turu, D-28). |
 | D-05 | Motor §4.5 “baskı dayanımı”, karakter §3.1 “baskı yönetimi”, Dünya “baskı hatası”. | Tek alan `pressure_resilience`; gösterim adı “Baskı dayanımı”. |
 | D-06 | “Büyük maç oyuncusu” / “büyük maç dayanımı”. | Tek alan `big_match_temperament`; gösterim adı “Büyük maç dayanımı”. |
 | D-07 | Gizli liderlik/agresiflik/kararlılık/takım oyunculuğu, görünür nitelik kümelerinde aynı kavramlarla tekrar ediyor. | Tek sayısal alan tutulur; gizlilik, alanın değil UI görünürlüğünün özelliğidir. |
@@ -361,37 +366,42 @@ Kanonik sözleşme `MAC_MOTORU.md` §2’deki `MatchInput` ve `MatchOutput` adla
 | D-18 | Maç motoru `benchPlan` ve değişiklikleri tanımlıyor; talimat kataloğu maç içi değişiklikleri de içeriyor fakat komut zamanlaması belirsiz. | V0.1 otomatik değişiklikler yalnız başlama öncesi sabit plan olarak çalışırsa kapsama alınır; maç içi düzenleme V0.2. |
 | D-19 | `duration` “dakika” diye tanımlı; aynı zamanda normal süre, uzatma ve devre arası ayarlarını içeriyor. | `duration` yapı tipidir; tek sayı değildir. |
 | D-20 | `MatchOutput.tacticalFingerprint` takım metriği, TD modelindeki aynı adlı oyuncu/menajer tercih dizisiyle karışıyor. | D-16’daki çözüm uygulanır; çıktı adı `teamBehaviorMetrics`. |
-| D-21 | Motor §8.9 `Chemistry = 0.92 + 0.16·rel/100` (0.92–1.08) ve §15 "0.92–1.08"; K4 uyum ±%4. | **K4 bağlayıcı:** `Chemistry = 0.96 + 0.08·S(cohesion)` → 0.96–1.04; `cohesion` = `teamState` 0–100 (`OYUNCU_KARAKTERI.md` §8.3). `MAC_MOTORU.md` düzeltecek. |
-| D-22 | Motor §8.10 `FormFactor = 0.94 + 0.12N(form)` (0.94–1.06) ve §15; karakter belgesi "±%3–5"; K4 form ±%4. | **K4:** `FormFactor = 0.96 + 0.08·N(form)` → 0.96–1.04. `OYUNCU_KARAKTERI.md` §9.3 düzeltildi; motor düzeltecek. |
-| D-23 | Motor §8.9 `MentalFactor` 0.90–1.10; K4 moral/mental ±%4. | **K4:** `MentalFactor = 1 + 0.025·(moral−50)/50 + 0.015·(confidence−50)/50` → 0.96–1.04 (moral, confidence 0–100). Tüm bağlam çarpanları sonra K4 birleşik tavanından geçer: \(M_{toplam}=1+0.10\tanh((\prod M_i-1)/0.10)\) → 0.90–1.10. Motor düzeltecek. |
+| D-21 | Motor §8.9 `Chemistry = 0.92 + 0.16·rel/100` (0.92–1.08) ve §15 "0.92–1.08"; K4 uyum ±%4. | **K4 bağlayıcı:** `Chemistry = 0.96 + 0.08·S(cohesion)` → 0.96–1.04; `cohesion` = `teamState` 0–100 (`OYUNCU_KARAKTERI.md` §8.3). `MAC_MOTORU.md` — başka görev (MAC) yapıyor. |
+| D-22 | Motor §8.10 `FormFactor = 0.94 + 0.12N(form)` (0.94–1.06) ve §15; karakter belgesi "±%3–5"; K4 form ±%4. | **K4:** `FormFactor = 0.96 + 0.08·N(form)` → 0.96–1.04. `OYUNCU_KARAKTERI.md` §9.3 düzeltildi; motor — başka görev (MAC) yapıyor. |
+| D-23 | Motor §8.9 `MentalFactor` 0.90–1.10; K4 moral/mental ±%4. | **K4:** `MentalFactor = 1 + 0.025·(moral−50)/50 + 0.015·(confidence−50)/50` → 0.96–1.04 (moral, confidence 0–100). Tüm bağlam çarpanları sonra K4 birleşik tavanından geçer: \(M_{toplam}=1+0.10\tanh((\prod M_i-1)/0.10)\) → 0.90–1.10. Motor — başka görev (MAC) yapıyor. |
 | D-24 | Karakter belgesi ilişki ölçeği −100…+100 (§8.1); `MatchInput.relationshipVector` 0–100. | Kalıcı kayıt −100…+100; motor girdisine \(rel_{0-100}=(r+100)/2\) ile dönüştürülür. |
 | D-25 | Karakter §4.1 `BaskıKoruma = 0.60·BY + 0.25·ÖGİ + 0.15·BMD` bileşiği; motor §4.5/§6.4 yalnız `baskıDayanımı` okur → büyük maç iki kez sayılıyordu. | Motor yalnız \(N(pressure\_resilience)\) okur; öz güven istikrarı moral/güven kanalından (`teamState.confidence`) dolaylı etki eder; bileşik kaldırıldı (`OYUNCU_KARAKTERI.md` §4.1). |
 | D-26 | Karakter §4.8 çarpımsal `RiskGirdisi = SY × Yük × Yorgunluk × Temas`; motor §10.2 toplamsal lojit. | Motor biçimi kanonik: lojitte \(+0.90N(injury\_proneness)\); karakter belgesi yalnız bu terimi sağlar (`OYUNCU_KARAKTERI.md` §4.8 düzeltildi). |
 | D-27 | Karakter §9.1 `σ` içinde `MaçBağlamı` (büyük maç varyansı küçültür) + motor \(b_m\) ortalama kayması → büyük maç çift sayım. | `MaçBağlamı` kaldırıldı (=1); varyans yalnız K7 \(\sigma_\epsilon\), büyük maç yalnız \(b_m\). |
-| U-01 | Savunma çizgisi motorda iki adla (`L` §5.6, `HighLine` §8.3); `block_height` için motorda değişken yok. | `HighLine ≡ L ≡ defensive_line_height.value`. `block_height` → orta saha hattı \(x_{mid}=x_{line}+8+14\cdot block\_height\) (m) olarak motor §5.6'ya eklenmeli. `MAC_MOTORU.md` düzeltecek. |
-| U-02 | `counterpress_intent` motor §8.5'te yalnız "pencere 6 s" metni; değişken yok. | Motor: pencere süresi \(=4+4\cdot counterpress\_intent\) s (0 → 4 s, 0.5 → 6 s, 1 → 8 s); pencere içi `Press` \(=\max(Press, 0.5+0.5\cdot counterpress\_intent)\). Motor düzeltecek. |
-| U-03 | `transition_speed` ve `counterattack_intent` motorda aynı `CounterInstruction`'a düşüyor; `transition_control` → `ShapeReadiness` belirsiz. | `CounterInstruction = 0.6·counterattack_intent + 0.4·transition_speed`; `ShapeReadiness`'e `+0.5·transition_control` eklenir (ikisi [0,1]). Motor düzeltecek. |
-| U-04 | `offside_trap_intent` motorda formül terimi yok. | §8.3 \(P_{lineError}\)'a `+0.30·OffsideTrap` (hata riski) ve ofsayt yakalama olasılığına `+0.40·OffsideTrap` eklenmeli. Motor düzeltecek. |
-| U-05 | `time_waste_intent` motor tüketmiyor. | V0.1: yeniden başlama gecikmesi \(+6\cdot time\_waste\) s ve hakem sarı kart eşiği; aksi hâlde UI'dan çıkar. Motor kararı verecek. |
+| D-28 | `VERI_MODELI.md` (TEST turu) `hiddenTraits: uint8[20]`, §9.1 "V0.1 etkin 6", §9.3/§9.5 "etkin 7"; `card_tendency` saklanan dizin 6 ve "etkin" iken bu sözlükte türetilmiş; `DENETIM_2.md` §2 "görünür 49, gizli 20". Ayrıca önceki turda "A.2 card_tendency V0.1 Hayır" iddiası yazılmıştı (A.2'de böyle bir satır yoktu; alan A.3'te türetilmişti). | **Çözüldü (VERI turu):** 49 görünür + **16** saklanan gizli; V0.1 **12 etkin** (tek sayı) + 4 pasif. `card_tendency` **türetilmiş, saklanmaz, V0.1'de etkin** (K7 `N(kart_eğilimi)`), saklanan sayıma girmez. MatchInput: 7 motor alanı + `derived`. `VERI_MODELI.md` §3, §9.1, §9.3–§9.5, §18.1 (20 → 16 bayt, yapısal ≈ 265 B) bu kararla düzeltildi. Kalan: `PERFORMANS_KAYIT.md` §3 tablo satırındaki "49 görünür + 20 gizli alan" ifadesi (bu görevin dosyası değil; E'de AÇIK). |
+| D-29 | Form dönüşümü iki biçimde: C.1 \(form=1+19\cdot Form10/100\) ve `VERI_MODELI.md` §9.5 \(1+19(m+100)/200\). | Çelişki yok: Form10 = (m+100)/2 ile iki formül aynıdır; kalıcı kaynak `formHistory` (m), Form10 yalnız sunum ara değeridir. Yuvarlama/sınır (`clamp(round(·),1,20)`) VERI §9.5'teki gibidir. |
+| U-01 | Savunma çizgisi motorda iki adla (`L` §5.6, `HighLine` §8.3); `block_height` için motorda değişken yok. | `HighLine ≡ L ≡ defensive_line_height.value`. `block_height` → orta saha hattı \(x_{mid}=x_{line}+8+14\cdot block\_height\) (m) olarak motor §5.6'ya eklenmeli. `MAC_MOTORU.md` — başka görev (MAC) yapıyor. |
+| U-02 | `counterpress_intent` motor §8.5'te yalnız "pencere 6 s" metni; değişken yok. | Motor: pencere süresi \(=4+4\cdot counterpress\_intent\) s (0 → 4 s, 0.5 → 6 s, 1 → 8 s); pencere içi `Press` \(=\max(Press, 0.5+0.5\cdot counterpress\_intent)\). Motor — başka görev (MAC) yapıyor. |
+| U-03 | `transition_speed` ve `counterattack_intent` motorda aynı `CounterInstruction`'a düşüyor; `transition_control` → `ShapeReadiness` belirsiz. | `CounterInstruction = 0.6·counterattack_intent + 0.4·transition_speed`; `ShapeReadiness`'e `+0.5·transition_control` eklenir (ikisi [0,1]). Motor — başka görev (MAC) yapıyor. |
+| U-04 | `offside_trap_intent` motorda formül terimi yok. | §8.3 \(P_{lineError}\)'a `+0.30·OffsideTrap` (hata riski) ve ofsayt yakalama olasılığına `+0.40·OffsideTrap` eklenmeli. Motor — başka görev (MAC) yapıyor. |
+| U-05 | `time_waste_intent` motor tüketmiyor. | V0.1: yeniden başlama gecikmesi \(+6\cdot time\_waste\) s ve hakem sarı kart eşiği; aksi hâlde UI'dan çıkar. Motor kararı — başka görev (MAC) yapıyor. |
 | U-06 | `marking_scheme`, `opponent_marking`, `goal_kick_route`, `throw_in_intent` motor formüllerinde ad olarak geçmiyor (§8.8 yalnız metin). | `tactics.set_pieces` ve `tactics.team.opponent_marking` alt şemaları motor §2.2/§8.8'e eklenmeli; maliyet sayıları `TAKTIK.md` §7.3'te (K6). |
-| U-07 | `possession_patience` ve `pass_length_bias` motor §6.2'de yalnız genel \(B_{instruction}(a)\). | \(B_{instruction}(kısa\ pas)=0.15(2\cdot possession\_patience-1)\); \(B_{instruction}(uzun\ top)=0.15\cdot pass\_length\_bias\); toplam rol/talimat sınırı ±0.35 (§6.2) korunur. Motor düzeltecek. |
+| U-07 | `possession_patience` ve `pass_length_bias` motor §6.2'de yalnız genel \(B_{instruction}(a)\). | \(B_{instruction}(kısa\ pas)=0.15(2\cdot possession\_patience-1)\); \(B_{instruction}(uzun\ top)=0.15\cdot pass\_length\_bias\); toplam rol/talimat sınırı ±0.35 (§6.2) korunur. Motor — başka görev (MAC) yapıyor. |
 | U-08 | `challenge_risk` (takım) ve `challenge_intensity` (takım/oyuncu) motorda tek `TackleIntensity`. | `TackleIntensity = clip(0.6·team.challenge_intensity + 0.4·team.challenge_risk + 0.25·o_p, 0, 1)`; \(o_p\) oyuncu talimatı az/nötr/çok → −1/0/+1, yani oyuncu değeri takımı ±0.25 kaydırır (D-11). Takım değerleri [0,1]. |
 
 ## E. Belgelere uygulanacak düzeltmeler
 
-Durum sütunu: **UYGULANDI** = TAKTIK turunda yapıldı (`DUZELTME_KAYDI_TAKTIK.md`); **AÇIK** = başka görev yapacak.
+Durum etiketi (dosya adının yanında): **UYGULANDI** = yapıldı (hangi turda yapıldığı parantezde; kayıt `DUZELTME_KAYDI_<GÖREV>.md`); **AÇIK — başka görev yapıyor (<GÖREV>)** = bu sözlüğün sahibi olmayan paralel görev düzeltiyor, sonucu o görevin kaydındadır; **AÇIK** = henüz atanmamış.
 
 | Dosya | Bölüm | Değişiklik |
 |---|---|---|
-| `docs/MAC_MOTORU.md` (AÇIK) | §4.5 | Gizli özellik tablosunu A.2/A.3'e eşle: soğukkanlılık eğilimi → görünür `composure`; kibir satırını kaldır; kart eğilimi ve tecrübe "türetilmiş (A.3)"; liderlik/agresiflik/kararlılık/takım oyunculuğu "görünür nitelik" notu. |
-| `docs/MAC_MOTORU.md` (AÇIK) | §8.9, §8.10, §15 | K4: `Chemistry = 0.96 + 0.08·S(cohesion)` (0.96–1.04); `FormFactor = 0.96 + 0.08·N(form)`; `MentalFactor` 0.96–1.04 (D-23); birleşik tavan \(M_{toplam}\) 0.90–1.10; §15 satırlarını güncelle. |
-| `docs/MAC_MOTORU.md` (AÇIK) | §8.6 | K5: drenaj katsayılarını 90. dk hedeflerine göre yeniden türet (orta 70–75, yüksek pres+tempo 58–62, derin blok 80–82); `TAKTIK.md` §14.0 tablosu hedef değerleri verir. |
-| `docs/MAC_MOTORU.md` (AÇIK) | §9.1 | K6: uyum matrisini `TAKTIK.md` §14.7'deki sıfır toplamlı, dominanssız matrisle değiştir (satır/sütun ortalaması 0, maximin ≈ 0). |
-| `docs/MAC_MOTORU.md` (AÇIK) | §5.6, §8.3, §8.5, §6.2, §7.11 | D bölümündeki U-01…U-04, U-07, U-08 formül terimlerini ekle; U-05, U-06 için karar ver. |
-| `docs/VERI_MODELI.md` | §3, §9.1, §9.3, §18.1 | A bölümündeki görünür ve karakter alan anahtarlarını tek sözlük olarak ekle; nitelik dizilerinin dizin sırasını sabitle; “30 nitelik” sayısını kaldır; `formHistory`, kalıcı `injuryStatus` ve motor `injuryState` ayrımını yaz. |
-| `docs/MAC_MOTORU.md` | §2.1–2.5 | C bölümündeki kanonik `MatchInput`/`MatchOutput` alan ve tiplerini kullan; `duration` yapı tipini açıkla; `teamBehaviorMetrics` adını benimse; `form`, `injuryState`, `roleAssignments` dönüşümlerini ekle. |
-| `docs/MAC_MOTORU.md` | §4.1–4.5 | A sözlüğü ile grup/ad/anahtarları eşleştir; görünür/gizli tekrarları kaldır; kaleci ve saha oyuncusu için ayrı anahtarları, ölçeği ve kullanımı sabitle. |
-| `docs/MAC_MOTORU.md` | §2.2 / §9.6 / §10 | `tactics` içindeki takım/oyuncu talimatı, rol, markaj ve duran top nested alanlarını tanımla; her parametrenin tüketim testi bağlantısını ekle. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §4.5 | Gizli özellik tablosunu A.2/A.3'e eşle: soğukkanlılık eğilimi → görünür `composure`; kibir satırını kaldır; kart eğilimi ve tecrübe "türetilmiş (A.3)"; liderlik/agresiflik/kararlılık/takım oyunculuğu "görünür nitelik" notu. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §8.9, §8.10, §15 | K4: `Chemistry = 0.96 + 0.08·S(cohesion)` (0.96–1.04); `FormFactor = 0.96 + 0.08·N(form)`; `MentalFactor` 0.96–1.04 (D-23); birleşik tavan \(M_{toplam}\) 0.90–1.10; §15 satırlarını güncelle. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §8.6 | K5: drenaj katsayılarını 90. dk hedeflerine göre yeniden türet (orta 70–75, yüksek pres+tempo 58–62, derin blok 80–82); `TAKTIK.md` §14.0 tablosu hedef değerleri verir. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §9.1 | K6: uyum matrisini `TAKTIK.md` §14.7'deki sıfır toplamlı, dominanssız matrisle değiştir (satır/sütun ortalaması 0, maximin ≈ 0). |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §5.6, §8.3, §8.5, §6.2, §7.11 | D bölümündeki U-01…U-04, U-07, U-08 formül terimlerini ekle; U-05, U-06 için karar ver. |
+| `docs/VERI_MODELI.md` (UYGULANDI — TEST turu) | §3, §9.1, §9.3, §18.1 | A bölümündeki görünür ve karakter alan anahtarlarını tek sözlük olarak ekle; nitelik dizilerinin dizin sırasını sabitle; “30 nitelik” sayısını kaldır; `formHistory`, kalıcı `injuryStatus` ve motor `injuryState` ayrımını yaz. |
+| `docs/VERI_MODELI.md` (UYGULANDI — VERI turu) | §3, §9.1, §9.3–§9.5, §18.1 | Gizli dizi `uint8[20]` → `uint8[16]` (A.2 sırası); V0.1 etkin sayısı tek: 12 (+ 4 pasif); `card_tendency` türetilmiş/etkin/saklanmaz; MatchInput alt kümesi (7 motor alanı + `derived`); motor takma adı → kanonik anahtar → dizin eşlemesi; yapısal bayt ≈ 265 B (D-28). |
+| `docs/PERFORMANS_KAYIT.md` (AÇIK) | §3 bellek tablosu | "49 görünür + 20 gizli alan" → "49 görünür + 16 gizli alan" (D-28; bellek tahmini değişmez). |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §2.1–2.5 | C bölümündeki kanonik `MatchInput`/`MatchOutput` alan ve tiplerini kullan; `duration` yapı tipini açıkla; `teamBehaviorMetrics` adını benimse; `form`, `injuryState`, `roleAssignments` dönüşümlerini ekle. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §4.1–4.5 | A sözlüğü ile grup/ad/anahtarları eşleştir; görünür/gizli tekrarları kaldır; kaleci ve saha oyuncusu için ayrı anahtarları, ölçeği ve kullanımı sabitle. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §2.2 / §9.6 / §10 | `tactics` içindeki takım/oyuncu talimatı, rol, markaj ve duran top nested alanlarını tanımla; her parametrenin tüketim testi bağlantısını ekle. |
+| `docs/MAC_MOTORU.md` (AÇIK — başka görev yapıyor: MAC) | §4.5, §7.10, §7.11, §12.2 | Formül takma adlarını A.1 kanonik anahtarlarına bağla (`N(teknik_şut)` → `shooting` vb.); §7.11 "gizli agresiflik varsa ortalaması" ifadesini kaldır (gizli agresiflik yok); kart lojitinde `N(kart_eğilimi)` = MatchInput `derived.card_tendency`; §12.2 Elo sonuç bantlarını `TEST_PLANI.md` §6.6 tek tablosuna atıfla bağla (K11). |
 | `docs/TAKTIK.md` (UYGULANDI) | §2.1–2.3 | Taktik girişlerini `TacticsInput` alan yollarına bağla; ölçek dönüşümü, sürüm ve varsayılan alanlarını tüm kayıtlı paketlerde zorunlu kıl. |
 | `docs/TAKTIK.md` (UYGULANDI) | §4.1–4.3 | Rol ve görev enum değerlerini makine anahtarıyla listele; rol kataloğunu `role_id` sözlüğü yap; 32 rolün her biri için rol davranışı kabul testini belirt. |
 | `docs/TAKTIK.md` (UYGULANDI) | §5.2–5.4 | B.1’deki parametre adları/tipleri/etkileri/testleri kullan; eksik varsayılanları belirle; `cross_timing` çakışmasını birleştir; takım/oyuncu `challenge_intensity` hiyerarşisini açıkla. |
@@ -399,6 +409,8 @@ Durum sütunu: **UYGULANDI** = TAKTIK turunda yapıldı (`DUZELTME_KAYDI_TAKTIK.
 | `docs/TAKTIK.md` (UYGULANDI) | Duran top bölümü (§8; eski metindeki "§7" atfı hatalıydı, §7 markajdır) | Hücum/savunma korneri, serbest vuruş, taç, kale vuruşu ve penaltı ayarları için tam alan şeması, varsayılan, motor etkisi ve test ekle. |
 | `docs/TAKTIK.md` (UYGULANDI) | §9 | V0.1’de maç içi düzenleme/kenar talimatlarını kapsam dışı işaretle veya zaman damgalı `MatchCommand[]` sözleşmesini ekleyip V0.1 testlerini tanımla. |
 | `docs/OYUNCU_KARAKTERI.md` (UYGULANDI) | §2.1, §3.1, §3.2, §4, §8.4, §9, §10.2, §17 | Gizli karakter sözlüğünü A.2 ile aynı anahtar, ad, 1–20 ölçek ve etkinlik bayrağına getir; 16/20 iddiasını düzelt; görünür niteliklerle yinelenen alanları tekilleştir. |
-| `docs/DUNYA.md` | §6.3 | 1–100 ölçeğini 1–20 olarak değiştir; yalnız kanonik görünür/gizli sözlüğe başvur; “hız”, “şut”, “hava topu”, “pozisyon alma” ayrımlarını anahtarlarla belirt. |
-| `docs/DENETIM.md` | §2.5–2.7, P0-2, P0-3 | Bu sözlüğü denetim çözümü olarak kaydet; nitelik sayımı ve etkin karakter özelliklerini doğrulanmış/kararlaştırılmış durumuyla güncelle; taktik alan eşleme açığını ve ertelenen alanları listele. |
-| `docs/TEST_PLANI.md` | Maç motoru/taktik/karakter testleri | B tablolarındaki test adlarını kayıtlı test planına ekle; tek tek talimat değişiminin beklenen yönlü etkisini, deterministik seed’lerle ve kalibrasyon sınırlarıyla ölç. |
+| `docs/DUNYA.md` (AÇIK — başka görev yapıyor: DUNYA) | §6.3 | 1–100 ölçeğini 1–20 olarak değiştir; yalnız kanonik görünür/gizli sözlüğe başvur; “hız”, “şut”, “hava topu”, “pozisyon alma” ayrımlarını anahtarlarla belirt. |
+| `docs/DENETIM.md` (AÇIK — DENETIM_2 Paket F) | §2.5–2.7, P0-2, P0-3 | Bu sözlüğü denetim çözümü olarak kaydet; nitelik sayımı ve etkin karakter özelliklerini doğrulanmış/kararlaştırılmış durumuyla güncelle; taktik alan eşleme açığını ve ertelenen alanları listele. |
+| `docs/TEST_PLANI.md` (UYGULANDI — TEST turu) | Maç motoru/taktik/karakter testleri (§6.5) | B tablolarındaki test adlarını kayıtlı test planına ekle; tek tek talimat değişiminin beklenen yönlü etkisini, deterministik seed’lerle ve kalibrasyon sınırlarıyla ölç. |
+| `docs/TEST_PLANI.md` (UYGULANDI — VERI turu) | §6.6, §6.7 T4/T5, §6.8, §6.9, §16, §21, §22.2, §23.2 | Elo 0/100/200/400 tek tablo (W/D/L, S, klasik S, kabul/alarm; sapma gerekçesi); 400'de zayıf galibiyet %4–10 (K11; eski > %3 kaldırıldı); K11 testleri T10–T12; T1–T12 durum tablosu (hepsi "planlandı"). |
+| `docs/YOL_HARITASI.md` (AÇIK — başka görev yapıyor: YOL) | V0.1 / Aşama 4–5 iş paketleri | `TEST_PLANI.md` §6.6–§6.9 testlerini (T1–T12, K10 + K11) ilgili iş paketlerinin çıkış kapısına bağla; sürüm matrisinde V0.1 kalibrasyon kapısı = T5, T10–T12 "geçti". |

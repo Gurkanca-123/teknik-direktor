@@ -51,3 +51,8 @@ Sezon 46 hafta çerçevesidir; antrenman gelişimi yalnız 1–38. haftalarda i�
 
 ## K10. Test listesi (Ahmet; TEST_PLANI'na eklenecek)
 kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × savunma × kaydırıcı taraması (çift başına 10 000 maç, maximin/dominans raporu); çarpan yığılması testi (0.90–1.10); nitelik 8→16 ΔxG ve ΔElo (tek nitelik ≤ +25, uyarı +40); Elo 0/100/200/400 için W/D/L tablosu (K3 bandı); 1 000+ sezonluk hızlı model simülasyonu (gol dağılımı, puan dağılımı, şampiyon çeşitliliği); golden-seed + sürüm kapısı (parametre değişince golden değişir, kapıdan geçmeden birleştirilmez); baskı 0.1/0.3/0.5/0.7 duyarlılık tablosu; şut konumu dağılımı istatistik testi.
+
+## K11. Gurkan teyidi (t116u, 6 Ara 2026) — tasarım ilkesi olarak sabit
+- Taktik ve oyuncu yetenekleri sonuca GERÇEKTEN etki etmeli (ölçülebilir: iyi taktik/uyum ≈ +0.15–0.30 gol farkı/maç, kötü uyum aynı büyüklükte negatif; nitelik farkı K3'teki Elo dönüşümüyle sonuca yansır).
+- Lig ortalaması ≈ 3 gol/maç (2.75–3.44 bandı; varsayılan 2.95–3.05). Gol sayısını artırarak oyunu "kolaylaştırma" YOK; çok gol oyunu basitleştirir.
+- Güç farkıyla standart dışı skorlar (4-0, 5-1 vb.) normaldir; en güçlünün en zayıfa NADİREN yenilmesi doğrudur. Hedef: Elo farkı 400'de zayıf takımın galibiyeti **%5–10 kuyruk** (otomatik kalibrasyon kabul bandı %4–10; denemelerde %5–7), beklenen skor ≈ 0.85–0.87; Elo 200'de güçlü takım %60–63. Bu bantlar MAC_MOTORU §12 ve TEST_PLANI §6.6'da AYNI tabloda durur.

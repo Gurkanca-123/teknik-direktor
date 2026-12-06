@@ -1,6 +1,8 @@
 # Maç Motoru — Matematiksel Model
 
-> **Durum (MUH-4 düzeltme turu, 6 Ara 2026):** Tasarım belgesi. Model başka oyunların gizli kurallarını veya gerçek oyuncu verilerini kullanmaz; bütün lig, kulüp ve oyuncu verileri kurgusaldır. Bu turda bağlayıcı kararlar (td-report/calib/KARARLAR.md K1–K7) ve `MAC_MOTORU_ELESTIRI.md` ORTA/DÜŞÜK bulguları işlendi; değişikliklerin tam listesi `DUZELTME_KAYDI_MAC.md`'dedir.
+> **Durum (düzeltme turu 3, 6 Ara 2026):** Tasarım belgesi; kod yok. Model başka oyunların gizli kurallarını veya gerçek oyuncu verilerini kullanmaz; bütün lig, kulüp ve oyuncu verileri kurgusaldır. Bağlayıcı sayılar `docs/KARARLAR.md` K1–K11'dedir; bu belgedeki bir sayı onlarla çelişirse KARARLAR geçerlidir. Bu turda `DENETIM_2.md` Paket A işlendi: §12.1 orta profil hedefi 29 şut × 0.105 xG/şut ≈ **3.05 gol** (K1/K2); §12.2 Elo 0/100/200/400 sonuç bantları `TEST_PLANI.md` §6.6 ile aynı tek tablo (K3/K11); §12.5 toleranslar K3 kabul/alarm tablosu; §12.7 ve §15 gol kalıbı alarmı K3 tek tanımı; §15 uyum/form 0.96–1.04 (K4); §4.6 motor takma adı → `SOZLUK_ARAYUZ.md` kanonik anahtar eşlemesi. Metinde kalan 2.77 / 1.00 / θ = 0.22 / ayrı \(P_{save|isabet}\) / +120 Elo ifadeleri yalnız **ESKİ/GEÇERSİZ (tarihçe)** etiketiyle durur. Bu turun değişiklik listesi: `DUZELTME_KAYDI_MAC.md`.
+>
+> **Tasarım ilkesi (K11, sabit):** taktik ve nitelik farkı sonuca ölçülebilir biçimde yansır (iyi/kötü taktik uyumu ≈ ±0.15–0.30 gol farkı/maç; nitelik farkı §12.2 Elo köprüsüyle); lig ortalaması ≈ 3 gol/maç (2.75–3.44; varsayılan 2.95–3.05), gol artırarak oyun kolaylaştırılmaz; güçlü takım zayıfa nadiren yenilir (Elo farkı 400'de zayıf takım galibiyeti %5–10).
 >
 > - **Sabitlenmiş (kalibrasyon testleri bu değerlerle başlar, değiştirmek için sürüm kapısı gerekir):** şut konumu dağılımı ve xG lojiti (§7.8, a = 0.40), tek koşullu şut ağacı (§7.9), nitelik → Elo köprüsü ve skor dağılımı (§12.2), birleşik çarpan tavanı 0.90–1.10 (§8.13), tek ev avantajı parametresi h = 0.20 (§8.11), kondisyon etkisi ve drenaj katsayıları (§8.6, §10.1), sıfır toplamlı taktik matrisi (§9.1), tek tolerans tablosu (§12.5), gol kalıbı alarmı (§12.7).
 > - **Hâlâ yalnız kalibrasyon tohumu (ölçülmüş değil; ilk 10 000 maçlık turda ayarlanır):** xG lojitinin (a, 0.80, 0.095) üçlüsü birlikte; ağaç sabitleri (−1.046, −0.163, −0.806) ve z̄; hızlı model olay profili (§11.1 tablosu: zincir/maç, şut/zincir, korner kaynak oranları, faul fırsatı sayısı); faul ve kart lojit sabitleri; sakatlık lojit sabiti (−8.15) ve yük katsayısı; drenaj katsayılarının birey çarpanı; ev avantajı kanal payları; pas/kontrol/dribling/müdahale lojitleri; xT tablosu; penaltı lojiti; aksiyon olasılık tavan/tabanları (§3.4).
@@ -303,6 +305,33 @@ Gizli özellikler, keşif/rapor sisteminin dışında maç motoruna girdi olarak
 | Tecrübe | Maç sonu baskısında karar gürültüsünü azaltır |
 
 Özelliğin çok küçük etkilerle uygulanması, aynı oyuncu karakterinin tek başına maçı belirlemesini önler. Gizli özellikler yeteneğin yerine geçmez.
+
+### 4.6 Formül takma adı → sözlük anahtarı eşlemesi (tek tablo)
+
+Formüllerde okunabilirlik için Türkçe takma adlar kullanılır; veri modeli ve `MatchInput` alanları **yalnız** `docs/SOZLUK_ARAYUZ.md` A.1–A.3 kanonik anahtarlarını taşır. Her takma ad tam olarak bir anahtara (veya tanımlı bir bileşiğe) bağlanır. Ölçek: 1–20 tamsayı alanlar formüle \(N(a)=(a-1)/19\in[0,1]\) ile girer; bağlam değişkenleri [0,1] (§3.4). Alt indis \(i\) = aksiyonu yapan, \(j\) = savunan, \(g\) = kaleci.
+
+| Formüldeki takma ad | Sözlük anahtarı | Tür (sözlük bölümü) | Kullanıldığı bölüm |
+|---|---|---|---|
+| \(N(teknik\_şut_i)\) | \(d\le18\) m: `shooting`; \(d>18\) m: `long_shots` | görünür (A.1) | §3.4, §7.9 (2) |
+| \(N(bitiricilik_i)\) | `finishing` | görünür (A.1) | §7.9 (3) |
+| \(N(kaleci\_bileşik_g)\) | \(0.40\)·`reflexes` + \(0.33\)·`goalkeeper_positioning` + \(0.16\)·`goalkeeper_agility` + \(0.11\)·`one_on_ones` (bileşik; ayrı saklanmaz) | türetilmiş bileşik | §7.9 (3) |
+| \(N(refleks_g)\), \(N(bireBir_g)\), \(N(kaleciPozisyonu)\), kaleci \(N(çeviklik)\) | `reflexes`, `one_on_ones`, `goalkeeper_positioning`, `goalkeeper_agility` | görünür (A.1, kaleci) | §7.9, §7.15 |
+| \(N(pas_i)\), \(N(görüş_i)\), \(N(teknik_i)\) | `passing`, `vision`, `technique` | görünür (A.1) | §7.2 |
+| \(N(ilkKontrol_i)\), \(N(denge_i)\) | `first_touch`, `balance` | görünür (A.1) | §7.4, §7.6 |
+| \(N(dribling_i)\), saha \(N(çeviklik_i)\), \(N(hızlanma_i)\), \(N(yaratıcılık_i)\) | `dribbling`, `agility`, `acceleration`, `creativity` | görünür (A.1) | §7.5 |
+| \(N(markaj_j)\), \(N(topKapma_j)\), \(N(kuvvet)\), \(N(öngörü)\) | `marking`, `tackling`, `strength`, `anticipation` | görünür (A.1) | §7.5, §7.6, §7.12, §8.2 |
+| \(N(havaHâkimiyeti_i)\), \(N(sıçrama_i)\) | `aerial_ability` (kalecide `goalkeeper_aerial_ability`), `jumping` | görünür (A.1) | §7.7 |
+| \(N(hız)\) | `speed` = (`acceleration` + `pace`)/2 | türetilmiş (A.3) | §3.3, §5.5, §7.7, §8.2 |
+| \(N(orta_i)\), \(N(duranTop_{servis})\), \(N(penaltı_i)\) | `crossing`, `set_piece_taking`, `penalties` | görünür (A.1) | §7.13, §7.15 |
+| \(N(karar_i)\), \(N(soğukkanlılık_i)\), \(N(pozisyon_j)\) | `decision_making`, `composure`, `positioning` | görünür (A.1) | §6.4, §6.5, §7.12, §7.15 |
+| \(N(agresiflik)\) | `aggression` (yalnız görünür alan; ayrı gizli agresiflik YOK, D-07) | görünür (A.1) | §7.11, §8.2 |
+| \(N(çalışkanlık)\), \(N(dayanıklılık)\), \(N(doğalKondisyon_i)\), \(N(sakatlanmaDayanıklılığı_i)\) | `work_rate`, `stamina`, `natural_fitness`, `injury_resistance` | görünür (A.1) | §8.2, §8.6, §10.2 |
+| \(N(disiplin)\), \(N(tutarlılık)\), \(N(hırs_i)\), \(N(baskıDayanımı_i)\), \(N(profesyonellik_i)\), \(N(sakatlıkYatkınlığı_i)\) | `discipline`, `consistency`, `ambition`, `pressure_resilience`, `professionalism`, `injury_proneness` | gizli (A.2) | §4.5, §6.4, §7.11, §8.6, §10.2 |
+| \(N(trait)\) — büyük maç | `big_match_temperament` | gizli (A.2) | §4.5, §8.13 |
+| \(N(kartEğilimi)\) / K7'de \(N(kart\_eğilimi)\) | `card_tendency` (disiplin + mizaçtan türetilir; saklanmaz) | türetilmiş (A.3) | §4.5, §7.11 |
+| \(N(form)\) | `MatchInput` alanı `form` (kalıcı `formHistory`'den türetilir, `VERI_MODELI.md` §9.5) | maç girdisi | §8.10 |
+
+Not: `SOZLUK_ARAYUZ.md` A.1 sonundaki takma ad paragrafı kaleci bileşiğine `handling` ve `distribution` da yazıyor; motorun bağlayıcı ağırlıkları (K2: "belgedeki ağırlıkları koru") yukarıdaki dört bileşendir. `handling` kurtarış **sonrası** ikinci top/tutma olasılığına, `distribution` kalecinin pas/dağıtım aksiyonlarına (§4.4) girer; ikisi de gol olasılığına girmez. Sözlük bu tabloya göre hizalanmalıdır (Paket E).
 
 ## 5. Alan ve konum modeli
 
@@ -689,7 +718,7 @@ Kale çizgisine dik uzaklık \(x\) (m) ve kale merkezinden yatay sapma \(y\) (m)
 
 - \(d=\sqrt{x^2+y^2}\): şut noktasından kale merkezine mesafe, **m**.
 - \(\theta=\left|\operatorname{atan2}\left(7.32\,x,\ x^2+y^2-3.66^2\right)\right|\): kale açıklık açısı, **rad** (kale ağzı 7.32 m; direkler \(y=\pm3.66\)).
-- Örnek: merkezden 16 m → \(\theta=\operatorname{atan2}(117.1,\ 242.6)\approx\mathbf{0.45}\) rad. (Eski metinde ve eleştiride kullanılan 0.22 rad YANLIŞTI; 0.22 rad yaklaşık 30 m merkez şutunun açısıdır.)
+- Örnek: merkezden 16 m → \(\theta=\operatorname{atan2}(117.1,\ 242.6)\approx\mathbf{0.45}\) rad. (**ESKİ/GEÇERSİZ (tarihçe):** eski metinde ve eleştiride 16 m merkez için kullanılan θ = 0.22 rad YANLIŞTI; 0.22 rad yaklaşık 30 m merkez şutunun açısıdır. Güncel değer 0.45 rad, K1.)
 
 **Şut konumu dağılımı** (hızlı model şut noktası örneklemesi ve kalibrasyon için; uzamsal modelde konum sahadan gelir ama aynı dağılıma yakınsaması test edilir):
 
@@ -720,7 +749,7 @@ z_{xG}=a+0.80\ln(\max(\theta,0.08))-0.095d-0.75\,Pressure-0.35\,Blockers+BodyPar
 xG_{ham}=\operatorname{clamp}(\sigma(z_{xG}),0.01,0.85)
 \]
 
-Bu dağılım üzerinde ortalama \(xG_{ham}\)/şut = **0.105**. Sabit tarihçesi: 2.77 (ilk taslak; tipik şuta 0.3–0.44 veriyordu) → 1.00 (ara tohum; Ahmet'in denemesinde ≈ 5 gol/maç üretti) → **0.40** (nihai tohum).
+Bu dağılım üzerinde ortalama \(xG_{ham}\)/şut = **0.105**. Güncel sabit **a = 0.40** (K1). Sabit tarihçesi — **ESKİ/GEÇERSİZ (tarihçe), kullanılmaz:** a = 2.77 (ilk taslak; tipik şuta 0.3–0.44 veriyordu) → a = 1.00 (ara tohum; Ahmet'in denemesinde ≈ 5 gol/maç üretti) → **0.40** (nihai tohum; 29 şut × 0.105 ≈ 3.05 gol, §12.1).
 
 **Referans noktalar** (Pressure 0.3, Blockers 0.2, ek düzeltme yok):
 
@@ -769,7 +798,7 @@ Sağlama (11 m): \(0.40+0.80\ln(0.643)-0.095(11)-0.75(0.3)-0.35(0.2)=0.40-0.354-
 
 ### 7.9 Şut sonucu: tek koşullu şut ağacı (§7.9 + §7.10 birleşik)
 
-Eski taslaktaki iki ayrı formül (\(P_{goal}=xG\cdot FinishAdjustment\) ile "kalan olasılıktan" \(P_{save}\) ve \(P_{block}\); ayrıca §7.10'daki \(P_{save|isabet}\)) farklı paydalara ait oldukları için **kaldırıldı**. Yerine her şut için sırayla çözülen tek ağaç gelir (**bağlayıcı, K2**). Kaleci yalnız gol yolunda, tek yerde (3. düğüm) işler.
+**ESKİ/GEÇERSİZ (tarihçe):** eski taslaktaki iki ayrı formül (\(P_{goal}=xG\cdot FinishAdjustment\) ile "kalan olasılıktan" \(P_{save}\) ve \(P_{block}\); ayrıca §7.10'daki bağımsız \(P_{save|isabet}\) lojiti) farklı paydalara ait oldukları için **kaldırıldı**; motorda kullanılmaz. Yerine her şut için sırayla çözülen tek ağaç gelir (**bağlayıcı, K2**). Kaleci yalnız gol yolunda, tek yerde (3. düğüm) işler.
 
 ```
 şut
@@ -799,11 +828,15 @@ P_{block}=\sigma\big(-1.046+1.6(Blockers-0.23)+0.5(Pressure-0.38)\big)\qquad \te
 P_{isabet}=\sigma\big(-0.163+1.2(N(teknik\_şut_i)-0.5)-0.8(Pressure-0.38)+0.3(z_{xG}-\bar z)\big)\qquad \text{ort. }0.46
 \]
 
+Sözlük anahtarı: \(N(teknik\_şut_i)\) = `shooting` (\(d\le18\) m) / `long_shots` (\(d>18\) m) (§4.6).
+
 **(3) Gol | isabet** (kaleci burada)
 
 \[
 P_{gol|isabet}=\sigma\big(-0.806+1.10(z_{xG}-\bar z)+0.60(N(bitiricilik_i)-0.5)-0.45(N(kaleci\_bileşik_g)-0.5)\big)\qquad \text{ort. }0.309
 \]
+
+Sözlük anahtarı: \(N(bitiricilik_i)\) = `finishing`; \(N(kaleci\_bileşik_g)\) = 0.40·`reflexes` + 0.33·`goalkeeper_positioning` + 0.16·`goalkeeper_agility` + 0.11·`one_on_ones` (§4.6). Kurtarış olasılığı ayrı formül değildir: \(P_{kurtarış|isabet}=1-P_{gol|isabet}\) (ort. 0.691).
 
 | Değişken | Ölçek / tanım |
 |---|---|
@@ -812,7 +845,7 @@ P_{gol|isabet}=\sigma\big(-0.806+1.10(z_{xG}-\bar z)+0.60(N(bitiricilik_i)-0.5)-
 | \(\bar z\) | kalibrasyon şut dağılımındaki ortalama \(z_{xG}\); tohum **≈ −2.5** (ortalama noktanın lojiti −2.44; \(\ln\theta\)'nın dışbükeyliği nedeniyle ortalama biraz daha düşük). Kalibrasyonda ölçülüp sabitlenir |
 | \(N(teknik\_şut_i)\) | N(şut) — \(d\le18\) m; N(uzun şut) — \(d>18\) m; 1–20 → [0,1] |
 | \(N(bitiricilik_i)\) | 1–20 → [0,1] |
-| \(N(kaleci\_bileşik_g)\) | \(0.40N(refleks)+0.33N(kaleciPozisyonu)+0.16N(çeviklik)+0.11N(bireBir)\) (eski §7.10 ağırlıkları 0.85/0.70/0.35/0.25'in toplamı 1'e normalize edilmiş hâli); bire bir şutlarda bire bir ağırlığı 0.30'a çıkar, diğerleri orantılı azalır; kafa vuruşunda hava hâkimiyeti refleksin yarısının yerini alır |
+| \(N(kaleci\_bileşik_g)\) | \(0.40N(refleks)+0.33N(kaleciPozisyonu)+0.16N(çeviklik)+0.11N(bireBir)\) = `reflexes`, `goalkeeper_positioning`, `goalkeeper_agility`, `one_on_ones` (eski §7.10 ağırlıkları 0.85/0.70/0.35/0.25'in toplamı 1'e normalize edilmiş hâli); bire bir şutlarda bire bir ağırlığı 0.30'a çıkar, diğerleri orantılı azalır; kafa vuruşunda hava hâkimiyeti refleksin yarısının yerini alır |
 
 **Soğukkanlılık** ağaçta ayrı terim değildir; şut anındaki etkisi karar sıcaklığı (§6.5) ve gizli "soğukkanlılık eğilimi"nin Pressure cezasını azaltması (§4.5) üzerinden gelir. Çift sayım olmaması için eski FinishAdjustment'taki 0.08 terimi kaldırıldı.
 
@@ -826,7 +859,7 @@ Tüm şutlarda ortalaması **0.105**'tir (= ortalama \(xG_{ham}\)). Gerçek gol 
 
 **Doğrulama (ortalama şut):** \(P(\text{bloksuz})=0.74\); isabet/şut \(=0.74\times0.46=0.34\); gol \| isabet = 0.309 (kurtarış %69); xG/şut \(=0.34\times0.309=0.105\); 29 şut → **3.04 gol**.
 
-**Kaleci etkisinin büyüklüğü:** kaleci bileşiği 8 → 16 (tüm bileşenler birlikte; ΔN = 0.421) → lojitte −0.19 → kurtarış %67.1 → %71.1 (+4.0 puan). Takım başına ≈ 4.95 isabetli şut ile ≈ −0.20 yenen gol/maç ≈ **+33 Elo** (eski taslakta ≈ +120 Elo idi; §12.2 köprüsü ile).
+**Kaleci etkisinin büyüklüğü:** kaleci bileşiği 8 → 16 (tüm bileşenler birlikte; ΔN = 0.421) → lojitte −0.19 → kurtarış %67.1 → %71.1 (+4.0 puan). Takım başına ≈ 4.95 isabetli şut ile ≈ −0.20 yenen gol/maç ≈ **+33 Elo** (K2; §12.2 köprüsü ile). **ESKİ/GEÇERSİZ (tarihçe):** eski taslakta aynı değişim ≈ +120 Elo veriyordu.
 
 **Yıldız şutçu etkisinin büyüklüğü** (§8.14'teki rol bazlı ölçümün sağlaması): takım şutlarının %30'unu (≈ 4.35/maç) kullanan forvette bitiricilik 8 → 16: gol \| isabet 0.309 → 0.364 (+0.055) → ≈ +0.08 gol/maç ≈ +12 Elo; şut 8 → 16: isabet 0.46 → 0.585 → +0.40 isabetli şut ≈ +0.12 gol/maç ≈ +18 Elo. Her ikisi de tek nitelik sınırı (+25 Elo) altında.
 
@@ -834,7 +867,7 @@ Uygulama notları: yerden/yakın şutlarda kaleci pozisyonu, çok yakın şutlar
 
 ### 7.10 Kaleci kurtarışı
 
-Ayrı bir kurtarış formülü **yoktur**; kurtarış §7.9 ağacının 3. düğümünde "isabetli ama gol değil" sonucudur. Raporlanan metrikler ve paydaları:
+Ayrı bir kurtarış formülü **yoktur**; kurtarış §7.9 ağacının 3. düğümünde "isabetli ama gol değil" sonucudur: \(P_{save|isabet}\equiv1-P_{gol|isabet}\) (tanım gereği; bağımsız lojit değildir — eski ayrı \(P_{save|isabet}\) formülü ESKİ/GEÇERSİZ). Raporlanan metrikler ve paydaları:
 
 | Metrik | Tanım | Ortalama hedef |
 |---|---|---:|
@@ -861,10 +894,10 @@ P_{foul}=\sigma(-2.0
 
 | Değişken | Ölçek / tanım |
 |---|---|
-| \(N(agresiflik_j)\) | zihinsel nitelik "agresiflik" 1–20 → [0,1] (gizli agresiflik varsa ikisinin ortalaması) |
+| \(N(agresiflik_j)\) | zihinsel nitelik "agresiflik" 1–20 → [0,1]; sözlük anahtarı `aggression` (ayrı gizli agresiflik alanı yoktur, `SOZLUK_ARAYUZ.md` D-07) |
 | MüdahaleSertliği | [0,1]; takım/oyuncu talimatı: yumuşak 0.2, normal 0.5, sert 0.85 |
 | DriblingÜstünlüğü | [0,1]; o düelloda hücumcunun geçme olasılığı \(P_{beat}\) (§7.5); kontrol düellosunda \(1-P_{control}\) |
-| \(N(disiplin_j)\) | gizli özellik 1–20 → [0,1] |
+| \(N(disiplin_j)\) | gizli özellik 1–20 → [0,1]; sözlük anahtarı `discipline` |
 | HakemTemasToleransı | [0,1] = `referee.contactTolerance` |
 
 Ortalama değerlerle (\(N=0.474\), 0.5, 0.45, 0.474, 0.5): \(z=-2.0+0.356+0.275+0.180-0.332-0.275=-1.80\Rightarrow P_{foul}\approx0.142\). Hedef 23.5 faul/maç için maç başına ≈ **165 faul fırsatı** gerekir (hızlı modelde zincir başına ≈ 0.92 fırsat; tohum).
@@ -883,7 +916,7 @@ P_{sarı|faul}=\sigma\big(-1.85
 | Değişken | Ölçek / tanım |
 |---|---|
 | Tehlike | [0,1]; \(\max\big(V(\text{faul konumu})/0.70,\ \text{açıkGolŞansıKesildi}\big)\); \(V\) = §5.3 xT hücre değeri (en yüksek hücre 0.70), açık gol şansı bayrağı 0/1. Ortalama \(\bar T\approx0.20\) |
-| \(N(kartEğilimi_j)\), \(N(agresiflik_j)\) | 1–20 → [0,1] |
+| \(N(kartEğilimi_j)\), \(N(agresiflik_j)\) | 1–20 → [0,1]; sözlük anahtarları `card_tendency` (A.3 türetilmiş) ve `aggression` |
 | HakemKatılığı | [0,1] = `referee.strictness` |
 | AvantajOynandı | {0,1}; ortalama \(\bar A\approx0.15\) |
 
@@ -1135,7 +1168,7 @@ Uyum katsayısı:
 Chemistry=0.96+0.08\cdot\frac{\overline{relationship}}{100}
 \]
 
-(\(\overline{relationship}\): 0–100.) Aralık **0.96–1.04 (±%4, K4)**; eski 0.92–1.08 (±%8) kaldırıldı. Katsayı karar koordinasyonu, destek mesafesi ve pas alıcısı algısını etkiler; şut becerisini doğrudan artırmaz.
+(\(\overline{relationship}\): 0–100.) Aralık **0.96–1.04 (±%4, K4)**; eski 0.92–1.08 (±%8) **ESKİ/GEÇERSİZ**, kaldırıldı. Katsayı karar koordinasyonu, destek mesafesi ve pas alıcısı algısını etkiler; şut becerisini doğrudan artırmaz.
 
 Moral ve takım güveni (moral, confidence: 0–100):
 
@@ -1153,7 +1186,7 @@ Form 1–20 aralığında verilir:
 FormFactor=0.96+0.08N(form)
 \]
 
-Sonuç **0.96–1.04 (±%4)**; eski 0.94–1.06 (±%6) ve diğer belgelerdeki ±%3–5 bu tek değere indirildi. Form, maç içi uygulama ve karar gürültüsünü hafif etkiler; tek başına oyuncunun gerçek yeteneğinin yerine geçmez.
+Sonuç **0.96–1.04 (±%4)**; eski 0.94–1.06 (±%6; **ESKİ/GEÇERSİZ**) ve diğer belgelerdeki ±%3–5 bu tek değere indirildi. Form, maç içi uygulama ve karar gürültüsünü hafif etkiler; tek başına oyuncunun gerçek yeteneğinin yerine geçmez.
 
 ### 8.11 Ev avantajı ve seyirci
 
@@ -1451,6 +1484,23 @@ Hızlı model, 90 dakikayı 10–20 saniyelik karar aralıklarına veya sahiplik
 
 Model zamanın her fizik adımını hesaplamaz. Konumlar bölge/rol merkezleri ve gürültüyle temsil edilir. Kullanıcı maçı izlemiyorsa yeterli ayrıntıda olay akışı üretir.
 
+**Başlangıç olay profili (KARARLAR K7; maç başına iki takım toplamı; her satır kalibrasyon tohumudur, ölçülmüş değildir):**
+
+| Ölçü | Başlangıç | Bağlantı |
+|---|---:|---|
+| Etkin oyun süresi (top oyunda) | 55 dk | — |
+| Sahiplik zinciri | ≈ 180 (takım başına ≈ 90) | ort. 4.1 aksiyon/zincir |
+| Şut/zincir | ≈ 0.16 → **29 şut** | §7.8 şut konumu, §7.9 ağaç → 29 × 0.105 ≈ 3.05 gol (§12.1) |
+| Korner | ≈ 9.6 (korner/şut ≈ 0.33; blok ve isabetsizlerden) | §7.13 |
+| Faul | ≈ 23.5 (≈ 165 faul fırsatı) | §7.11 |
+| Sarı kart | ≈ 3.5 (0.149/faul) | §7.11 K7 lojiti |
+| Kırmızı kart | ≈ 0.07 | §7.11 |
+| Ofsayt | ≈ 3.8 | §7.12 |
+| Penaltı | ≈ 0.28 | §7.15, §12.9 |
+| Maç içi sakatlık | ≈ 0.06 / takım-maç | §10.2 |
+| Değişiklik | ≈ 4.5 / takım | §10.4 |
+| PerformansVaryansı | \(\sigma_\epsilon=0.08(1.25-0.50N(tutarlılık))\) → 0.10…0.06 | §4.5 |
+
 **Performans hedefi:** bir maç için **<2 ms** hedefi; hedef donanımda, sıcak derleme/ısınma sonrası p50. p95 hedefi <5 ms. Bu hedef ölçümle doğrulanır ve cihaz sınıfına göre raporlanır.
 
 ### 11.2 Uzamsal model
@@ -1508,39 +1558,57 @@ Tutarlılık, iki modelin tek tek aynı maç olaylarını üretmesi anlamına ge
 
 ### 12.1 Hedef tablo
 
-Aşağıdaki hedefler iki takım toplamı ve 90 dakika içindir. Lig profili düşük, orta veya yüksek skorlu ayardan seçilir.
+Aşağıdaki hedefler iki takım toplamı ve 90 dakika içindir. Lig profili düşük, orta veya yüksek skorlu ayardan seçilir; V0.1 varsayılanı **orta**dır. Toleranslar §12.5 (K3 tek tablo).
 
-| Lig profili | Gol/maç | Şut/maç | İsabetli şut | İsabet % | Korner | Faul | Sarı kart | Ev gal. | Beraberlik | Dep. gal. |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Düşük skorlu | 2.75 | 27.6 | 8.7 | %31.5 | 9.6 | 23.4 | 4.3 | %43 | %28 | %28 |
-| Orta | 3.00 | 29.0 | 9.9 | %34.0 | 9.2–9.9 | 22–25 | 3.3–3.7 | %45–48 | %18–23 | %34 |
-| Yüksek skorlu | 3.44 | 30.8 | 10.6 | %34.4 | 10.4 | 21.8 | 3.8 | %49 | %23 | %28 |
+| Lig profili | Gol/maç | Şut/maç | xG/şut | İsabetli şut | İsabet % | Korner | Faul | Sarı kart | Ev gal. | Beraberlik | Dep. gal. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Düşük skorlu | 2.75 | 27.6 | ≈ 0.100 | 8.7 | %31.5 | 9.6 | 23.4 | 4.3 | %43 | %28 | %28 |
+| **Orta (V0.1 varsayılanı)** | **≈ 3.05** (= 29 × 0.105) | **29.0** | **0.105** | 9.9 | %34.0 | 9.2–9.9 | 22–25 | 3.3–3.7 | %45–48 | %18–23 | %34 |
+| Yüksek skorlu | 3.44 | 30.8 | ≈ 0.112 | 10.6 | %34.4 | 10.4 | 21.8 | 3.8 | %49 | %23 | %28 |
+
+- **Orta profil türetimi (K1/K2/K7):** hızlı model 180 zincir × 0.16 şut/zincir ≈ **29 şut**; §7.9 ağacında ortalama şut için \(0.74\times0.46\times0.309=0.105\) xG/şut; \(29\times0.105=3.045\approx\) **3.05 gol/maç** (KARARLAR K2 yuvarlamasıyla 3.04). İsabetli şut \(29\times0.34\approx9.9\); kurtarış oranı ≈ %69. Gerçek dünya örneklemindeki 3.0 ve K3 skor modelindeki \(\lambda_{ev}+\lambda_{dep}=2.95\) bu hedefin kabul bandı (±0.10 → 2.95–3.15) içindedir; üçü aynı hedefi gösterir.
+- Düşük/yüksek skorlu profillerin xG/şut değeri gol/şut oranından türetilmiş başlangıç değeridir (2.75/27.6 ≈ 0.100; 3.44/30.8 ≈ 0.112); bu profillere geçişte \(a\) (K1) aynı hedefe göre yeniden ayarlanır, şut ağacı sabitleri değişmez.
+- **ESKİ/GEÇERSİZ (tarihçe):** önceki sürümde orta profil motor hedefi "3.00 gol/maç" idi ve K1/K2 ağacına bağlanmamıştı. `DENETIM_2.md`'nin andığı "0.34" değeri **isabet/şut** oranıdır, xG/şut değildir (0.34 xG/şut × 29 şut ≈ 9.9 gol ederdi); xG/şut hedefi yalnız 0.105'tir.
 
 Ek hedefler:
 
 | Ölçü | Hedef |
 |---|---:|
-| Ev sahibi gol farkı avantajı | yaklaşık +0.3 gol/maç |
-| Ortalama xG farkı ile gol farkı | ±0.2 |
-| Ortalama xG/şut | 0.10–0.11 |
-| Kırmızı kart | 0.03–0.20 / maç |
+| Ev sahibi gol farkı avantajı | ≈ +0.3 gol/maç (h = 0.20, §8.11) |
+| Ortalama xG farkı ile gol farkı | ±0.2 gol/maç |
+| Ortalama xG/şut (orta) | 0.105 (gerçek dünya bandı 0.10–0.11) |
+| İsabet/şut; gol/isabetli şut; blok/şut | 0.34; 0.309 (kurtarış ≈ %69); 0.26 (K2) |
+| Kırmızı kart | 0.03–0.20 / maç (başlangıç profili 0.07, K7) |
 | Beraberlik oranı | %18–28 |
-| Gol dağılımı | Poisson’a yakın, hafif aşırı dağılım |
-| Çok düşük güçlü takımın galibiyet payı | sıfır değil; güç farkına rağmen anlamlı sürpriz payı |
+| Gol dağılımı | negatif binom (gamma-karışımlı Poisson, σ_m = 0.30, k ≈ 11.1); isteğe bağlı Dixon–Coles ρ = −0.05 (K3) |
+| Güç farkıyla sonuç | §12.2 tek tablo (Elo 400'de zayıf takım galibiyeti %5–10; sıfır değil ama nadir) |
 
-Bu değerler tek sezon/örneklem hedefidir; kesin evrensel futbol sabitleri değildir.
+Bu değerler tek sezon/örneklem hedefidir; kesin evrensel futbol sabitleri değildir. K11 gereği gol ortalaması oyunu "kolaylaştırmak" için yükseltilmez.
 
 ### 12.2 Güç farkı hedefi
 
-Takım gücü farkı Elo ölçeğinde ölçülür. 200 puan fark için başlangıç beklentisi:
+**Nitelik → Elo köprüsü (K3, bağlayıcı).** Takım gücü \(G=\sum_i w_i\cdot RolEtkinYetenek_i\) (11 oyuncu, pozisyon ağırlıkları toplamı 1; 0–100 ölçek; 1 nitelik puanı = 5 yetenek puanı); **1 G puanı ≈ 12 Elo**. Elo farkı ΔE (güçlü − zayıf, birimsiz Elo puanı) beklenen gol oranına şöyle bağlanır:
 
-| Sonuç | Yaklaşık olasılık |
-|---|---:|
-| Güçlü takım galibiyeti | %64–70 |
-| Beraberlik | %17–23 |
-| Zayıf takım galibiyeti | %12–17 |
+\[
+\ln(\lambda_{ev}/\lambda_{dep})=0.0045\,\Delta E+h,\qquad \lambda_{ev}+\lambda_{dep}=2.95\ (\text{orta; lige göre }2.75\text{–}3.44),\qquad h=0.20\ (§8.11)
+\]
 
-Deplasman/ev etkisi ayrıca uygulanır. Elo farkı, gol farkına doğrudan eşitlenmez; oyuncu ve taktik kalitesi şut kalitesi/şans sayısı üzerinden sonuca yansır.
+Gol sayısı negatif binomdur (maç-takım gamma çarpanı σ_m = 0.30, k ≈ 11.1; isteğe bağlı Dixon–Coles ρ = −0.05). Bu köprü kalibrasyonun **hedef** modelidir: motor golü bu formülden çekmez; oyuncu ve taktik kalitesi şut sayısı ve §7.9 ağacı üzerinden sonuca yansır ve hızlı model zinciri bu dağılımı üretecek şekilde kalibre edilir. Sınırlar: tek niteliğin 8 → 16 olması ≤ +25 Elo (uyarı +40); bir oyuncunun tüm rol nitelikleri 8 → 16: saha ≤ +45, kaleci ≤ +50 Elo (§8.14).
+
+**Güç farkı → sonuç tablosu (TEK tablo; `TEST_PLANI.md` §6.6 ile aynı; K3/K11).** Nötr saha (h = 0), orta profil, ΔE satırı başına 20 000 maç (oran standart hatası ≈ 0.35 puan).
+
+| ΔE | Güçlü galibiyet | Beraberlik | Zayıf galibiyet | S bandı (W/D/L'den, S = G + B/2) | K3'te yazılı S | Klasik Elo S | Kabul (otomatik kalibrasyon) | Alarm (regresyon) |
+|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 0 | %38 | %25 | %38 | 0.50 | 0.50 | 0.50 | her oran ±2.5 puan; S 0.48–0.52 | her oran ±5 puan dışı; S < 0.46 veya > 0.54 |
+| 100 | %50 | %24 | %27 | **0.62** | 0.62 | 0.64 | her oran ±2.5 puan; S 0.60–0.64 | her oran ±5 puan dışı; S < 0.58 veya > 0.66 |
+| 200 | **%60–63** | %20–21 | %17–19 | 0.705–0.73 | 0.73–0.76 | 0.76 | aralık uçlarına ±2.5 puan; S 0.685–0.75 | aralık uçlarına ±5 puan dışı; S < 0.665 veya > 0.77 |
+| 400 | %78–82 | %13–15 | **%5–10 hedef kuyruk** (denemelerde %5–7) | 0.855–0.885 | **0.85–0.87** | 0.91 | zayıf galibiyeti **%4–10**; güçlü/beraberlik ±2.5 puan; S 0.835–0.905 | zayıf galibiyeti **< %4 veya > %10** (tek bant: kabul dışı = alarm); güçlü/beraberlik ±5 puan dışı; S < 0.815 veya > 0.925 |
+
+- **400'de klasik Elo'dan (0.91) sapmanın gerekçesi (bilinçli kalibrasyon tercihi, K11):** futbolda gol az ve maç başına varyans yüksektir; tek maçta 1–2 golle sonuç değişir, beraberlik %13–15 düzeyinde kalır. Klasik Elo eğrisi (\(S=1/(1+10^{-\Delta E/400})\)) satranç gibi düşük varyanslı oyunlar için kalibre edilmiştir. Bizim skor modelimiz negatif binom (gamma-karışımlı Poisson) olduğundan güçlü takımın kötü günü (gamma çarpanı < 1) ve zayıf takımın iyi günü kuyruğu kalınlaştırır; bu yüzden aynı ΔE'de S klasik değerin altında kalır (400 → 0.85–0.87). Bu, "en güçlü en zayıfa nadiren yenilir" ilkesini korur: zayıf takım ≈ 10–20 maçta bir kazanır, hiçbir zaman sıfır değildir. 100'de S = 0.62 (klasik 0.64) de aynı nedenle hafif aşağıdadır.
+- **Zayıf galibiyet sınırı (ΔE = 400, K11):** kabul %4–10, bunun dışı doğrudan alarmdır (tek bant; ayrı uyarı bölgesi yok). %4'ün altı "sürpriz sıfırlanıyor", %10'un üstü "güç farkı etkisiz" demektir. Eski gevşek alt/üst alarm sınırları kaldırıldı.
+- **S eşiği tek kuralı (`TEST_PLANI.md` §6.6):** satırın W/D/L bantlarından toplamı %100 olan (G, B, Z) üçlüleri için S = G + B/2 hesaplanır; [en küçük, en büyük] = S bandı; kabul = bant ± 0.02, alarm = bant ± 0.04 dışı. 200: (60, 21, 19) → 0.705, (63, 20, 17) → 0.73; 400: (78, 15, 7) → 0.855, (82, 13, 5) → 0.885. K3'te yazılı S (200: 0.73–0.76; 400: 0.85–0.87) bilgi sütunudur: 0.76 saf Poisson/klasik Elo değeridir ve negatif binom W/D/L bantlarıyla (G %60–63) üretilemez; eşik her zaman türetilmiş banttır. Klasik Elo'ya yaklaşma (400'de S ≈ 0.91) kabul üst ucunun (0.905) dışında kalır ve Z < %4 alarmıyla birlikte görünür.
+- Eşit güç + ev avantajı (ΔE = 0, h = 0.20): ev ≈ %45, beraberlik ≈ %24, deplasman ≈ %30 (bantlar ev 43–49, ber 18–28, dep 28–34). Ev sahibi güçlü/zayıf varyantları aynı köprüyle (ΔE ± 45 Elo eşdeğeri) koşulur.
+- **ESKİ/GEÇERSİZ (tarihçe):** önceki "200 puan → güçlü %64–70, beraberlik %17–23, zayıf %12–17" tablosu kaldırıldı; yerine yukarıdaki tablo geçer.
 
 ### 12.3 Kalibre edilecek parametre grupları
 
@@ -1585,23 +1653,27 @@ Loss=\sum_k w_k
 
 Karmaşıklık cezası \(\lambda\), tek bir metriği iyileştirmek için uç parametreler kullanmayı engeller. Parametre arama yöntemi koordinat inişi veya sınırlı rastgele arama olabilir; bu bir motor kodu şartı değildir.
 
-### 12.5 Başlangıç toleransları
+### 12.5 Kalibrasyon toleransları (KARARLAR K3 tek tablo)
 
-| Metrik | Tolerans |
-|---|---:|
-| Gol/maç | ±0.10 |
-| Şut/maç | ±1.0 |
-| İsabetli şut | ±0.5 |
-| İsabet oranı | ±2 yüzde puanı |
-| Korner | ±0.6 |
-| Faul | ±1.5 |
-| Sarı kart | ±0.35 |
-| Ev galibiyeti | ±2.5 yüzde puanı |
-| Beraberlik | ±2.5 yüzde puanı |
-| Deplasman galibiyeti | ±2.5 yüzde puanı |
-| xG/şut | ±0.01 |
-| Elo 200 güçlü takım galibiyeti | ±4 yüzde puanı |
-| Ev gol farkı | ±0.10 gol |
+İki düzey: **kabul** = otomatik kalibrasyonun (§12.4) parametre setini aday sayması için gereken bant (§12.4 Loss formülündeki \(Tolerance_k\)); **alarm** = birleştirilmiş sürümde regresyon alarmı. Kabul dışı/alarm içi → CI uyarısı; alarm dışı → hata. Bu tablo `TEST_PLANI.md` §6.1–§6.3 ile aynıdır; hedefler §12.1.
+
+| Metrik | Kabul ± | Alarm ± | Kaynak |
+|---|---:|---:|---|
+| Gol/maç | 0.10 | 0.25 | K3 |
+| Şut/maç | 1.5 | 3.0 | K3 |
+| İsabet oranı | 1.5 puan | 3.0 puan | K3 |
+| Korner | 0.7 | 1.5 | K3 |
+| Faul | 1.5 | 3.0 | K3 |
+| Sarı kart | 0.4 | 0.8 | K3 |
+| Ev galibiyeti | 2.5 puan | 5.0 puan | K3 |
+| Beraberlik, deplasman galibiyeti | 2.5 puan | 5.0 puan | K3 ev toleransı (üç oran bağlı; `TEST_PLANI.md` §6.2) |
+| İsabetli şut | 0.7 | 1.4 | türetilmiş: şut ve isabet oranı toleranslarının karesel toplamı (`TEST_PLANI.md` §6.2) |
+| xG/şut | 0.005 | 0.01 | K1 (`TEST_PLANI.md` §6.3) |
+| Ev gol farkı | 0.10 gol | 0.20 gol | K3 (`TEST_PLANI.md` §6.3) |
+| Güç farkı sonuçları (Elo 0/100/200/400) | §12.2 tablosu | §12.2 tablosu | K3/K11 |
+| Gol kalıbı | — | §12.7 tek tanım | K3 |
+
+Aralık olarak verilen hedeflerde (ör. korner 9.2–9.9) tolerans aralığın uçlarına uygulanır. **ESKİ/GEÇERSİZ (tarihçe):** önceki tek sütunlu tablo (şut ±1.0, isabetli şut ±0.5, isabet ±2 puan, korner ±0.6, sarı ±0.35, xG/şut ±0.01 kabul, Elo 200 ±4 puan) kaldırıldı.
 
 ### 12.6 Regresyon testleri
 
@@ -1643,7 +1715,15 @@ Goller aşağıdaki kategorilere ayrılır:
 | 18–24 m | Ceza alanı dışı |
 | 24 m+ | Uzak şut |
 
-Aynı kategori aşırı sık tekrarlanıyorsa motorun çeşitlilik sorunu vardır. Başlangıç uyarı kuralı: 10.000 maçlık örneklemde tek gol kategorisi tüm gollerin %45’inden fazlasını oluşturursa inceleme başlatılır. Bu eşik hedef değil, regresyon alarmıdır.
+Aynı kategori veya aynı bölge kalıbı aşırı sık tekrarlanıyorsa motorun çeşitlilik sorunu vardır.
+
+**Gol kalıbı alarmı — TEK tanım (KARARLAR K3; `TEST_PLANI.md` §6.3 ile aynı metin).** Örneklem: lig tipi başına ≥ 10 000 maç (≈ 30 000 gol).
+
+- **(a) Tür payı alarmı:** her gol tam olarak bir gol türü bölmesine atanır: `acik_oyun`, `duran_top` (korner + serbest vuruş + taç sonrası), `kontra`, `penalti`, `uzaktan` (d ≥ 18 m), `hava_topu`, `hizli_gecis` (top kazanımından ≤ 10 sn, kontra dışı). Herhangi bir bölmenin tüm goller içindeki payı **≥ %45** → alarm.
+- **(b) Bölge kalıbı alarmı:** her gol için (zincir başlangıç bölgesi → bitiriş bölgesi) çifti §5.2 ızgarasından kaydedilir; tek bir çiftin tüm goller içindeki payı **≥ %15** → alarm.
+- (a) ve (b) ayrı ölçütlerdir; biri diğerinin yerine geçmez. Yukarıdaki 11 ayrıntılı kategori raporlama için korunur, alarm hesabında 7 bölmeye toplanır.
+- Alarm hedef değil regresyon alarmıdır: tetiklenirse CI uyarı verir, golden-seed kapısı birleştirmeyi durdurur.
+- **ESKİ/GEÇERSİZ (tarihçe):** önceki "tek gol kategorisi tüm gollerin %45'inden fazlası" kuralı yalnız (a)'nın eksik biçimiydi.
 
 ### 12.8 Çeşitlilik metrikleri
 
@@ -1664,6 +1744,12 @@ H(X)=-\sum_i p_i\log(p_i)
 \]
 
 Aşırı çeşitlilik de sorun olabilir: her sonuç eşit dağılıyorsa futbol mantığı kaybolur. Metrikler yalnız tek başına optimize edilmez; gerçekçilik hedefleriyle birlikte yorumlanır.
+
+### 12.9 Penaltının gol hedefindeki payı (AÇIK KONU — KARARLAR'a öneri)
+
+§7.8 ve §7.10 bu bölüme atıf yapar. Penaltı şut ağacına girmez (sabit xG 0.76, §7.15) ama şut/isabetli şut/gol sayımına girer. K2'nin "29 şut → 3.04 gol" sağlaması 29 şutun tamamını ağaçtan geçirir. Penaltı ayrıca eklenirse: ağaç şutu \(28.72\times0.105\approx3.02\) + penaltı \(0.28\times0.76\approx0.21\) → **≈ 3.23 gol/maç**; bu, orta profil kabul bandının (3.05 ± 0.10) dışındadır.
+
+Kalibrasyon kuralı (KARARLAR'da teyit edilene kadar geçerli başlangıç): **toplam gol hedefi 3.05 ± 0.10 sabittir** (K11: gol artırılmaz). Penaltılar dahil raporlanan ortalama xG/şut 0.105 tutulur; bunun için penaltı dışı ağaç ortalaması \((3.05-0.21)/28.72\approx0.099\) olmalıdır. Ağaçta \(z_{xG}\) yalnız \(z_{xG}-\bar z\) olarak girdiğinden \(a\)'yı kaydırmak gol olasılığını değiştirmez; ayar **gol | isabet sabitinde** yapılır: \(0.74\times0.46\times p=0.099\Rightarrow p\approx0.291\), sabit −0.806 → ≈ **−0.89** (kurtarış %69 → ≈ %71; hedef ~%70 içinde). \(a\) ise raporlanan xG'nin ağaçla tutarlı kalması için aynı turda yeniden ölçülür; nitelik katsayıları (1.2, 0.60, 0.45) değişmez. Bu öneri `DUZELTME_KAYDI_MAC.md`'de KARARLAR K1/K2'ye eklenmek üzere işaretlidir.
 
 ## 13. Performans bütçesi ve veri yapıları
 
@@ -1790,14 +1876,23 @@ Test, çok sayıda sabit seed üzerinde ortalama sonuç farkını karşılaştı
 | PPDA orta blok | 10–14 | Takım ortalaması |
 | PPDA yüksek pres | 7–10 | Takım ortalaması |
 | Karşı pres penceresi | 6 saniye | 5–8 saniye denenebilir |
-| Ev avantajı | +0.3 gol/maç | Toplu sonuç hedefi |
-| Penaltı xG | 0.76 | Başlangıç |
-| Oyuncu uyum çarpanı | 0.92–1.08 | Sınırlı etki |
-| Moral/güven etkisi | 0.90–1.10 | Sınırlı etki |
-| Form etkisi | 0.94–1.06 | Sınırlı etki |
+| Ev avantajı | h = 0.20 (≈ +0.3 gol/maç ≈ +45 Elo) | Tek tanım §8.11 (K3) |
+| Orta profil gol hedefi | 29 şut × 0.105 xG/şut ≈ **3.05 gol/maç** | §12.1 (K1/K2/K7); kabul ±0.10, alarm ±0.25 |
+| xG lojiti sabiti | a = 0.40 | §7.8 (K1); (a, 0.80, 0.095) birlikte ayarlanır |
+| Şut ağacı oranları | blok 0.26; isabet/şut 0.34; gol/isabet 0.309 | §7.9 (K2) |
+| Penaltı xG | 0.76 | Başlangıç; gol hedefindeki payı §12.9 |
+| Oyuncu uyum/kimya çarpanı | **0.96–1.04 (±%4)** | §8.9 (K4) |
+| Moral/güven etkisi | **0.96–1.04 (±%4)** | §8.9 (K4) |
+| Form etkisi | **0.96–1.04 (±%4)** | §8.10 (K4) |
+| Birleşik bağlam çarpanı tavanı | 0.90–1.10 | §8.13 (K4) |
+| Elo köprüsü | ln(λ_ev/λ_dep) = 0.0045·ΔE + h; λ toplamı 2.95; negatif binom σ_m = 0.30 | §12.2 (K3) |
+| Elo 400 zayıf takım galibiyeti | %5–10 (kabul %4–10, dışı alarm; S bandı 0.855–0.885, K3 yazılı 0.85–0.87) | §12.2 tek tablo (K11) |
+| Toleranslar | kabul/alarm iki düzey | §12.5 (K3 tek tablo) |
 | Geç şut/aksiyon baskısı | 75. dakika sonrası | Maç durumuna bağlı |
 | Kalibrasyon örneği | 50.000 maç/tur | Büyük örneklem hedefi |
-| Aynı gol türü alarmı | >%45 | 10.000 maçlık örneklem |
+| Gol kalıbı alarmı | (a) gol türü payı ≥ %45 **veya** (b) tek (başlangıç → bitiriş bölgesi) kalıbı ≥ %15 | §12.7 tek tanım (K3); lig tipi başına ≥ 10 000 maç |
+
+**ESKİ/GEÇERSİZ (tarihçe):** bu tablonun önceki sürümündeki uyum 0.92–1.08 (±%8), moral 0.90–1.10, form 0.94–1.06 (±%6) ve "aynı gol türü alarmı >%45" satırları kaldırıldı.
 
 ## 16. Tasarım kararlarının gerekçesi
 

@@ -132,7 +132,7 @@
 | Sezon sonu | 35–38 | Ödüller, değerlendirme, sözleşme bitişleri, emeklilikler (T, bölüm 2) |
 | Tatil | 39–46 | Akademi alımı (yeni nesil), yaşlanma işlemi, bütçe yılı kapanışı; antrenman gelişimi işlemez |
 
-V0.1 lig yapısı (kanonik): **Birlik Ligi = 12 kulüp, Kıyı Ligi = 12 kulüp, çift devre = 22 lig maçı/kulüp, 1 ulusal kupa** → bir kulüp sezonda 22 lig + 0–4 kupa + 3–5 hazırlık maçı oynar. Diğer belgeler bu takvime atıf yapar (`DUNYA.md`, `TASARIM_KULUP.md` L, `YOL_HARITASI.md`). V0.1 ölçeği (KARARLAR K8): 24 kulüp (12+12), tek etkin ülke, kadro 20–24 (ort. 22) → ≈ 528 kulüp oyuncusu + ≈ 60 serbest/akademi havuzu = **≈ 600 oyuncu kaydı (540–640)**; sezonda lig 24×22/2 = 264 maç + kupa ≈ 23 maç.
+V0.1 lig yapısı (kanonik): **Birlik Ligi = 12 kulüp, Kıyı Ligi = 12 kulüp, çift devre = 22 lig maçı/kulüp, 1 ulusal kupa** → bir kulüp sezonda 22 lig + 1–5 kupa (24 takım, 32'lik tablo, 8 bay; bay alan kulüp 1–4, diğerleri 1–5 maç; toplam 8+8+4+2+1 = 23 kupa maçı) + 3–5 hazırlık maçı oynar. **Bu tablo kanonik V0.1 takvimidir**; diğer belgeler buna atıf yapar (`DUNYA.md` §2.1/§3/§5.1, `TASARIM_KULUP.md` §0 ve L3/L6, `YOL_HARITASI.md`). V0.1 ölçeği (KARARLAR K8): 24 kulüp (12+12), tek etkin ülke, 22 lig haftası, kadro **V0.1: 20–24 (ort. 22); V0.3+: 23–28** (kural kaynağı `DUNYA.md` §3/§6.1) → ≈ 528 kulüp oyuncusu + ≈ 60 serbest/akademi havuzu = **≈ 600 oyuncu kaydı (540–640)**; sezonda lig 24×22/2 = 264 maç + kupa ≈ 23 maç.
 
 **Gelişim takvimi (KARARLAR K9):** Sezon 46 haftalık bir takvim çerçevesidir; **antrenman gelişimi yalnız 1–38. haftalarda (38 aktif hafta) işler**, 39–46 tatildir (gelişim 0; yaşlanma/düşüş sezon sonunda tek seferde uygulanır). Yıllık gelişim hedefleri korunmuş, haftalık gelişim katsayıları ×(46/38) = **×1.21** ölçeklenmiştir (G.3.2–G.3.4). Ölçekleme yalnız oyuncu gelişimi katsayılarına (GY, rol, pozisyon öğrenme) uygulanır; taktik tanışıklık ve kondisyon gibi sezon içi hedefleri hafta/maç cinsinden tanımlı büyüklükler değişmez.
 
@@ -194,7 +194,7 @@ Ana Pano (Gelen Kutusu + Takvim + "Devam")
 # 7. Sistemler A–J
 
 Her sistem aynı şablonu kullanır: **Amaç · Oyuncunun kararları · Hesaplanan sonuçlar · Diğer sistemlerle bağ · Ekranlar · V0.1 kapsamı · Riskler.**
-V0.1 = ilk oynanabilir sürüm (2 lig, 24 kulüp, 480–576 kulüp oyuncusu + ~60 serbest havuz; kapsamın nihai hâli `YOL_HARITASI.md`).
+V0.1 = ilk oynanabilir sürüm (tek etkin ülke, 2 lig, 24 kulüp (12+12), 22 lig haftası, kadro 20–24 (ort. 22) → 480–576 kulüp oyuncusu + ≈ 60 serbest/akademi havuzu = ≈ 600 oyuncu kaydı (540–640); KARARLAR K8). Kapsamın nihai hâli `YOL_HARITASI.md` §2; sürüm numaraları (V0.2, V0.3 …) `YOL_HARITASI.md` §4'e tabidir, bu belgedeki sonraki sürüm etiketleri geçicidir.
 
 ---
 
@@ -409,7 +409,8 @@ Aynı anda en fazla 5 açık söz (angarya ve istismar sınırı).
 
 | Kural | Değer |
 |---|---|
-| A kadro kaydı | En fazla 25 oyuncu (21 yaş altı sınırsız ek) |
+| Kadro büyüklüğü (üretim) | **V0.1: 20–24 oyuncu (ort. 22); V0.3+: 23–28** (tek kural, `DUNYA.md` §3/§6.1; KARARLAR K8) |
+| A kadro kaydı | V0.1: en fazla 25 oyuncu (21 yaş altı sınırsız ek); V0.3+ tavanı ülke kuralıdır (ör. Tazhiren 25, `DUNYA.md` §2.7) |
 | Kulüp yetiştirmesi kotası | Kayıtlı 25'in en az 4'ü (3 sezon kulüpte 15–21 yaş) |
 | Yabancı sınırı | Ülkeye göre (`DUNYA.md`); V0.1: maç kadrosunda en fazla 6 |
 | Kayıt değişikliği | Yalnız transfer pencerelerinde |
@@ -1063,7 +1064,7 @@ Maçı **görsel olarak izlenebilir** ve **müdahale edilebilir** yapmak: oyuncu
 | Oyuncu izleri (son 5 sn koşu çizgisi), pas okları | Var |
 | Isı haritası katmanı (canlı, oyuncu veya takım) | Yarım |
 | Son 15 sn tekrar (durum tamponundan) | Var |
-| İzometrik görünüm | Yok (V0.3) |
+| İzometrik görünüm | Yok (V0.3 **[SÜRÜM ÇELİŞKİSİ]**: `YOL_HARITASI.md` §4'te V0.3 kıta turnuvası sürümüdür, izometrik görünüm hiçbir sürüme atanmamış; numara orada kesinleşir) |
 
 Görsel dil: oyuncular forma renginde numaralı daireler (prosedürel renkler, `TELIF.md`), top beyaz; topu tutan oyuncu halka ile; seçili oyuncu adı ve kondisyon çubuğu. Renk körlüğü için desenli forma seçeneği.
 Performans hedefi: 60 fps çizim; simülasyon sabit adımlı ve çizimden bağımsız (`MIMARI.md`).
@@ -1154,7 +1155,7 @@ Maç öncesi (rakip özeti, kadro, taktik, hava/zemin), 2D maç (saha + alt şer
 | G Antrenman | Program, 8 seans tipi, gelişim (38 aktif hafta), yaş eğrisi, şablon | Antrenör kategorileri (4) | Rol eğitimi, pozisyon öğrenme (V0.2), monotonluk |
 | H Kondisyon | Kondisyon, form, ACWR, sakatlık, kart | Zihinsel yorgunluk | Ameliyat, ağrı kesici |
 | I Kimya | Moral, uyum, gizli özellikler | İkili kimya | Klik ağı, ilişki olayları |
-| J Maç UX | 2D (hızlı olay modeli + olay konumları), hızlar, değişiklik/slot komutu, istatistik, günlük | Neden raporu, ısı haritası (maç sonu) | Kenar talimatı, analist (V0.2), izometrik (V0.3), ses |
+| J Maç UX | 2D (hızlı olay modeli + olay konumları), hızlar, değişiklik/slot komutu, istatistik, günlük | Neden raporu, ısı haritası (maç sonu) | Kenar talimatı, analist (V0.2), izometrik (V0.3 **[SÜRÜM ÇELİŞKİSİ]**, bkz. J.3 görünüm tablosu), ses |
 
 ---
 
@@ -1172,7 +1173,9 @@ Maç öncesi (rakip özeti, kadro, taktik, hava/zemin), 2D maç (saha + alt şer
 | T8 | Hiçbir taktik ön ayarının eşit kadroda avantajı | ≤ +0.25 puan/maç |
 | T9 | Moral uçları arası beklenen gol farkı | ≤ 0.35/maç |
 | T10 | Küçük kulübün 12 sezonda üst lig şampiyonluğu (iyi bot TD) | ≥ %5 |
-| T11 | Maç istatistikleri (gol, şut, kart, ev avantajı) | `MAC_MOTORU.md` kalibrasyon tablosu |
+| T11 | Maç istatistikleri (gol, şut, kart, ev avantajı) | `MAC_MOTORU.md` kalibrasyon tablosu; lig ortalaması ≈ 3 gol/maç (2.75–3.44, varsayılan 2.95–3.05; ülke değerleri `DUNYA.md` §2.9); gol sayısı oyunu kolaylaştırmak için artırılmaz (K11) |
+| T12 | Güç farkı → sonuç (KARARLAR K3/K11) | Nötr saha Elo +200: güçlü %60–63 galibiyet; Elo +400: güçlü %78–82, **zayıfın galibiyeti %5–10** (kabul %4–10). Tek bant tablosu `MAC_MOTORU.md` §12 = `TEST_PLANI.md` §6.6 |
+| T13 | Taktik/uyum etkisi (K11) | İyi taktik/uyum ≈ +0.15–0.30 gol farkı/maç; kötü uyum aynı büyüklükte negatif (T8 ön ayar sınırıyla birlikte: tek ön ayar baskın değil, ama doğru seçim ölçülebilir fark yaratır) |
 
 Test altyapısı ve sıklığı `YOL_HARITASI.md` ve `MIMARI.md`'de.
 

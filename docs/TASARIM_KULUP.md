@@ -13,7 +13,7 @@
 |---|---|---|
 | Para birimi | **kr** (kurgusal "kredi"); M = milyon, B = milyar | Ülkeye göre **fiyat endeksi E** (0.6–1.5) tüm fiyat ve maaşları ölçekler |
 | Zaman adımı | Simülasyon **gün** bazlı, ekonomi **haftalık** biriktirir, **aylık** kapanış yapar | Maaşlar ayda bir ödenir (12 ödeme) |
-| Sezon takvimi | Temmuz hazırlık → Ağustos–Mayıs resmi maçlar → Haziran ara/transfer | Ülke takvimi `DUNYA.md`'de farklı olabilir (ör. yaz ligi) |
+| Sezon takvimi | **Kanonik V0.1 takvimi `TASARIM.md` §4.4**: 46 haftalık çerçeve = hazırlık 1–5 (yaz penceresi 1–9), lig 1. yarı 6–16, kış arası 17–19 (kış penceresi 17–20), lig 2. yarı 20–30 (toplam 22 lig haftası), kupa finali/kapanış 31–34, sezon sonu 35–38, tatil 39–46. Antrenman gelişimi yalnız 1–38. haftalarda (38 aktif hafta, K9) | Bu belgedeki ay adları (Temmuz hazırlık, Haziran karar anı vb.) yalnız anlatım içindir; bağlayıcı olan hafta numarasıdır. Diğer ülke takvimleri V0.2+ (`DUNYA.md` §2) |
 | Ölçekler | İtibar 0–100, Güven 0–100, Memnuniyet 0–100, Tesis seviyesi 1–10 | CA/PA ölçeği `VERI_MODELI.md`'de; bu belgede **0–100** varsayılır, farklıysa doğrusal dönüşüm |
 | Parametre adları | `fin.wageRatioWarn` gibi noktalı anahtarlar | Tümü veri dosyasında; denge testinde ayarlanır (bkz. Ek ilkeler §E6) |
 | Rastgelelik | Tohumlu PRNG (bkz. `MIMARI.md`) | Aynı tohum = aynı dünya (test için şart) |
@@ -108,7 +108,7 @@
 | Son hafta tüm maçlar aynı saatte | Sert (takvim kuralı) | — |
 | İlk ve son haftada güçlü–güçlü eşleşme sınırı (itibar farkı > 30 en az bir maç) | Yumuşak | 3 |
 
-**Takvim:** Hafta sonu lig, hafta içi kupa/kıta. Kış arası ülke parametresi (0–5 hafta). Uluslararası milli takım araları (sonraki sürüm) için takvimde 3–4 boş hafta ayrılır.
+**Takvim:** Hafta sonu lig, hafta içi kupa/kıta. Kış arası ülke parametresi (0–5 hafta). **V0.1 takvimi `TASARIM.md` §4.4'tür** (lig maç günleri 6–16 ve 20–30. haftalar = 22 hafta; kış arası 17–19; kupa turları 9, 13, 23, 27. haftalar, final 32. hafta); `DUNYA.md` §2.1/§3 aynı takvime atıf yapar. Uluslararası milli takım araları (sonraki sürüm) için takvimde 3–4 boş hafta ayrılır.
 
 ### L4. Sıralama ve eşitlik bozma
 
@@ -540,7 +540,7 @@ Ayrı alt skor (0–100), son 10 yılda A takıma çıkan + satılan akademi oyu
 
 **Ekranlar:** Akademi panosu (alım takvimi, bütçe, tesis, direktör), alım günü ekranı (adaylar, scout aralıklı PA tahmini "★★★–★★★★★", sözleşme kotası), genç gelişim izleyici (CA eğrisi, dakika hedef çubuğu), kiralıktaki oyuncular (dakika, puan, gelişim; geri çağırma).
 
-**V0.1 kapsamı:** Yıllık alım (N formülü; kota yılda en fazla 4), PA dağılımı + kuyruk sürprizi, gençlik tesisi (sabit) + genç antrenör kalitesi, kiralık (basit, asgari dakika yok). Akademi oyuncuları A takım kayıt sayısına girmez (≈ 60 kişilik serbest/akademi havuzunun parçası, K8). **V0.2:** U19 takımı, yetiştirme tazminatı, scout bölgeleri, felsefe, akademi itibarı, yerel yetişmiş kuralı. **V0.5:** derin akademi (U19 ligi, kiralık ağları).
+**V0.1 kapsamı:** Yıllık alım (N formülü; kota yılda en fazla 4), PA dağılımı + kuyruk sürprizi, gençlik tesisi (sabit) + genç antrenör kalitesi, kiralık (basit, asgari dakika yok). Akademi oyuncuları A takım kayıt sayısına girmez (≈ 60 kişilik serbest/akademi havuzunun parçası, K8). **V0.2:** U19 takımı, yetiştirme tazminatı, scout bölgeleri, felsefe, akademi itibarı, yerel yetişmiş kuralı. **V0.5 [SÜRÜM ÇELİŞKİSİ: `YOL_HARITASI.md` §4'te derin akademi ve kiralık ağları V0.6]:** derin akademi (U19 ligi, kiralık ağları).
 
 **Riskler:** (1) Akademi tek baskın strateji olursa transfer önemsizleşir — μ farkları ve gerçekleşme oranı ile sınırlı; denge testinde "akademi yüzdesi" şampiyon kadrolarında %20–40 hedefi. (2) Dünya oyuncu enflasyonu: yeni nesil sayısı ≥ emeklilik sayısı olmalı (`DUNYA.md` nüfus dengesi). (3) Bilgi asimetrisi gizli PA'yı oyuncuya sızdırmamalı (aralık göster).
 
@@ -791,9 +791,9 @@ Eşik **≥ 30** (beklenen: dünya nüfusunun ~%0.5'i). TD onur listesi: `kupa a
 | 2 | **Dayanışma** ve **paraşüt** | M3 | Alt lige nefes; düşen kulüp çökmeden yeniden kurulur | %4; %50/%25 |
 | 3 | **MİK** (harcama ≤ gelir + sınırlı zarar) | M7 | Zengin sahip bile sınırsız harcayamaz; büyüme kazanılmalı | Zarar %10 + sermaye %10 |
 | 4 | **Azalan getiri**: kalite arttıkça maaş üstel artar | C (bölüm 1) | Aynı para ile marjinal güç kazancı büyük kulüpte daha az | Maaş ∝ e^(0.07·CA) (bölüm 1'de nihai) |
-| 5 | **Kadro sınırı** ve yerel yetişmiş kuralı | B / P5 | Yıldız istiflemek mümkün değil | 25 kayıt, ≥ 6 yerel |
+| 5 | **Kadro sınırı** ve yerel yetişmiş kuralı | B / P5 | Yıldız istiflemek mümkün değil | Kadro V0.1: 20–24 (ort. 22), V0.3+: 23–28 (`DUNYA.md` §3); V0.1 kayıt tavanı 25; ≥ 6 yerel (V0.2) |
 | 6 | **Yedek yıldız huzursuzluğu** | I (bölüm 1) | Büyük kadronun yönetim maliyeti | Oynama süresi beklentisi |
-| 7 | **Taktik ve maç motoru güç farkını sıkıştırır** | `MAC_MOTORU.md`, `TAKTIK.md` | Daha zayıf ama iyi kurulmuş takım şans bulur | Hedef: lig favorisinin tek maç kazanma olasılığı %55–70 |
+| 7 | **Taktik ve maç motoru güç farkını sıkıştırır** | `MAC_MOTORU.md`, `TAKTIK.md` | Daha zayıf ama iyi kurulmuş takım şans bulur; ama güç farkı büyüdükçe sürpriz **nadirdir** (K11) | Hedef: lig favorisinin **sezon ortalaması** tek maç galibiyet olasılığı %55–70 (tüm rakiplere karşı). Tek maç bantları KARARLAR K3: nötr saha Elo +200 → %60–63; Elo +400 → %78–82, zayıfın galibiyeti %5–10. İyi taktik/uyum ≈ +0.15–0.30 gol farkı/maç; sıkıştırma kuyruğu bu bantların dışına itmez |
 | 8 | **Rakip YZ karşı önlemi** | K | Tek baskın taktik yok; büyük kulüp de okunur | Tavan %6 |
 | 9 | **Akademi kuyruk sürprizi** ve yerel altın nesil | P3 | Küçük kulüp de yıldız çıkarabilir | %0.4/aday; 10 yılda ~1 altın nesil |
 | 10 | **Yetiştirme tazminatı** + satış payı + akademi defter değeri 0 | P6 / M5 | Yetiştirmek kâr; küçük kulüp büyüklerin harcamasından pay alır | %5 dayanışma |
@@ -803,7 +803,7 @@ Eşik **≥ 30** (beklenen: dünya nüfusunun ~%0.5'i). TD onur listesi: `kupa a
 | 14 | **Yaşlanma ve sözleşme bitişi** | `DUNYA.md` / C | Yıldızlar sonsuza dek kalmaz; serbest kalan oyuncuyu küçük kulüp de alabilir | Yaş eğrisi bölüm 1 |
 | 15 | **Göreli maaş beklentisi**: oyuncu, ligin gelir dağılımındaki kulüp yüzdeliğine göre maaş ister | C / M | Küçük ligde maaşlar yerel gelirle uyumlu kalır | Bölüm 1 |
 | 16 | **Bilgi asimetrisi** (scout) | D | Para değil bilgi avantajı: iyi scout ağı ucuz yetenek bulur | Bölüm 1 |
-| 17 | **Büyük kulübün iç sürtünmesi**: yıldız egoları, kimya (uyumlu oyuncular performansı artırır) | I | Uyumlu orta kadro, uyumsuz yıldız kadroyu yenebilir | Kimya etkisi ±%5 (bölüm 1) |
+| 17 | **Büyük kulübün iç sürtünmesi**: yıldız egoları, kimya (uyumlu oyuncular performansı artırır) | I | Uyumlu orta kadro, uyumsuz yıldız kadroyu yenebilir | Kimya/uyum etkisi ±%4 (0.96–1.04); tüm bağlam çarpanları birlikte 0.90–1.10 tavanında (KARARLAR K4; eski ±%5 geçersiz) |
 
 > **Denge kuralı:** Kırıcıların hiçbiri "lastik bant" (öndekini keyfî yavaşlatma) değildir; hepsi **gerçek futbol ekonomisinden** esinlenen ve oyuncunun da faydalanabileceği/maruz kalacağı kurallardır. YZ kulüpler aynı kurallara tabidir.
 
@@ -844,7 +844,7 @@ Not: Ülke-1 gibi küçük bir ülkeden "dünyanın en büyüğü" olmak, lig ya
 | Lig içi gelir Gini katsayısı | 0.25–0.45 | Sezon sonu |
 | Yükselip 2 sezon kalan kulüp oranı | %35–60 | Tarihçe |
 | İtibarı 20 sezonda ≥ +25 artan kulüp (dünyada) | ≥ 2 | Kulüp tarihçesi |
-| Yıllık yönetimsel müdahale (30 kulüplük dünya) | 0.1–0.5 / sezon | Olay günlüğü |
+| Yıllık yönetimsel müdahale (V0.1: 24 kulüplük dünya, K8; eski "30 kulüp" başına 0.1–0.5 ölçeğinden orantılı) | 0.08–0.4 / sezon | Olay günlüğü |
 | Kasası eksi kulüp oranı (herhangi bir an) | %5–15 | Aylık |
 | Ortalama maaş artışı | %2–4 / sezon | Endeks |
 | Şampiyon kadrosunda akademi oyuncusu dakika payı | %10–35 | Maç istatistikleri |
@@ -864,16 +864,18 @@ Test bot türleri: "harcamacı", "akademici", "satıcı", "taktik iyi/kaynak kı
 
 ## Ek A: V0.1 kapsam özeti (K–T)
 
+> V0.1 ölçeği KARARLAR K8: 24 kulüp (12+12), tek etkin ülke, 22 lig haftası, kadro 20–24 (ort. 22; V0.3+: 23–28), ≈ 600 oyuncu kaydı (540–640). **Sürüm numaralarının kanonik kaynağı `YOL_HARITASI.md` §4'tür**; bu tablodaki "sonraki sürüm" etiketleri geçicidir. Mevcut §4 ile çelişenler: N/O/R/S için V0.2–V0.3 (YOL_HARITASI §4'te sponsorluk, tesis, yönetim kurulu, basın **V0.5**), P derin akademi V0.5 (YOL_HARITASI §4'te **V0.6**). Bunlar **[SÜRÜM ÇELİŞKİSİ]** olarak işaretlidir; uzlaştırma YOL_HARITASI'nda yapılır.
+
 | Sistem | V0.1'de var | Sonraki sürüm |
 |---|---|---|
 | K | 3 arketip, okunabilirlik + karşı plan, 60/75. dk uyum | 6 arketip, rakip analiz departmanı karşılaştırması (V0.2) |
-| L | 1 ülke, 2 lig (12+12), fikstür kısıtları, play-off, baraj, ulusal kupa, Süper Kupa | Kıta turnuvaları, bölünmüş sezon, çoklu ülke (V0.3) |
+| L | 1 etkin ülke, 2 lig (12+12 = 24 kulüp), çift devre 22 lig haftası (`TASARIM.md` §4.4), fikstür kısıtları, 2 doğrudan yükselme/düşme, ulusal kupa (23 maç) | Play-off, baraj, üç devre, Süper Kupa, ikinci ülke, bölünmüş sezon (V0.2); kıta turnuvaları (V0.3) |
 | M | Tüm ana kalemler, yayın dağılımı, amortisman, taksit, kredi, MİK uyarı, kriz → müdahale | Faktoring, sahip kredisi, MİK yaptırım 3–5, tasfiye (V0.3) |
-| N | 3 slot, 3 şart maddesi | İsim hakkı, riskli sektör, sponsor krizi (V0.2) |
-| O | Bilet + kombine, esneklik, açık tribün, 3 tesis, otomatik fiyat | VIP, yeni stadyum, belediye ortaklığı (V0.3) |
-| P | Alım, PA dağılımı, tesis + genç antrenör, U19, basit kiralık, tazminat | Scout bölgeleri, felsefe, akademi itibarı, yerel kuralı (V0.2) |
-| R | 2 profil, hedef, güven, kovulma, bütçe talebi, taraftar, atmosfer, itibar | Vizyon, genel kurul, protesto (V0.2) |
-| S | Maç sonrası hızlı yanıt, kişilik filtresi, medya tahmini, basit haber | Söz verme, söylenti, tam basın (V0.2) |
+| N | 3 slot, 3 şart maddesi | İsim hakkı, riskli sektör, sponsor krizi (V0.2 **[SÜRÜM ÇELİŞKİSİ]**) |
+| O | Bilet + kombine, esneklik, açık tribün, 3 tesis, otomatik fiyat | VIP, yeni stadyum, belediye ortaklığı (V0.3 **[SÜRÜM ÇELİŞKİSİ]**) |
+| P | Alım, PA dağılımı, tesis + genç antrenör, U19, basit kiralık, tazminat | Scout bölgeleri, felsefe, akademi itibarı, yerel kuralı (V0.2); derin akademi (V0.5 **[SÜRÜM ÇELİŞKİSİ]**: YOL_HARITASI §4'te V0.6) |
+| R | 2 profil, hedef, güven, kovulma, bütçe talebi, taraftar, atmosfer, itibar | Vizyon, genel kurul, protesto (V0.2 **[SÜRÜM ÇELİŞKİSİ]**) |
+| S | Maç sonrası hızlı yanıt, kişilik filtresi, medya tahmini, basit haber | Söz verme, söylenti, tam basın (V0.2 **[SÜRÜM ÇELİŞKİSİ]**) |
 | T | 5 ekran akışı, lig ödülleri, kariyer istatistikleri, tarihçe, rekorlar | Dünya ödülleri, onur listesi, müze (V0.3) |
 
 ## Ek B: Açık sorular (onay için)

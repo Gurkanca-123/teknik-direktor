@@ -12,7 +12,7 @@
 
 ## 2. Örnek ülkeler
 
-Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının ses veya yazım biçimini taklit etmez. İlk sürümde hepsi etkin olmayacaktır.
+Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının ses veya yazım biçimini taklit etmez. **V0.1'de tek etkin ülke Veyruna'dır** (KARARLAR K8); diğer yedi ülke V0.2+ şablonudur. Tablolardaki takım sayıları tam dünya yapısıdır; V0.1 küçültülmüş değerleri yalnız Veyruna satırında ve §3'te verilir. Sürüm numaralarının kanonik kaynağı `YOL_HARITASI.md` §4'tür.
 
 | Ülke | Kültür özeti | Futbol kültürü ve oyun stili |
 |---|---|---|
@@ -32,7 +32,8 @@ Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının 
 | En üst lig | Veyruna Birlik Ligi, 16 takım (tam dünya yapısı; **V0.1 küçültülmüş sürümde 12 takım**) |
 | Alt lig | Veyruna Kıyı Ligi, 16 takım (tam yapı; **V0.1'de 12 takım**) |
 | Yükselme/düşme | Son 2 takım düşer; alt ligin ilk 2 takımı çıkar |
-| Kupa | 64 takımlı tek maç eleme; yarı final ve final tarafsız sahada |
+| Lig biçimi ve takvim | Çift devre; **V0.1: 12 takım → 22 lig haftası**; hafta dağılımı `TASARIM.md` §4.4 (kanonik takvim) |
+| Kupa | Tam yapı: 64 takımlı tek maç eleme (V0.2+ amatör kura takımlarıyla); yarı final ve final tarafsız sahada. **V0.1: 24 takım → 32'lik tablo, 8 bay, 8+8+4+2+1 = 23 maç** (`TASARIM_KULUP.md` L6) |
 | Maaş tavanı | Yok; lüks vergisi bütçe yükü yaratır |
 | Genç oyuncu kuralı | Maç kadrosunda 21 yaş altı en az 2 oyuncu |
 | Yayın geliri | %50 eşit, %30 lig sırası, %20 izlenme |
@@ -90,7 +91,7 @@ Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının 
 | Alan | Kural |
 |---|---|
 | En üst lig | Qorvassa Ada Ligi, 12 takım |
-| Lig biçimi | Üç devreli lig; sonrasında ilk 4 şampiyonluk grubu, kalanlar koruma grubu |
+| Lig biçimi | **V0.2+ şablonu:** üç devreli lig (12 takım → 33 lig haftası); sonrasında ilk 4 şampiyonluk grubu, kalanlar koruma grubu. V0.1'de etkin değil |
 | Yükselme/düşme | Koruma grubunun son takımı düşer; alt ligin şampiyonu çıkar |
 | Kupa | 24 takım; tek maç; final dönüşümlü iki adada |
 | Maaş tavanı | Yok; yabancı oyuncu ücretine ek dayanışma payı |
@@ -145,6 +146,26 @@ Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının 
 | Rekabet | Nehir yakası ve üniversite kentleri |
 | Oyun stili | Yaratıcı, kısa paslı, teknik orta saha |
 
+### 2.9 Lig gol profili ve güç dağılımı (KARARLAR K3, K11)
+
+Ülke kültürü maç sonucunu **lig ortalaması parametresi** (λ_ev + λ_dep, K3) ve taktik eğilimleri üzerinden etkiler; gol sayısı oyunu kolaylaştırmak için yükseltilmez (K11). Tüm ülkelerin değerleri **2.75–3.44 gol/maç** bandındadır; varsayılan 2.95–3.05.
+
+| Ülke | Lig ort. gol/maç (başlangıç) | Lig tipi (düşük 2.75 / orta ≈ 3.0 / yüksek 3.44; `MAC_MOTORU.md` §12.1) | Gerekçe |
+|---|---:|---|---|
+| Veyruna (V0.1) | 2.95 | Orta | Sabırlı, teknik oyun; K3 varsayılanı |
+| Oskelith | 2.75 | Düşük skorlu | Fiziksel, duran top ağırlıklı, kapalı maçlar |
+| Namaruq | 3.30 | Yüksek skorlu | Yüksek tempo, hızlı geçiş |
+| Eltavren | 2.85 | Düşük–orta | Disiplinli pres, pozisyonel oyun |
+| Qorvassa | 3.10 | Orta–yüksek | Dar alan, duygusal maçlar |
+| Ildemora | 2.80 | Düşük–orta | Dengeli, duran top etkili |
+| Tazhiren | 3.00 | Orta | Yüksek pres, fiziksel |
+| Ulveth | 3.44 | Yüksek skorlu | Yaratıcı, hücum odaklı |
+
+- Değerler başlangıçtır; lig kalibrasyon testi ±0.10 kabul / ±0.25 alarm toleransıyla ölçer (K3, `TEST_PLANI.md` §6.2). Hiçbir ülke bandın dışına ayarlanmaz.
+- **Güç farkı ve sürpriz (K3/K11):** Güçlü takım zayıfa **nadiren** yenilir. Nötr sahada Elo farkı 200'de güçlü takım %60–63 kazanır; 400'de %78–82 kazanır, zayıfın galibiyeti **%5–10** (kalibrasyon kabul bandı %4–10). Güç farkıyla 4-0, 5-1 gibi skorlar normaldir. Bu bantlar ülkeye göre değişmez; ülke yalnız gol ortalamasını ve taktik eğilimi değiştirir.
+- **Taktik ve yetenek etkisi (K11):** İyi taktik/uyum ≈ +0.15–0.30 gol farkı/maç; nitelik farkı K3 Elo dönüşümüyle (1 G puanı ≈ 12 Elo) sonuca yansır. Ülke kültürü bu etkileri silmez.
+- Başlangıç güç yayılımı (§5.3): üst ligde en güçlü ile en zayıf kulüp arasındaki fark başlangıç hedefi olarak **≈ 350–450 Elo** (kalibrasyonla ayarlanır); böylece "en güçlü en zayıfa nadiren yenilir" ilkesi lig içinde gözlenebilir.
+
 ## 3. İlk sürüm için lig seçimi
 
 **Öneri: Veyruna'nın iki kademesiyle başlamak.**
@@ -156,11 +177,22 @@ Aşağıdaki sekiz ülke onay için örnektir. Adlar, gerçek ülke adlarının 
 
 V0.1, Veyruna Birlik Ligi ve Veyruna Kıyı Ligi ile kurulmalıdır. İki ligde toplam 24 kulüp (12+12) yer alır. Bu sayı 20–30 kulüp hedefinin içindedir; iki sezonluk yükselme/düşme ve kupa düzenini test etmeye yeterlidir.
 
-- Her kulübün 20–24 oyuncusu bulunur.
-- Başlangıç oyuncu nüfusu yaklaşık 528–624 kişidir.
-- Veyruna kupa havuzuna alt ligden kulüpler de alınır.
+**V0.1 ölçeği (KARARLAR K8; bu belge kadro üretim kuralının kaynağıdır):**
+
+| Bileşen | Değer |
+|---|---|
+| Etkin ülke | 1 (Veyruna) |
+| Kulüp | 24 (Birlik 12 + Kıyı 12) |
+| Lig haftası | 22 (12 takım × çift devre); hafta dağılımı `TASARIM.md` §4.4 |
+| Kadro kuralı (tek ifade) | **V0.1: kulüp başına 20–24 oyuncu (ort. 22); V0.3+: 23–28** (sürüm numarası `YOL_HARITASI.md` §4'e tabidir) |
+| Kulüp oyuncusu | 24 × 20–24 = 480–576 (tipik 24 × 22 = 528) |
+| Serbest/akademi havuzu | ≈ 60 (akademi oyuncuları A takım kaydına girmez, `TASARIM_KULUP.md` P) |
+| **Toplam oyuncu kaydı** | **≈ 600 (540–640 aralığı)** |
+| Sezonda maç | Lig 24 × 22 / 2 = 264 + kupa ≈ 23 + hazırlık |
+
+- Veyruna kupa havuzuna alt ligden kulüpler de alınır (24 takım, 32'lik tablo, 8 bay).
 - Diğer yedi ülke isim üretimi ve dünya şablonları olarak belgelenir; V0.1 simülasyonunda etkinleşmez.
-- V0.2'de Oskelith eklenerek maaş tavanı ve baraj sistemi sınanır.
+- V0.2'de Oskelith eklenerek maaş tavanı ve baraj sistemi sınanır (`YOL_HARITASI.md` §4 V0.2 ile aynı).
 
 ## 4. Kıta turnuvası ve dünya genişlemesi
 
@@ -168,14 +200,16 @@ V0.1, Veyruna Birlik Ligi ve Veyruna Kıyı Ligi ile kurulmalıdır. İki ligde 
 
 Dünya, 4 kurgusal kıtaya bölünür. Kıta adları isim üreteciyle oluşturulur; gerçek coğrafi adlar veya çağrışımları kullanılmaz.
 
+> **Kanonik sürüm matrisi `YOL_HARITASI.md` §4'tür.** Bu tablo yalnız dünya genişlemesinin (ülke/lig/kulüp sayısı) ayrıntısıdır; sürüm numarası çelişirse `YOL_HARITASI.md` §4 geçerlidir. Çelişen satırlar **[SÜRÜM ÇELİŞKİSİ]** ile işaretlidir.
+
 | Aşama | İçerik | Hedef sürüm |
 |---|---|---|
-| V0.1 | Tek ülke, iki lig, ulusal kupa | 2 lig, 24 kulüp |
-| V0.2 | İkinci ülke ve ülke kupası | 4 lig, 48–56 kulüp |
+| V0.1 | Tek etkin ülke, iki lig (12+12), ulusal kupa | 2 lig, 24 kulüp, 22 lig haftası, ≈ 600 oyuncu kaydı (K8) |
+| V0.2 | İkinci ülke (Oskelith) ve ülke kupası | 4 lig, 48–56 kulüp |
 | V0.3 | İlk kıta kupası | 2 ülke, 1 kıta turnuvası |
 | V0.4 | Üçüncü ve dördüncü ülke | 6–8 lig, 80–120 kulüp |
-| V0.5 | Kıtalar arası dünya kupası | Kıta şampiyonları ve davetli takımlar |
-| V1.0 | Sekiz ülke, kıta elemeleri, dünya kupası | 16–24 lig, 250–400 kulüp |
+| V0.5 **[SÜRÜM ÇELİŞKİSİ]** | Kıtalar arası dünya kupası | Kıta şampiyonları ve davetli takımlar. `YOL_HARITASI.md` §4'te dünya kupası **V0.8**'dir; V0.5 orada sponsorluk/tesis/yönetim kurulu sürümüdür. Uzlaştırılana kadar YOL_HARITASI geçerli |
+| V1.0 **[SÜRÜM ÇELİŞKİSİ]** | Sekiz ülke, kıta elemeleri, dünya kupası | 16–24 lig, 250–400 kulüp. `YOL_HARITASI.md` §4'te V0.7 "dört ülkenin tamamı", V1.0 "onaylı dünya"dır; sekiz ülkenin hangi sürümde etkinleşeceği orada kesinleşir |
 
 ### 4.2 Kıta turnuvası
 
@@ -197,7 +231,7 @@ Dünya üretimi bağımlılık sırasına göre yapılır:
 
 1. Seed ve dünya sürümü alınır.
 2. Kıta ve ülke kimlikleri oluşturulur.
-3. Lig yapıları, takvimler ve kurallar belirlenir.
+3. Lig yapıları, takvimler ve kurallar belirlenir (takvim şablonu: `TASARIM.md` §4.4 — 46 haftalık çerçeve, 38 aktif hafta + 8 tatil haftası, V0.1 lig 6–30. haftalarda 22 maç günü; `TASARIM_KULUP.md` L aynı takvime atıf yapar).
 4. Şehirler ve bölgesel kültür kümeleri atanır.
 5. Kulüpler, itibar ve bütçe dağılımıyla oluşturulur.
 6. Kulüp tarihçesi, rakipler, taraftar ve stadyum kurulur.
@@ -236,6 +270,7 @@ match_rng = RNG(hash(seed, season, fixture_id, "match"))
 - Tek kulübün bütçesi lig toplamının 18% üstüne çıkarsa başlangıçta yumuşak sınırlama uygulanır.
 - Üst lige çıkmak itibar ve yayın payını artırır; kalıcı ayrıcalık vermez.
 - Küçük kulüpler için altyapı, oyuncu satışı ve kupada ilerleme gelir yolları açık kalır.
+- Bütçe dağılımından türeyen başlangıç kadro gücü yayılımı §2.9 hedefine (üst ligde en güçlü–en zayıf ≈ 350–450 Elo) göre kontrol edilir.
 
 Basit bütçe örneği:
 
@@ -324,7 +359,7 @@ Kimlikler kararları etkiler. Örneğin gençlik kulübü, eşdeğer iki adaydan
 - Emeklilik ve akademi alımı nüfusu dengeler.
 - 15 yaş altı oyuncular A takım pazarında görünmez.
 - Reşit olmayan oyuncular için sözleşme ve transfer kuralları ülkeye göre sınırlandırılır.
-- Kadro büyüklüğü lig ve kulüp bütçesine göre 20–24 oyuncu hedefler.
+- Kadro büyüklüğü (tek kural, §3): **V0.1: kulüp başına 20–24 oyuncu (ort. 22); V0.3+: 23–28.** Aralık içindeki değer lig ve kulüp bütçesine göre seçilir; akademi oyuncuları bu sayıya girmez (≈ 60 kişilik serbest/akademi havuzu). A kadro kayıt tavanı (V0.1: 25, `TASARIM.md` B.3.5) üretim üst sınırının üstündedir.
 
 ### 6.2 CA ve PA
 
@@ -355,7 +390,7 @@ Kimlikler kararları etkiler. Örneğin gençlik kulübü, eşdeğer iki adaydan
 - Kaleci: refleks, pozisyon alma, hava topu, dağıtım.
 - Gizli karakter: baskı hatası, büyük maç performansı, tutarlılık, sakatlık yatkınlığı, profesyonellik, sadakat, hırs, liderlik.
 
-Karakter değerleri 1–100 aralığındadır; oyuncuya doğrudan gösterilmez. Scout raporu tekrarlandıkça tahmin aralığı daralır.
+Karakter değerleri 1–20 aralığındadır (`VERI_MODELI.md` `HiddenTrait1to20`; eski 1–100 ifadesi geçersiz); formüllere N(a) = (a − 1)/19 ile [0, 1] olarak girer; oyuncuya doğrudan gösterilmez. Scout raporu tekrarlandıkça tahmin aralığı daralır.
 
 ### 6.4 Oyuncu adı, rol ve kişilik
 
@@ -449,38 +484,39 @@ Bu adlar yalnız örnek havuzudur; dağıtımdan önce yasaklı listeye ve otoma
 
 ### 7.5 Tekilleştirme ve yakınlık algoritması
 
-Normalleştirme sırası:
+Normalleştirme sırası (`TELIF.md` P2 ile aynı fonksiyon ve aynı sıra; ad ve yasaklı liste satırı aynı yoldan geçer):
 
-1. Unicode NFKD normalizasyonu.
-2. Küçük harfe çevirme.
-3. Türkçe karakterleri tanımlı eşdeğerlerine dönüştürme.
-4. Noktalama, boşluk ve ayraçları kaldırma.
-5. Kategoriye özgü genel ekleri ayıklama.
-6. Birden fazla boşluğu tek boşluğa indirme.
-7. Normalleştirilmiş anahtar üretme.
+1. Unicode NFKD normalizasyonu; birleşik aksan işaretleri atılır.
+2. Küçük harfe çevirme (Türkçe yerel ayarıyla: `I → ı`, `İ → i`).
+3. Türkçe ve yaygın Latin karakterleri tanımlı eşdeğerlerine dönüştürme (`ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u` …; tam tablo TELIF P2).
+4. Noktalama, kısa çizgi, kesme ve ayraçları **boşluğa çevirme**; birden fazla boşluğu tek boşluğa indirme. **Boşluk bu aşamada korunur**, çünkü ek soyma kelime sınırı ister.
+5. Kategoriye özgü genel ekleri ayıklama (yalnız baş/son kelime, kelime sınırında; liste `data/yasakli/ekler.txt`). Kök tamamen silinmez: soyma sonucu boş kalırsa soyulmamış hâl kullanılır.
+6. Ek soyma bittikten sonra **boşlukları kaldırma** → normalleştirilmiş anahtar (`key`); boşluklu hâl kelime parçası kontrolü için ayrıca saklanır (`tokens`).
 
-Yakınlık denetimi:
+Yakınlık denetimi (kontrol kodları `TELIF.md` P3 E1–E7):
 
-- Aynı kategoride birebir anahtar eşleşmesi kabul edilmez.
-- Levenshtein uzaklığı 1 olan eşleşme reddedilir.
-- 8 karakterden uzun adlarda uzaklık 2 de reddedilir.
+- Aynı kategoride birebir anahtar eşleşmesi kabul edilmez (E1, E7).
+- Levenshtein uzaklığı 1 olan eşleşme reddedilir (E5).
+- 8 karakterden uzun adlarda uzaklık 2 de reddedilir (E5).
 - Kulüp, lig, kupa ve stadyum çapraz kategorilerinde birebir eşleşme reddedilir.
-- Kısa adlar için yalnız uzaklık ölçüsü yeterli sayılmaz; ses benzerliği ve kelime parçası kontrolü de çalışır.
+- Takma ad/kısa ad ve kelime parçası kontrolü her uzunlukta çalışır (E2, E3).
+- **Kısa adlar** (`len(key) ≤ 4`): Levenshtein yerine yalnız tam ad (E1) + fonetik anahtar `fon()` (E4) + takma ad (E2) uygulanır; `len(key) ≤ 2` ad üretilmez (TELIF P3 **E6**; `fon()` tanımı TELIF P3).
 - Yaygın ekler çıkarılırken kökün tamamı silinmez.
-- Şüpheli durumda üretim durur ve ad listesi denetim raporuna alınır.
+- **Ret sonrası davranış (TELIF P4):**
+  - *Oyun içi üretim:* reddedilen aday aynı RNG akışından **yeniden üretilir** (determinizm korunur); bir ad için **en fazla 20 deneme**, sonra yedek kalıp (kurgusal yer adı + jenerik ek) kullanılır ve olay günlüğüne `NAME_FALLBACK` yazılır. Üretim durmaz, sonsuz döngü oluşmaz.
+  - *Elle yazılmış içerik* (ülke adları, §2–§3, §7.4 örnek kulüpler, kupa adları): tek bir ret → **CI durur** (kırmızı); ad değiştirilmeden birleştirme yapılmaz.
+  - Reddedilen adlar kategori ve neden koduyla denetim raporuna yazılır (`TEST_PLANI.md` §15.1).
 
 Pseudo-code:
 
 ```text
-key = normalize(name)
-if key in forbidden_exact:
-    reject
-if similarity(key, forbidden_names) >= threshold:
-    reject
-if key in generated_category_keys:
-    reject
-else:
-    accept
+for attempt in 1..20:
+    name = generate(rng_stream)          # aynı akıştan sonraki çekiliş
+    key, tokens = normalize(name)        # TELIF P2
+    if passes_E1_to_E7(key, tokens):     # TELIF P3 (len(key) ≤ 4 → E6 yolu)
+        accept(name); return
+fallback = template_fallback(rng_stream) # yedek kalıp
+log("NAME_FALLBACK"); accept(fallback)
 ```
 
 ### 7.6 Yasaklı liste kategorileri

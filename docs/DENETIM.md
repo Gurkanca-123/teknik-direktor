@@ -1,5 +1,7 @@
 # Denetim Raporu
 
+> **Durum: ilk denetim (tarihsel kayıt).** Sayısal öneriler (kulüp 24/26, 12+12 / 14+12, lig haftası 22/26/33, oyuncu sayısı 528–624 / ≈ 700, kadro aralığı, takvim, cihaz profili vb.) `DENETIM_2.md` ve **`KARARLAR.md` (K1–K11, bağlayıcı)** ile güncellendi. Geçerli V0.1 ölçeği K8: **24 kulüp (12+12), tek etkin ülke, 22 lig haftası, kadro V0.1: 20–24 (ort. 22) / V0.3+: 23–28, ≈ 600 oyuncu kaydı (540–640) = 480–576 kulüp oyuncusu + ≈ 60 serbest/akademi**; takvim `TASARIM.md` §4.4 (46 haftalık çerçeve, 38 aktif hafta); sürüm matrisi `YOL_HARITASI.md` §4. Bu belgede artık geçersiz olan eski gözlem ve öneriler **[ESKİ/GEÇERSİZ]** etiketlidir; belgedeki sayfa/satır numaraları ilk denetim anındaki metne aittir.
+
 - **Kapsam:** `docs/` altındaki 16 belge incelendi: ARASTIRMA, BRIF, DUNYA, KARSILASTIRMA, MAC_MOTORU, MIMARI, OYUNCU_KARAKTERI, PERFORMANS_KAYIT, SISTEM_ILISKILERI, TAKTIK, TASARIM, TASARIM_KULUP, TELIF, TEST_PLANI, VERI_MODELI ve YOL_HARITASI.
 - **Yöntem:** Salt okunur belge incelemesi. Bu rapor sohbet yanıtı yerine `docs/DENETIM.md` içeriği olarak hazırlanmıştır. Ortam salt okunur olduğundan depoya dosya yazılmamıştır.
 
@@ -47,28 +49,32 @@
 
 ### 2.1 MVP kulüp sayısı ve lig formatı — kritik
 
-- `DUNYA.md` §3, s. 157–160: **2 lig, toplam 24 kulüp, 12+12**, 20–24 kişilik kadro; 528–624 oyuncu.
+> **Çözüldü (KARARLAR K8):** 24 kulüp (12+12), 22 lig haftası, ≈ 600 oyuncu kaydı (540–640). Aşağıdaki gözlemler ilk denetim anındaki metne aittir.
+
+- `DUNYA.md` §3, s. 157–160: **2 lig, toplam 24 kulüp, 12+12**, 20–24 kişilik kadro; **[ESKİ/GEÇERSİZ]** 528–624 oyuncu (güncel: 480–576 kulüp oyuncusu + ≈ 60 serbest/akademi = 540–640).
 - `YOL_HARITASI.md` §2, s. 17–19 ve §4 s. 736: **24 kulüp**.
-- `TASARIM.md` §4.4, s. 134: **Lig 1 14 kulüp / 26 hafta, Lig 2 12 kulüp / 22 hafta**; toplam 26 kulüp.
-- `TASARIM.md` §7 giriş, s. 194: V0.1 **26 kulüp, yaklaşık 700 oyuncu**.
-- `TASARIM_KULUP.md` L2, s. 83–87 ve §L V0.1, s. 168, §Ek A s. 870: **14+12 = 26 kulüp**; ilk lig 2 devre/26 hafta, ikinci lig 3 devre/33 hafta. Bu, `TASARIM.md` §4.4’teki 22 haftayla da uyuşmuyor.
-- **Önerilen doğru karar:** t109u ölçeğine ve yol haritasına uygun olarak **24 kulüp, 12+12** seçilmeli. Böylece çift devreli her lig 22 hafta oynar. 14+12 ve 3 devreli format ya sonraki sürüme bırakılmalı ya da MVP 26 kulüp olarak yeniden ve her belgede aynı şekilde tanımlanmalı. 14+12 korunacaksa lig kupası tablosu “26 takım” ile uyumlu; ancak “24 kulüp” ifadeleri silinmeli.
-- **Oyuncu sayısı da buna bağlı:** 24 kulüp × 20–24 oyuncu = **480–576** oyuncu. `DUNYA.md` 528–624, `YOL_HARITASI.md` 528–624 ve `TASARIM.md` yaklaşık 700 sayıları aynı MVP varsayımını temsil etmiyor. 26 kulüpte 520–624 oyuncu olur; 700 yine ayrı genişletilmiş havuz gerektirir. Serbest oyuncular/yedek havuz dahil mi, açıkça belirtilmeli.
+- **[ESKİ/GEÇERSİZ]** `TASARIM.md` §4.4, s. 134: Lig 1 14 kulüp / 26 hafta, Lig 2 12 kulüp / 22 hafta; toplam 26 kulüp. (Düzeltildi: 12+12, 22 hafta.)
+- **[ESKİ/GEÇERSİZ]** `TASARIM.md` §7 giriş, s. 194: V0.1 26 kulüp, yaklaşık 700 oyuncu. (Düzeltildi: 24 kulüp, ≈ 600 kayıt.)
+- **[ESKİ/GEÇERSİZ]** `TASARIM_KULUP.md` L2, s. 83–87 ve §L V0.1, s. 168, §Ek A s. 870: 14+12 = 26 kulüp; ilk lig 2 devre/26 hafta, ikinci lig 3 devre/33 hafta. (Düzeltildi: 12+12, çift devre 22 hafta; üç devre V0.2+.)
+- **Önerilen doğru karar:** t109u ölçeğine ve yol haritasına uygun olarak **24 kulüp, 12+12** seçilmeli (K8 ile **kabul edildi**). Böylece çift devreli her lig 22 hafta oynar. 14+12 ve 3 devreli format sonraki sürüme (V0.2+) bırakıldı. **[ESKİ/GEÇERSİZ]** alternatifler: "MVP 26 kulüp olarak yeniden tanımlanmalı", "14+12 korunacaksa lig kupası 26 takım".
+- **Oyuncu sayısı da buna bağlı:** 24 kulüp × 20–24 oyuncu = **480–576** kulüp oyuncusu; K8 ile serbest/akademi havuzu (≈ 60) dahil edilerek **toplam ≈ 600 kayıt (540–640)** olarak sabitlendi. **[ESKİ/GEÇERSİZ]** 528–624, "26 kulüpte 520–624" ve "yaklaşık 700" sayıları.
 
 ### 2.2 MVP’de etkin ülke ve scout kapsamı
 
 - `DUNYA.md` §3, s. 157–163: V0.1’de **tek ülke**; diğer yedi ülke simülasyonda etkin değil.
 - `TASARIM_KULUP.md` §L, s. 168 ve Ek A s. 870: V0.1 **bir ülke**.
-- `TASARIM.md` D.6, s. 649: V0.1 bölge bilgisi “**2 ülke + dış pazar**”.
+- **[ESKİ/GEÇERSİZ]** `TASARIM.md` D.6, s. 649: V0.1 bölge bilgisi “2 ülke + dış pazar”. (Düzeltildi: "V0.1'de tek etkin ülke; dış pazar kurgusal serbest havuz", K8.)
 - **Önerilen doğru karar:** V0.1’de tek etkin ülke varsa D.6, “2 ülke”yi kurgusal dış oyuncu pazarı veya ikinci kültür kümesi olarak adlandırmalı; simüle edilen ikinci ülke izlenimi vermemeli.
 
 ### 2.3 Sezon takvimi, fikstür ve maç sayısı
 
-- `TASARIM.md` §4.4, s. 127–134: 46 haftalık sezon; Lig 1 26, Lig 2 22 lig maçı. Kış transfer penceresi 23–26 hafta olarak yazılmışken kış arası 23–25 hafta; pencere dört hafta sürüyorsa 26. haftayla çakışıyor.
-- `TASARIM_KULUP.md` ortak kabuller s. 16: Temmuz hazırlık, Ağustos–Mayıs resmi maçlar, Haziran ara/transfer.
-- `TASARIM_KULUP.md` L2 s. 86–87: 14 takımlı lig 26 hafta; 12 takımlı lig 3 devre/33 hafta.
-- `TASARIM_KULUP.md` L11 s. 111: hafta sonu lig, hafta içi kupa; kış arası 0–5 hafta.
-- **Önerilen doğru karar:** Bir adet V0.1 takvimi tanımlayıp hafta numarası, lig turu, kupa, transfer penceresi ve sezon aylarını aynı tabloda sabitleyin. 12 takımlı iki devre seçilirse 22 hafta; üç devre seçilirse 33 hafta. 46 haftalık genel planla çakışma ayrıca çözülmeli.
+> **Çözüldü:** Kanonik V0.1 takvimi `TASARIM.md` §4.4 (46 haftalık çerçeve: hazırlık 1–5, lig 6–16 ve 20–30 = 22 hafta, kış arası 17–19, kış penceresi 17–20, kupa finali 32, sezon sonu 35–38, tatil 39–46; gelişim yalnız 38 aktif haftada, K9). `TASARIM_KULUP.md` §0/L3 ve `DUNYA.md` §2.1/§3/§5.1 bu takvime atıf yapar.
+
+- **[ESKİ/GEÇERSİZ]** `TASARIM.md` §4.4, s. 127–134: Lig 1 26, Lig 2 22 lig maçı; kış penceresi 23–26 / kış arası 23–25 çakışması.
+- **[ESKİ/GEÇERSİZ]** `TASARIM_KULUP.md` ortak kabuller s. 16: Temmuz hazırlık, Ağustos–Mayıs resmi maçlar, Haziran ara/transfer (ay tabanlı takvim; güncel metinde ay adları yalnız anlatım, bağlayıcı olan hafta numarası).
+- **[ESKİ/GEÇERSİZ]** `TASARIM_KULUP.md` L2 s. 86–87: 14 takımlı lig 26 hafta; 12 takımlı lig 3 devre/33 hafta (üç devre artık V0.2+ şablonu).
+- `TASARIM_KULUP.md` L3 s. 111: hafta sonu lig, hafta içi kupa; kış arası 0–5 hafta (ülke parametresi; V0.1 = 3 hafta).
+- **Önerilen doğru karar:** Bir adet V0.1 takvimi tanımlayıp hafta numarası, lig turu, kupa, transfer penceresi ve sezon aylarını aynı tabloda sabitleyin (yapıldı, yukarıdaki not). 12 takımlı iki devre = 22 hafta **seçildi**; **[ESKİ/GEÇERSİZ]** "üç devre seçilirse 33 hafta" seçeneği V0.1 için kapandı.
 
 ### 2.4 Kadro büyüklüğü
 
@@ -76,6 +82,7 @@
 - `OYUNCU_KARAKTERI.md` §11.4 s. 672: profesyonel kadro hedefi **23–28** oyuncu.
 - `SISTEM_ILISKILERI.md` §5.5 s. 513: rotasyon hesabında 12.–25. oyunculara atıf.
 - **Önerilen doğru karar:** MVP için sabit hedef kadro aralığı (ör. 20–24) ve maç günü yedek sınırı belirlenmeli; 23–28 ve 25 oyuncu ifadeleri aynı kurala uyarlanmalı.
+- **Çözüldü (K8 + DUNYA görevi):** tek ifade **V0.1: kulüp başına 20–24 (ort. 22); V0.3+: 23–28** (kaynak `DUNYA.md` §3/§6.1); V0.1 A kadro kayıt tavanı 25 (`TASARIM.md` B.3.5) üretim üst sınırının üstündedir; maç kadrosu V0.1 11+7.
 
 ### 2.5 Oyuncu başına nitelik sayısı ve adları
 
@@ -83,14 +90,14 @@
 - `MAC_MOTORU.md` §4.1–4.4 s. 175–245: teknik 17, zihinsel 15, fiziksel 9, kaleci 9 satırı; kümeler arası tekrarları (ör. karar verme, çeviklik, denge, hava topu) sayma yöntemi belirtilmemiş. Envanter, 30 nitelikten açıkça farklı görünüyor.
 - `DUNYA.md` §6.3 s. 352–356 ile `VERI_MODELI.md` §9.3 s. 229–236’de kullanılan adlar da birebir eşleşmiyor: ör. “hız”/“hızlanma, sürat”, “ilk kontrol”/“kontrol”, “şut”/“bitiricilik, şut tekniği”, “pozisyon alma” kaleci ve saha oyuncusunda farklı kullanılıyor.
 - `OYUNCU_KARAKTERI.md` §3.1 s. 50–77: gizli karakterde **en az 16**, tasarım listesinde **20**, ilk sürümde etkin kalibre edilecek **16** özellik ifadesi var. `DUNYA.md` s. 356 sekiz örnek verir; bu “tam liste” değil.
-- **Önerilen doğru karar:** Tek kanonik nitelik sözlüğü oluşturun: benzersiz alan anahtarı, Türkçe görünen ad, grup, ölçek, sahibi olan modül, maç/training/scout kullanım durumu. Gizli karakter için 16 etkin + 4 sonraki sürüm gibi açık ayrım yapın.
+- **Önerilen doğru karar:** Tek kanonik nitelik sözlüğü oluşturun: benzersiz alan anahtarı, Türkçe görünen ad, grup, ölçek, sahibi olan modül, maç/training/scout kullanım durumu. Gizli karakter için 16 etkin + 4 sonraki sürüm gibi açık ayrım yapın. **[ESKİ/GEÇERSİZ örnek: güncel `VERI_MODELI.md` §9.3–§9.4 — 49 görünür, 20 saklanan gizli özellik, ölçek 1–20; V0.1 etkin sayısı (6/7) DENETIM_2 Paket E ile tekleştiriliyor.]**
 
 ### 2.6 Oyuncu başına bayt ve kayıt boyutu
 
 - `VERI_MODELI.md` §18.1 s. 487–498: bütçe toplamı **370–500 B**, tasarım hedefi **512 B/oyuncu**.
 - `VERI_MODELI.md` §18.2 s. 506: 500 oyuncu için 256.000 B, bu 512 B/oyuncu varsayımıyla tutarlı.
 - Fakat aynı bölümdeki 30 nitelik; oyuncu alanlarının tamamını ve karakter/pozisyon/tarihçe ilişkilerini temsil etmiyor. JavaScript nesnesi ek yükü ile “sıkıştırılmamış çekirdek durum” varsayımı da aynı satırda karışıyor.
-- `PERFORMANS_KAYIT.md` §12 s. 237: 30 kulüp/500 oyuncu snapshot ≤1,4 MiB. `YOL_HARITASI.md` V0.1 ve `DUNYA.md` oyuncu adetleri farklı olduğundan bu hedef aynı senaryo için doğrulanamıyor.
+- **[ESKİ/GEÇERSİZ]** `PERFORMANS_KAYIT.md` §12 s. 237: 30 kulüp/500 oyuncu snapshot ≤1,4 MiB (güncel senaryo K8: 24 kulüp, ≈ 600 kayıt; `PERFORMANS_KAYIT.md` §1). `YOL_HARITASI.md` V0.1 ve `DUNYA.md` oyuncu adetleri farklı olduğundan bu hedef aynı senaryo için doğrulanamıyor.
 - **Önerilen doğru karar:** Yapısal alan boyutlarını, JSON/IndexedDB serileştirmesini, sıkıştırılmış dışa aktarmayı ayrı bütçeler olarak tanımlayın; oyuncu alanı sayısı sabitlenmeden kayıt boyutu iddiasını kesin kabul etmeyin.
 
 ### 2.7 Maç motoru arayüzü ile taktik parametre adları
@@ -118,6 +125,7 @@
 
 - `DUNYA.md` §4.1 s. 173–178: V0.1 2 lig/24 kulüp; V0.2 4 lig/48–56; V0.4 6–8 lig/80–120; V1.0 sekiz ülke/16–24 lig/250–400.
 - `YOL_HARITASI.md` §4 s. 736–745: V0.1–V1.0 işlevleri farklı sırada. Özellikle `YOL_HARITASI.md` V0.3’te kıta turnuvası, V0.5’te sponsorluk/tesis/yönetim/basın; `DUNYA.md` V0.3’te kıta kupası, V0.5’te kıtalar arası dünya kupası. Sponsorluk/tesis/yönetim/basın V0.1 K–T tablosunda zaten kısmen mevcut.
+- **Güncel durum:** Kanonik sürüm matrisi `YOL_HARITASI.md` §4; `DUNYA.md` §4.1 ve `TASARIM_KULUP.md` Ek A buna atıf yapar ve çelişen numaraları (dünya kupası V0.5↔V0.8, derin akademi V0.5↔V0.6, N/O/R/S V0.2–V0.3↔V0.5) **[SÜRÜM ÇELİŞKİSİ]** olarak işaretler.
 - **Önerilen doğru karar:** Tek sürüm matrisi oluşturun. Sürüm numarasıyla Aşama numarasını karıştırmayın; her özellik için planlanan sürüm, simüle edilen ülke/lig sayısı ve bağımlılıkları aynı tabloda olsun.
 
 ### 2.11 Finans ölçeği: para birimi
@@ -144,7 +152,7 @@
 
 ### 3.1 MVP gerçekçiliği
 
-- **Ürün fikri olarak:** 2 lig, 20–30 kulüp ve birkaç yüz oyuncu gerçekçi bir ilk oynanabilir ölçek. `DUNYA.md` §3’te 24 kulüp ve yaklaşık 500 civarı oyuncu hedefi mantıklı bir başlangıç sınırıdır.
+- **Ürün fikri olarak:** 2 lig, 20–30 kulüp ve birkaç yüz oyuncu gerçekçi bir ilk oynanabilir ölçek. `DUNYA.md` §3’te 24 kulüp ve **[ESKİ/GEÇERSİZ]** yaklaşık 500 civarı oyuncu hedefi mantıklı bir başlangıç sınırıdır (güncel K8: ≈ 600 oyuncu kaydı, 540–640).
 - **İş yükü olarak:** Belgelerdeki V0.1 kapsamı basit menajerlik prototipi değil. Tek ülke ve iki ligde fikstür/yükselme/kupa, oyuncu karakteri, taktik, uzamsal maç simülasyonu, transfer, haftalık antrenman, sakatlık, ekonomi, kulüp YZ’si, kayıt/göç, UI ve telif denetimi birlikte tarif ediliyor.
 - **Sonuç:** Kullanıcının tarif ettiği kapsamda V0.1, bir kişinin yapay zekâ kodlayıcı desteğiyle tamamlayabileceği gerçekçi bir ilk **sürüm** değil; kapsamı daraltılmış bir dikey dilim olarak yapılabilir. Yapay zekâ kodlayıcı uygulama hızlandırır, fakat simülasyon kararlarının doğrulanması, entegrasyon ve hata ayıklama sorumluluğunu kaldırmaz.
 - `YOL_HARITASI.md` Aşama 4 ve 5 için XL risk tahmini veriyor (§5 s. 401–402); Aşama 10 da XL (§10 s. 727–730). Tek kişi için bu aşamalar yıllara yayılan iş olabilir. Süre tahminleri, kişi-gün/iterasyon veya teslimat boyutuyla verilmemiş.
@@ -154,7 +162,7 @@
 
 - **Güçlü:** Aynı girdi/seed ile deterministik sonuç, maç başına gol/şut/kart hedefleri, oyuncu nüfusu ±%5, maaş/gelir oranı, kayıt yükleme ve performans p95 hedefleri (`TEST_PLANI.md` §3, §6, §11–13; `PERFORMANS_KAYIT.md` §2/§12).
 - **Yetersiz veya belirsiz:**
-  - Performans hedeflerinin cihaz profilleri her belgede aynı değil: `PERFORMANS_KAYIT.md` §2 son 3–4 yıllık orta seviye telefon; `YOL_HARITASI.md` Aşama 5’te masaüstü p95 150 ms ve düşük seviye mobil 500 ms.
+  - **[ESKİ — K8 ile tek profil seçildi: "orta sınıf telefon (≈ 2021 orta segment, 4 çekirdek) ve 2020 sonrası dizüstü tarayıcı"]** Performans hedeflerinin cihaz profilleri her belgede aynı değil: `PERFORMANS_KAYIT.md` §2 son 3–4 yıllık orta seviye telefon; `YOL_HARITASI.md` Aşama 5’te masaüstü p95 150 ms ve düşük seviye mobil 500 ms.
   - İstatistiksel kabul aralıklarında “hedef ± tolerans” var, ancak bazı eşiklerin örneklem/seed düzeyinde güven aralığı ve çoklu karşılaştırma kuralı sabit değil.
   - Oyuncu gelişimi, “iyi program” ve “anlamlı taktik” gibi hedeflerin ölçümleri tanımlı ama oyun deneyimi kabulü için kullanıcı test örneklemi/soru seti az.
   - “20 sezonda rekabetçi denge” ölçütleri belgeler arasında 10 sezonda ≥4, 20 sezonda ≥5 şampiyon gibi farklı hedefler içeriyor; bu koşullar aynı kapı olarak karışmamalı.
@@ -199,13 +207,13 @@
 
 ## 6. En önemli 10 düzeltme
 
-1. **V0.1 nüfusunu ve fikstürü tekleştir — P0.** `DUNYA.md` §3 s. 157–160; `TASARIM.md` §4.4 s. 123–134 ve §7 giriş s. 194; `TASARIM_KULUP.md` L2 s. 81–92, L kapsamı s. 168; `YOL_HARITASI.md` §2 s. 17–19. 24 mü 26 kulüp mü, ligler 12+12 mi 14+12 mi, 12 takımlı lig 22 mi 33 hafta mı karar verin.
+1. **[ÇÖZÜLDÜ — K8: 24 kulüp, 12+12, 22 hafta; "26 kulüp / 14+12 / 33 hafta" seçenekleri ESKİ/GEÇERSİZ]** **V0.1 nüfusunu ve fikstürü tekleştir — P0.** `DUNYA.md` §3 s. 157–160; `TASARIM.md` §4.4 s. 123–134 ve §7 giriş s. 194; `TASARIM_KULUP.md` L2 s. 81–92, L kapsamı s. 168; `YOL_HARITASI.md` §2 s. 17–19. 24 mü 26 kulüp mü, ligler 12+12 mi 14+12 mi, 12 takımlı lig 22 mi 33 hafta mı karar verin.
 2. **Nitelik ve gizli karakter sözlüğünü sabitle — P0.** `VERI_MODELI.md` §9.3 ve §18.1 s. 227–235, 490; `MAC_MOTORU.md` §4 s. 173–269; `OYUNCU_KARAKTERI.md` §3.1 s. 50–77; `DUNYA.md` §6.3 s. 348–358. Benzersiz anahtar, grup, ölçek ve V0.1’de etkin özellik sayısını yayımlayın.
 3. **Motor arayüzü ile taktik talimatlarını eşle — P0.** `MAC_MOTORU.md` §2 s. 24–108; `TAKTIK.md` §2 ve §5 s. 18–64, 213–254. Her alanın yolu/tipi/varsayılanı, motor etkisi ve testi tek tabloda bulunsun.
-4. **V0.1 sezon takvimi ve pencereleri sabitle — P0.** `TASARIM.md` §4.4 s. 123–134; `TASARIM_KULUP.md` §0.1 s. 14–16 ve L2/L3 s. 81–111. Hafta, ay, lig turu, kupa ve transfer penceresi birbirini tutmalı.
-5. **Sürüm matrisi ile Aşama sırasını ayır ve eşle — P1.** `DUNYA.md` §4.1 s. 171–178; `YOL_HARITASI.md` §4 s. 732–745; `TASARIM_KULUP.md` Ek A s. 865–877. Aynı özellik için V0.1/0.3/0.5 çelişkileri giderilmeli.
+4. **[ÇÖZÜLDÜ — kanonik takvim `TASARIM.md` §4.4; K9 38 aktif hafta]** **V0.1 sezon takvimi ve pencereleri sabitle — P0.** `TASARIM.md` §4.4 s. 123–134; `TASARIM_KULUP.md` §0.1 s. 14–16 ve L2/L3 s. 81–111. Hafta, ay, lig turu, kupa ve transfer penceresi birbirini tutmalı.
+5. **[KISMEN — kanonik kaynak `YOL_HARITASI.md` §4; DUNYA/TASARIM_KULUP çelişkileri işaretlendi, uzlaştırma YOL_HARITASI'nda]** **Sürüm matrisi ile Aşama sırasını ayır ve eşle — P1.** `DUNYA.md` §4.1 s. 171–178; `YOL_HARITASI.md` §4 s. 732–745; `TASARIM_KULUP.md` Ek A s. 865–877. Aynı özellik için V0.1/0.3/0.5 çelişkileri giderilmeli.
 6. **V0.1’i tek kişi için daraltılmış dikey dilim olarak tanımla — P1.** `YOL_HARITASI.md` §2 s. 13–69, Aşama 4–5 s. 271–402 ve Aşama 10 s. 665–730; `TASARIM.md` §8 s. 1127–1140. İlk oynanabilir hedefe hangi sistemlerin gerçekten gerekli olduğunu yeniden yazın.
 7. **Kaynak ağacı ve teknoloji kararını tekleştir — P1.** `MIMARI.md` §2–3 s. 34–80; `YOL_HARITASI.md` Aşama 5 s. 357–363. `src/engine/match` ile `src/simulation/match` ayrımını kaldırın; yalnız TS kararını ve karar geçmişini kayda geçirin.
 8. **Telif denetimini çalıştırılabilir politika hâline getir — P1.** `TELIF.md` §13–21; `DUNYA.md` §7.5–7.7 s. 450–508; `TEST_PLANI.md` §15 s. 595–620. Liste kaynağı/versiyonu, tam ad-takma ad-fonetik kontrolü ve insan inceleme raporu gereksinimini tanımlayın.
-9. **Performans ve kayıt tahminlerini aynı MVP senaryosuna bağla — P1.** `VERI_MODELI.md` §18 s. 481–509; `PERFORMANS_KAYIT.md` §2–3, §10, §12 s. 15–57, 201–242. 24/26/30 kulüp ve gerçek oyuncu sayısı bir kez sabitlensin; bellek, snapshot ve p95 testleri aynı cihaz profilinde raporlansın.
+9. **Performans ve kayıt tahminlerini aynı MVP senaryosuna bağla — P1.** `VERI_MODELI.md` §18 s. 481–509; `PERFORMANS_KAYIT.md` §2–3, §10, §12 s. 15–57, 201–242. 24/26/30 kulüp ve gerçek oyuncu sayısı bir kez sabitlensin (**sabitlendi, K8: 24 kulüp, ≈ 600 kayıt; 26/30 kulüp ESKİ/GEÇERSİZ**); bellek, snapshot ve p95 testleri aynı cihaz profilinde raporlansın.
 10. **Sonuç üretmeyen sistemler için V0.1 karar testlerini zorunlu kıl — P2.** `SISTEM_ILISKILERI.md` §1 s. 11–19 ve §2 s. 202–301; `TASARIM_KULUP.md` §0.1 s. 21–33, Ek A s. 865–877. T, N, O, S ve scout/taktik ayarları için “karar A/B → ölçülebilir sonuç → ekranda neden” testi ekleyin.
