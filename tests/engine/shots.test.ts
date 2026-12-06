@@ -156,7 +156,7 @@ describe('K2 şut ağacı (MAC_MOTORU §7.9)', () => {
     const z = SHOT_TREE.zBar;
     expect(pGoalGivenOnTarget(z, 0.5, 0.8)).toBeLessThan(pGoalGivenOnTarget(z, 0.5, 0.2));
     expect(pGoalGivenOnTarget(z, 0.8, 0.5)).toBeGreaterThan(pGoalGivenOnTarget(z, 0.2, 0.5));
-    // Kaleci bileşiği 8→16 (ΔN = 0.421), z = z̄ şutunda: K2 metni c = −0.806 ile %67.1 → %71.1 (+4.0) diyor;
+    // Kaleci bileşiği 8→16 (ΔN = 0.421), z = z̄ şutunda: eski K2 sabiti c = −0.806 ile %67.1 → %71.1 (+4.0) idi (KARARLAR K2 artık −1.34 ve ≈ +3.0 yazar);
     // c = −1.34 ile taban kurtarış daha yüksek (%78.3) olduğundan σ eğimi azalır → +3.0 puan. Maç düzeyi etki
     // (kaleci tüm bileşenler 8→16) role-elo.test.ts'de ölçülür (≈ +40 Elo, ≤ +50).
     const n8 = 7 / 19; const n16 = 15 / 19;

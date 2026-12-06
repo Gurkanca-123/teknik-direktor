@@ -10,7 +10,7 @@
 
 /**
  * 0.2.0: K2 sabiti gerekçesi, σ_m 0.30 → 0.52, genel nitelik payı γ, pozisyon ağırlıkları (denetim turu 2).
- * σ_m = 0.52 ve γ = 0.50 K3'te yazılı DEĞİLDİR: K3'ten sapma, karar bekliyor (aşağıda ELO_BRIDGE.gammaSigma, ROLE_GENERAL_SHARE).
+ * K2 sabiti −1.34, σ_m = 0.52, γ = 0.50 ve pozisyon ağırlıkları docs/KARARLAR.md K2/K3'e işlendi (Gurkan onayı, 6 Ara 2026 22:23 İstanbul).
  */
 export const ENGINE_VERSION = 'fast-0.2.0';
 export const CALIBRATION_PROFILE_ID = 'orta-v0.2-k1k11';
@@ -51,7 +51,7 @@ export const SHOT_TREE = {
   block: { c: -1.046, blockers: 1.6, blockersMean: 0.23, pressure: 0.5, pressureMean: 0.38, min: 0.02, max: 0.75 },
   onTarget: { c: -0.163, technique: 1.2, pressure: -0.8, pressureMean: 0.38, zxg: 0.3, min: 0.10, max: 0.85 },
   /**
-   * Gol | isabet sabiti c = −1.34 (K2 metnindeki −0.806 yerine; belge güncellemesi ayrıca yapılacak).
+   * Gol | isabet sabiti c = −1.34 (KARARLAR K2; eski −0.806; Gurkan onayı 6 Ara 2026).
    *
    * BAĞLAYICI HEDEF: xG/şut = 0.105, PENALTILAR DAHİL (maç istatistiğindeki tüm şutlar; penaltı xG = 0.76).
    * K7 profili: 28.72 ağaç şutu + 0.28 penaltı = 29 şut → ağaç (penaltı HARİÇ) ortalaması
@@ -100,9 +100,7 @@ export const ELO_BRIDGE = {
   /**
    * Maç-takım gamma çarpanı σ_m (negatif binom; şekil k = 1/σ²).
    *
-   * ⚠ K3'TEN SAPMA — KARAR BEKLİYOR (Mühendis/Gurkan onayı). K3 (docs/KARARLAR.md) σ_m = 0.30 (k ≈ 11.1) yazar;
-   * K3'te izin verilmiş bir aralık veya "kol" YOKTUR. 0.52 (k ≈ 3.7) K3'te yazılı bir değer değildir; KARARLAR
-   * güncellenene kadar geçici kalibrasyon tercihidir. Onaylanmazsa 0.30'a dönülür ve ΔE=200 bandı yeniden tartışılır.
+   * KARARLAR K3: σ_m = 0.52 (k ≈ 3.7); eski değer 0.30 (k ≈ 11.1). Gurkan onayı: 6 Ara 2026, 22:23 İstanbul.
    *
    * Gerekçe: K3'ün kendi analitik modeli (eğim 0.0045, toplam ≈ 3.0–3.14) σ_m = 0.30'da ΔE=200 için S = 0.746–0.751
    * (G %64.7) verir; TEST_PLANI §6.6'nın türetilmiş hedefi S 0.705–0.73 (G %60–63) bununla üretilemez — yani K3'ün
@@ -139,9 +137,8 @@ export const POSITION_WEIGHT = {
 /**
  * Genel nitelik payı γ: RolEtkinYetenek = 5 · [(1 − γ)·Σ_rol w_a·a + γ·ortalama(GENEL nitelikler)].
  *
- * ⚠ K3'TEN SAPMA — KARAR BEKLİYOR (Mühendis/Gurkan onayı). K3 RolEtkinYetenek'i yalnız rol niteliklerinden tanımlar;
- * γ (genel nitelik payı) K3'te YAZILI bir parametre değildir, değeri 0.50 K3'ten gelmez. KARARLAR güncellenene kadar
- * geçici kalibrasyon tercihidir. Tekdüze nitelik farkının ölçeği (1 nitelik puanı = 5 yetenek puanı) korunur.
+ * KARARLAR K3 "Rol becerisi tanımı": saha oyuncusunda γ = 0.50, kalecide 0; GENEL küme ve mevki ağırlıkları K3'te
+ * (Gurkan onayı: 6 Ara 2026, 22:23 İstanbul; eski tanım γ = 0). Tekdüze nitelik farkının ölçeği (1 nitelik puanı = 5 yetenek puanı) korunur.
  *
  * Gerekçe (K3 iç aritmetiği): Σw = 1, 1 nitelik puanı = 5 yetenek puanı, 1 G = 12 Elo ise 11 oyuncunun TÜM rol
  * nitelikleri 8→16 toplamı G'den tam 8·5·12 = 480 Elo eder; buna ağaç katkıları (kaleci ≈ 24, saha

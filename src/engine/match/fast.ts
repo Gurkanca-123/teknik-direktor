@@ -5,7 +5,7 @@
  *  1. Her takımın gücü G (K3: Σ pozisyon ağırlığı × rol etkin yeteneği × K4 çarpanı × kondisyon) hesaplanır.
  *  2. ΔE = 12·ΔG → ln(λ_ev/λ_dep) = 0.0045·ΔE + h·s; λ_ev + λ_dep = lig toplam gol parametresi.
  *     Taktik (K6 matrisi + talimatlar) ve skor durumu ln λ'ya küçük ofsetler ekler; maç-takım gamma
- *     çarpanı (σ_m = 0.52; K3 yazılı değeri 0.30 — K3'ten sapma, karar bekliyor; gerekçe calibration.ts ELO_BRIDGE) λ'yı çarpar → gol sayısı negatif binom (gamma-karışımlı Poisson).
+ *     çarpanı (σ_m = 0.52; KARARLAR K3, Gurkan onayı 6 Ara 2026; gerekçe calibration.ts ELO_BRIDGE) λ'yı çarpar → gol sayısı negatif binom (gamma-karışımlı Poisson).
  *  3. λ hedefi gol ÜRETMEZ; şut HACMİNE çevrilir: zincir başına şut olasılığı q, beklenen
  *     (açık oyun şutu × p̄ + korner şutu × p̄_korner) = λ_açık olacak şekilde seçilir. p̄, K1 şut dağılımında
  *     ortalama bitirici/kaleci (N = 0.5) için K2 ağacının beklenen gol/şut değeridir (penaltı hariç ≈ 0.099;

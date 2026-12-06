@@ -90,12 +90,12 @@ describe('Lig ortalaması kalibrasyonu (eşit güç + ev avantajı)', () => {
   }, 120_000);
 
   /**
-   * Skor dağılımı (σ_m = 0.52 yan etkisi denetimi; σ_m K3'ten sapmadır, bkz. calibration.ts ELO_BRIDGE.gammaSigma).
+   * Skor dağılımı (σ_m = 0.52 yan etkisi denetimi; KARARLAR K3, bkz. calibration.ts ELO_BRIDGE.gammaSigma).
    * Gerçekçilik bantları (eşit güç + ev avantajı, ≈ 3.0 gol/maç):
    *  - 0-0 oranı %6–10 (kabul = bant).
    *  - Toplam gol varyans/ortalama 1.1–1.4. Saf negatif binomda var/ort = 1 + σ_m²·(λ_ev² + λ_dep²)/(λ_ev + λ_dep):
    *    σ_m 0.52 → ≈ 1.41 (bandın üst ucu, YAPISAL), σ_m 0.30 → ≈ 1.14. Kabul = bant + 0.05 (≈ 3 SE, SE ≈ 0.017);
-   *    1.40 üstü "gerçekçi bant üst ucunun dışında" olarak raporlanır (σ_m sapmasının bilinen bedeli).
+   *    1.40 üstü "gerçekçi bant üst ucunun dışında" olarak raporlanır (σ_m 0.52'nin bilinen bedeli).
    *  - 5+ gollü maç payı %15–23 (Poisson, 3.0 gol → %18.5; NB σ_m 0.52 → ≈ %21).
    *  - Takım başı 0 gol %22–32, 5+ gol ≤ %6 (Poisson λ ≈ 1.5 → %22 / %1.9; NB σ_m 0.52 → ≈ %28 / %4).
    * Sürpriz (zayıf kazanır) oranı ΔE 200 / 400: elo.test.ts / elo-b.test.ts "Z (sürpriz)" sütunu ve kabul bantları

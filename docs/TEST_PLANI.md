@@ -157,7 +157,7 @@
 - Ortalama ve %95 güven aralığı birlikte raporlanır.
 - Hedef dışına çıkışta CI hata verir; değişiklik açıklaması olmadan tolerans genişletilmez.
 - **İki düzeyli tolerans (KARARLAR K3, tek tablo):** *kabul bandı* otomatik kalibrasyonun (MAC_MOTORU §12.4) bir parametre setini "aday" sayması için gereken banttır; *alarm bandı* birleştirilmiş bir sürümün regresyon alarmı verdiği banttır. Kabul bandı dışı ama alarm bandı içi sonuç CI'da **uyarı**, alarm bandı dışı sonuç **hata**dır.
-- Örneklem yeterliliği: 10 000 maçta gol/maç ortalamasının standart hatası ≈ √(Var/n) ≈ √(3,3/10 000) ≈ 0,018 (negatif binom, σ_m = 0,30 ile varyans ≈ 1,1·ortalama); ev galibiyeti oranının standart hatası ≈ √(0,45·0,55/10 000) ≈ 0,5 puan. Bu yüzden ±0,10 gol ve ±2,5 puan kabul bandı 10 000 maçlık lig tipi örnekleminde ≥ 5 standart hata genişliğindedir; daha küçük örneklemde (ör. 1 000 maç) yalnız alarm bandı uygulanır.
+- Örneklem yeterliliği: 10 000 maçta gol/maç ortalamasının standart hatası ≈ √(Var/n) ≈ √(4,2/10 000) ≈ 0,021 (negatif binom, σ_m = 0,52 ile varyans ≈ 1,4·ortalama; K3); ev galibiyeti oranının standart hatası ≈ √(0,45·0,55/10 000) ≈ 0,5 puan. Bu yüzden ±0,10 gol ve ±2,5 puan kabul bandı 10 000 maçlık lig tipi örnekleminde ≥ 5 standart hata genişliğindedir; daha küçük örneklemde (ör. 1 000 maç) yalnız alarm bandı uygulanır.
 
 ### 6.2 Hedef aralıklar
 
@@ -195,8 +195,8 @@ Hedefler `td-report/context.md` gerçek dünya kalibrasyon tablosu ve MAC_MOTORU
 | Eşit güç + ev avantajı (ΔE = 0, h = 0,20) | Ev ≈ %45, beraberlik ≈ %24, deplasman ≈ %30; bantlar ev 43–49, ber 18–28, dep 28–34 | K3 |
 | Blok oranı (şut başına) | ≈ 0,26 | K2 |
 | İsabetli/şut | ≈ 0,34 | K2 |
-| Gol/isabetli şut | ≈ 0,309; kaleci kurtarışı ≈ %69 (hedef ~%70) | K2 |
-| Gol dağılımı | Negatif binom (gamma-karışımlı Poisson, σ_m = 0,30, k ≈ 11,1); isteğe bağlı Dixon–Coles ρ = −0,05 | K3 |
+| Gol/isabetli şut | ≈ 0,30 penaltı dahil (ağaç 0,291; sabit −1,34); kaleci kurtarışı ≈ %70 | K2 |
+| Gol dağılımı | Negatif binom (gamma-karışımlı Poisson, σ_m = 0,52, k ≈ 3,7; eski 0,30); isteğe bağlı Dixon–Coles ρ = −0,05 | K3 |
 | Gol kalıbı alarmı | (a) tür payı ≥ %45 **veya** (b) bölge kalıbı payı ≥ %15 → alarm (tanım aşağıda) | K3 |
 | Kaleci kurtarış ortalaması | Saha ve şut bağlamıyla tutarlı; sabit yüksek puan yok | — |
 
@@ -242,7 +242,7 @@ Hedefler `td-report/context.md` gerçek dünya kalibrasyon tablosu ve MAC_MOTORU
 
 **Bu tablo güç farkı → sonuç bantlarının tek kaynağıdır.** `MAC_MOTORU.md` §12.2 aynı tabloya bağlanır (§12.2 aynı sayıları taşır ve bu tabloya atıf verir). Eski "200 puan → %64–70" tablosu ve ΔE = 400 için eski gevşek alt-sınır/üst-sınır zayıf galibiyet eşikleri kaldırılmıştır; tek bant aşağıdadır (kabul %4–10, dışı alarm).
 
-Model: ln(λ_güçlü/λ_zayıf) = 0,0045·ΔE + h; λ_güçlü + λ_zayıf = 2,95 (orta profil); gol sayısı negatif binom (gamma-karışımlı Poisson, maç-takım çarpanı σ_m = 0,30, şekil k ≈ 11,1). ΔE: Elo puanı farkı (güçlü − zayıf), birimsiz Elo ölçeği; h: ev avantajı, lojit-oran birimi. **Tablo nötr sahadır (h = 0); ev avantajı hariçtir.** Ev varyantları (güçlü evde / zayıf evde, h = 0,20 ≈ +45 Elo) ayrıca koşulur ve ΔE ± 45 satırının enterpolasyonuyla karşılaştırılır. S = G + B/2 (beklenen skor); olasılıklar [0, 1], yüzde puan olarak raporlanır.
+Model: ln(λ_güçlü/λ_zayıf) = 0,0045·ΔE + h; λ_güçlü + λ_zayıf = 2,95 (orta profil); gol sayısı negatif binom (gamma-karışımlı Poisson, maç-takım çarpanı σ_m = 0,52, şekil k ≈ 3,7; K3, Gurkan onayı 6 Ara 2026). ΔE: Elo puanı farkı (güçlü − zayıf), birimsiz Elo ölçeği; h: ev avantajı, lojit-oran birimi. **Tablo nötr sahadır (h = 0); ev avantajı hariçtir.** Ev varyantları (güçlü evde / zayıf evde, h = 0,20 ≈ +45 Elo) ayrıca koşulur ve ΔE ± 45 satırının enterpolasyonuyla karşılaştırılır. S = G + B/2 (beklenen skor); olasılıklar [0, 1], yüzde puan olarak raporlanır.
 
 | ΔE (nötr, h = 0) | λ_güçlü / λ_zayıf | Güçlü G | Beraberlik | Zayıf G | S bandı (W/D/L'den türetilmiş, S = G + B/2) | K3'te yazılı S | Klasik Elo S | Kabul eşiği | Alarm eşiği |
 |---:|---:|---:|---:|---:|---:|---:|---:|---|---|
@@ -949,7 +949,7 @@ Süre tahmini (PERFORMANS_KAYIT §2): hızlı model dizüstü p50 ≈ 2 ms/maç 
 | Ölçü | Tanım | Eşik |
 |---|---|---|
 | Gol/maç | Tüm maçların ortalaması | Orta profil kabul **2,95–3,05** (K11; §6.8 T11), uyarı 2,75–2,95 / 3,05–3,25, alarm < 2,75 veya > 3,25 (K3 ±0,25) |
-| Gol sayısı dağılımı | Takım-maç başına gol histogramı (0, 1, …, 6+) | Negatif binom (σ_m = 0,30) beklenen frekanslarına göre her kutuda \|gözlenen − beklenen\| ≤ 1,0 puan; varyans/ortalama oranı 1,05–1,25 (saf Poisson 1,0 alarm: aşırı dağılım kayboldu) |
+| Gol sayısı dağılımı | Takım-maç başına gol histogramı (0, 1, …, 6+) | Negatif binom (σ_m = 0,52) beklenen frekanslarına göre her kutuda \|gözlenen − beklenen\| ≤ 1,0 puan; varyans/ortalama oranı 1,25–1,55 (σ_m 0,52'de beklenen ≈ 1,4; eski σ_m 0,30 bandı 1,05–1,25) (saf Poisson 1,0 alarm: aşırı dağılım kayboldu) |
 | 0-0 ve ≥ 5 gollü maç payı | Toplam gol = 0; toplam gol ≥ 5 | Model beklentisinin ±1,5 puanı (rapor) |
 | Beraberlik oranı | Tüm maçlar | %18–28 |
 | Puan dağılımı (12 takım, 22 maç) | Şampiyon puanı, son sıra puanı, standart sapma | İlk tam koşuda (Aşama 5) referans değer **dondurulur**; sonraki sürümlerde medyan şampiyon puanı ±2, son sıra puanı ±2, takım puanı SS ±1,0 içinde kalmalı. Geçici sağduyu bandı: medyan şampiyon puanı 44–54, son sıra 12–22 (ortalama takım puanı = 22 × (3 − D)/2, D ≈ 0,24 beraberlik oranı → ≈ 30,4) |
