@@ -3,7 +3,7 @@ import type { MatchOutput } from '../../../engine/match';
 export interface MatchExplanation {
   tacticalFit: { home: number; away: number; difference: number; text: string };
   strength: { home: number; away: number; eloDifference: number; expectedHomeScore: number; text: string };
-  keyPlayers: Array<{ playerId: string; team: 'Ev sahibi' | 'Deplasman'; contribution: number; reason: string }>;
+  keyPlayers: Array<{ playerName: string; team: 'Ev sahibi' | 'Deplasman'; contribution: number; reason: string }>;
 }
 
 function playerImpact(player: MatchOutput['playerStats'][number]): number {
@@ -18,21 +18,32 @@ function playerReason(player: MatchOutput['playerStats'][number]): string {
 }
 
 function fitText(home: number, away: number, difference: number): string {
-  if (difference === 0) return `Taktik uyumu eşitti (${home}–${away}).`;
-  if (difference > 0) return `Ev sahibi taktik uyumunda ${difference} puan öndeydi (${home}–${away}).`;
-  return `Deplasman taktik uyumunda ${Math.abs(difference)} puan öndeydi (${away}–${home}).`;
+  if (difference === 0) return `Taktik uyumu eşitti (ev sahibi ${home}, deplasman ${away}).`;
+  if (difference > 0) {
+    return `Ev sahibi taktik uyumunda ${difference} puan öndeydi (ev sahibi ${home}, deplasman ${away}).`;
+  }
+  return `Deplasman taktik uyumunda ${Math.abs(difference)} puan öndeydi (ev sahibi ${home}, deplasman ${away}).`;
 }
 
-function strengthText(home: number, away: number, eloDifference: number): string {
-  if (eloDifference === 0) return `Takım güçleri eşitti (${home.toFixed(1)}–${away.toFixed(1)}).`;
+function strengthText(home: number, away: number, eloDifference: number, expectedHomeScore: number): string {
+  const expectation = Math.round(expectedHomeScore * 100);
+  if (eloDifference === 0) {
+    return `Görünür güçler eşitti (${home.toFixed(1)}–${away.toFixed(1)}); `
+      + `ev sahibi için beklenen sonuç %${expectation}.`;
+  }
   const difference = Math.abs(eloDifference).toFixed(1);
   if (eloDifference > 0) {
-    return `Ev sahibi ${difference} Elo güç farkıyla öndeydi (${home.toFixed(1)}–${away.toFixed(1)}).`;
+    return `Görünür güç farkı ≈ ${difference} Elo, ev sahibi lehine; beklenen sonuç %${expectation} idi.`;
   }
-  return `Deplasman ${difference} Elo güç farkıyla öndeydi (${away.toFixed(1)}–${home.toFixed(1)}).`;
+  return `Görünür güç farkı ≈ ${difference} Elo, deplasman lehine; `
+    + `ev sahibi için beklenen sonuç %${expectation} idi.`;
 }
 
-export function explainMatch(output: MatchOutput, tacticalFit: [number, number] = [50, 50]): MatchExplanation {
+export function explainMatch(
+  output: MatchOutput,
+  tacticalFit: [number, number] = [50, 50],
+  playerNames: ReadonlyMap<string, string> = new Map(),
+): MatchExplanation {
   const [home, away] = output.diagnostics.strength;
   const fitHome = tacticalFit[0];
   const fitAway = tacticalFit[1];
@@ -41,7 +52,7 @@ export function explainMatch(output: MatchOutput, tacticalFit: [number, number] 
   const players = [...output.playerStats].sort((a, b) => {
     return playerImpact(b) - playerImpact(a) || a.playerId.localeCompare(b.playerId);
   }).slice(0, 3).map((player) => ({
-    playerId: player.playerId,
+    playerName: playerNames.get(player.playerId) ?? 'Oyuncu',
     team: player.team === 0 ? 'Ev sahibi' as const : 'Deplasman' as const,
     contribution: Math.round(playerImpact(player) * 100) / 100,
     reason: playerReason(player),
@@ -55,7 +66,7 @@ export function explainMatch(output: MatchOutput, tacticalFit: [number, number] 
     strength: {
       home, away, eloDifference: Math.round(eloDifference * 10) / 10,
       expectedHomeScore: Math.round(expectedHomeScore * 1000) / 1000,
-      text: strengthText(home, away, eloDifference),
+      text: strengthText(home, away, eloDifference, expectedHomeScore),
     },
     keyPlayers: players,
   };

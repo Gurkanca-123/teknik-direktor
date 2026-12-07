@@ -77,7 +77,7 @@ try {
     await page.getByRole('button', { name: 'Maç günü' }).click();
     await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);
-    await page.getByRole('button', { name: 'Maçı oyna' }).click();
+    await page.locator('#play-match').click();
     await page.getByText('Neden?', { exact: true }).waitFor();
     await assertNoHorizontalOverflow(page, 'Sonuç', viewport.width);
     await page.getByRole('button', { name: 'Lig tablosu' }).click();

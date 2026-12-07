@@ -69,3 +69,22 @@ Gurkan onayı: t118u (Aşama 2 onaylandı; uyruk önemli; ölçek sonra artırı
 - [x] Form/kondisyon: K4 (±%4, tavan 0.90–1.10), K5; haftalık dinlenme; PlayerInput projeksiyonu (maç motoru arayüzü); scouting aralık/güven API'si.
 - Test: tüm paket 121 test (Aşama 2–3: 71, maç motoru: 50) geçti; typecheck, build ve `npm run ui:check` temiz. Ekran görüntüleri: `screenshots-out/` (`npm run screenshot:stage3`).
 Bilinçli sınırlar / açıklar: yasaklı liste başlangıç kümesi; scouting yorumları gizli yönü ima edebilir (ürün kararı); gerçek tarayıcıda IndexedDB elle denenmedi; yabancı sınırı 11+7'ye uygulanır; PlayerInput'ta bazı alanlar Aşama 4+'ta doldurulacak (minutesRecent, relationshipVector, roleAssignments).
+
+## Aşama 4 — Taktik ve sezon maç döngüsü
+
+Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım limiti nedeniyle durdu; kalan kodlamanın tamamı Codex tarafından yapıldı.
+
+- [x] A4-01…A4-11 temel uygulaması: taktik/rol şeması, kayıt v3, motor adapter'ı, rol uygunluğu, taktik uyumu, ölçüm, maç günü, haftalık lig simülasyonu, sonuç açıklaması, taktik ve maç/lig ekranları. Ana dosyalar: `src/sim/world/squad/`, `src/engine/match/adapter.ts`, `src/sim/world/match-day/`, `src/store/commands/match-day.ts`, `src/store/projections/match-day.ts`, `src/ui/screens/`. Denetim düzeltmelerinden açık kalanlar aşağıda belirtilmiştir.
+- [x] Aşama 4 taktik ölçümü: xG/maç 1.7695'e karşı 1.5089; fark +0.261 [+0.252, +0.269]. Puan/maç farkı +0.037 [+0.030, +0.045]; lig ortalaması 3.138. Ayrıntı: [docs/ASAMA4_OLCUM.md](docs/ASAMA4_OLCUM.md).
+- Test: tüm Vitest paketi 43 dosyada 151 test geçti; `npx tsc --noEmit` ve `npm run build` temiz.
+
+### Nasıl oynanır
+
+`npm install` → `npm run dev` → tarayıcıda yeni kariyer → kulüp seç → Kadro/İlk 11 ekranında “Otomatik seç” → Taktik ekranında plan/talimat/rol seç → Maç günü ekranında “Haftayı oyna” → sonuç ve Neden raporu → Lig tablosu. Lig sezonu 22 haftadır.
+
+### Kayıt ve sınırlar
+
+- Ekran görüntüleri: `screenshots-out/taktik-*`, `mac-gunu-*`, `sonuc-neden-*`, `tablo-*` (360×800 ve 1366×768).
+- Açık kalanlar: ulusal kupa oynatılmıyor; 10. takım talimatı sonraki sürümde; gerçek telefon performans ölçümü yok; Playwright tam akış ve 22 haftalık UI sezon testi yok; denetim raporunda kısmen karşılanan Aşama 4 maddeleri bulunuyor.
+- Kod düzenleme borcu: `src/store/commands/match-day.ts` ve `src/ui/screens/index.ts` ayrı yönlendirme/sonuç/sezon modüllerine tam bölünmedi; PlayerInput projeksiyonunun engine-only sınırı da ayrıca taşınmadı.
+- Bilinen sınırlar ve ölçüm kapsamı: [docs/ASAMA4_OLCUM.md](docs/ASAMA4_OLCUM.md).

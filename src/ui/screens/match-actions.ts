@@ -1,4 +1,4 @@
-import { advanceWeek, playUserMatch } from '../../store/commands/match-day';
+import { playUserMatch } from '../../store/commands/match-day';
 import type { PersistedWorld } from '../../store/persistence';
 
 interface MatchActionContext {
@@ -29,25 +29,22 @@ function userFixture(data: PersistedWorld, clubId: string): Fixture | undefined 
 
 export function bindMatchActions(context: MatchActionContext): void {
   const { root, getData, setData, getSelectedClub, render, showError } = context;
-  root.querySelector('#play-match')?.addEventListener('click', () => {
+  const button = root.querySelector<HTMLButtonElement>('#play-match');
+  button?.addEventListener('click', () => {
+    if (button.disabled) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    const status = root.querySelector<HTMLElement>('#match-status');
+    if (status) status.textContent = 'Haftanın maçları oynatılıyor…';
     const data = getData();
     if (!data) return;
     const fixture = userFixture(data, getSelectedClub());
     if (!fixture) return;
     const result = playUserMatch(data, fixture.id);
     if (!result.ok) {
-      showError(result.message);
-      return;
-    }
-    setData(result.data);
-    render();
-  });
-
-  root.querySelector('#advance-week')?.addEventListener('click', () => {
-    const data = getData();
-    if (!data) return;
-    const result = advanceWeek(data);
-    if (!result.ok) {
+      button.disabled = false;
+      button.setAttribute('aria-busy', 'false');
+      if (status) status.textContent = result.message;
       showError(result.message);
       return;
     }

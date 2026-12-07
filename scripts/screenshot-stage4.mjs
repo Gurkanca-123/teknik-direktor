@@ -41,7 +41,7 @@ try {
       await page.screenshot({
         path: `screenshots-out/mac-gunu-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'Maçı oyna' }).click();
+      await page.locator('#play-match').click();
       await page.getByText('Neden?', { exact: true }).waitFor();
       await page.screenshot({
         path: `screenshots-out/sonuc-neden-${viewport.width}x${viewport.height}.png`, fullPage: true,

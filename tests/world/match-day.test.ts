@@ -30,6 +30,7 @@ describe('maç günü çekirdeği', () => {
     const data = makeCareer();
     const league = data.world.leagues[0];
     const fixture = (data.fixtures[league.id] as ReturnType<typeof generateLeagueFixtures>)[0]![0]!;
+    data.career = { ...data.career!, userClubId: fixture.homeClubId };
     const fixtureId = `${league.id}:${fixture.id}`;
     const lineup = data.squadSelections![fixture.homeClubId]!.lineup;
     const slot = Object.keys(lineup)[0]!;

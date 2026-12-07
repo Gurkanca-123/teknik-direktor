@@ -30,3 +30,12 @@ Bu ölçüm sabit motor/kalibrasyon profiline aittir. Motor sabitleri değiştir
 p95 **7.89 ms** oldu.
 Ölçüm motor çağrılarını kapsar; dünya durumunu kaydetme ve UI çizimi dahil değildir.
 Telefon hedefi p95 ≤ 250 ms'dir ve gerçek cihazda ayrıca ölçülmelidir.
+
+## Sınırlar
+
+- Taktik etkisi ölçümü, `through_balls` ile `wing_play` için tek plan karşılaştırmasını
+  kapsar. Farklı talimatların ve rollerin bağımsız etkisi bu raporda ölçülmedi.
+- Hafta performansı geliştirme makinesindeki motor çağrılarından ölçüldü; dünya durumu
+  güncellemesi, kayıt ve arayüz çizimi bu süreye dahil değildir.
+- Gerçek telefon ölçümü yapılmadı. Telefon p95 hedefi bu raporla doğrulanmış sayılmaz.
+- Playwright ile tam maç akışı ve 22 haftalık arayüz sezon testi yapılmadı.

@@ -1,4 +1,12 @@
 import type { MatchOutput } from '../../../engine/match';
+import type { Fixture } from '../competitions/types';
+
+export type { Fixture };
+export interface StoredResult extends Pick<Fixture, 'homeClubId' | 'awayClubId'> {
+  fixtureId: string;
+  homeGoals: number;
+  awayGoals: number;
+}
 
 export type MatchDayError = { code: string; message: string };
 export type MatchCommandResult =

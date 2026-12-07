@@ -23,6 +23,8 @@ describe('maç günü ekranı', () => {
     const leagueId = result.data.world.clubs.find((club) => club.id === clubId)!.leagueId;
     const row = leagueTable(result.data, leagueId).find((item) => item.clubId === clubId)!;
     expect(row.played).toBe(1);
+    expect(result.data.career?.currentWeek).toBe(1);
+    expect(Object.keys(result.data.career?.results ?? {})).toHaveLength(12);
     const score = result.data.career!.results[fixture.id] as {
       homeClubId: string;
       homeGoals: number;
@@ -34,16 +36,16 @@ describe('maç günü ekranı', () => {
     expect(html).toContain(`${score.homeGoals}–${score.awayGoals}`);
     const archived = result.data.career?.archive.find((entry) =>
       (entry as { fixtureId?: string }).fixtureId === fixture.id) as
-      { explanation?: { keyPlayers: Array<{ playerId: string }> } } | undefined;
-    for (const player of archived?.explanation?.keyPlayers ?? []) {
-      expect(html).not.toContain(player.playerId);
-    }
+      { explanation?: { keyPlayers: Array<{ playerName: string }> } } | undefined;
+    expect(archived?.explanation?.keyPlayers.every((player) => player.playerName.length > 0)).toBe(true);
+    expect(JSON.stringify(archived?.explanation)).not.toMatch(/playerId|[a-z]+-[0-9]{5,}/i);
     expect(html).not.toMatch(/hiddenTraits|\bCA\b|\bPA\b/i);
     expect(playUserMatch(result.data, fixture.id)).toMatchObject({ ok: false, code: 'MAC_OYNANMIS' });
   });
 
-  it('haftayı tek işlemde 12 maça ve sonraki haftaya taşır', () => {
+  it('hafta ilerletme kullanıcı kadrosunu doğrular ve tüm 12 maçı işler', () => {
     const data = makeCareer();
+    data.career = { ...data.career!, userClubId: data.world.clubs[0]!.id };
     const result = advanceWeek(data);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -83,10 +85,12 @@ describe('maç günü ekranı', () => {
       return weeks[0]!.map((item) => ({ ...item, id: `${leagueId}:${item.id}` }));
     }).find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
     delete data.squadSelections?.[clubId];
+    const before = Object.keys(data.career?.results ?? {}).length;
     expect(playUserMatch(data, fixture.id)).toMatchObject({
       ok: false,
       code: 'ILK_ON_BIR_TAM_OLMALI',
       message: 'İlk 11 için 11 oyuncu seçin.',
     });
+    expect(Object.keys(data.career?.results ?? {})).toHaveLength(before);
   });
 });

@@ -6,10 +6,22 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { tacticSummary } from './tactics';
 
 export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string): string {
-  const week = (data.career?.currentWeek ?? 0) + 1;
+  const currentWeek = data.career?.currentWeek ?? 0;
+  const week = currentWeek + 1;
   const fixtures = Object.entries(data.fixtures).flatMap(([leagueId, rounds]) =>
     ((rounds as Array<Array<Fixture>>)[week - 1] ?? []).map((item) => ({ ...item, id: `${leagueId}:${item.id}` })));
-  const fixture = fixtures.find((item) => item.homeClubId === clubId || item.awayClubId === clubId);
+  const upcoming = fixtures.find((item) => item.homeClubId === clubId || item.awayClubId === clubId);
+  const completed = currentWeek > 0
+    ? Object.values(data.career?.results ?? {}).find((result) => typeof result === 'object'
+      && result !== null && ((result as Result).homeClubId === clubId
+        || (result as Result).awayClubId === clubId)
+      && (result as Result).fixtureId && data.career?.archive.some((entry) =>
+        (entry as { fixtureId?: string; week?: number }).fixtureId === (result as Result).fixtureId
+        && (entry as { week?: number }).week === currentWeek)) as Result | undefined
+    : undefined;
+  const fixture = completed
+    ? fixturesForFixture(data, completed.fixtureId)
+    : upcoming;
   const opponent = fixture && data.world.clubs.find((club) => club.id === (fixture.homeClubId === clubId
     ? fixture.awayClubId : fixture.homeClubId));
   const homeClub = fixture && data.world.clubs.find((club) => club.id === fixture.homeClubId);
@@ -34,7 +46,8 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
   const played = Boolean(report);
   return `<header><h1>Maç günü</h1>${nav}</header><main class="match-day">
     ${data.career?.seasonMessage ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
-    <p>Hafta ${Math.min(week, LEAGUE_WEEK_COUNT)} · ${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'}</p>
+    <p>Hafta ${played ? currentWeek : Math.min(week, LEAGUE_WEEK_COUNT)}/${LEAGUE_WEEK_COUNT}
+      · ${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'}</p>
     <h2>${data.world.clubs.find((club) => club.id === clubId)?.name ?? ''} –
       ${opponent?.name ?? 'Maç bulunamadı'}</h2>
     <h3>İlk 11</h3><ul>${lineupNames.map((name) => `<li>${name}</li>`).join('')}</ul>
@@ -49,10 +62,18 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
         awayClub?.name ?? 'Deplasman',
       )
       : '<p>Maç henüz oynanmadı.</p>'}
-    <button id="play-match" class="primary" ${!fixture || played ? 'disabled' : ''}>
-      ${played ? 'Maç oynandı' : 'Maçı oyna'}</button>
-    <button id="advance-week">Haftayı ilerlet</button>
+    <button id="play-match" class="primary" ${!upcoming || currentWeek >= LEAGUE_WEEK_COUNT ? 'disabled' : ''}
+      aria-label="Haftanın tüm maçlarını oynat" aria-busy="false">
+      ${played ? 'Sonraki haftanın maçlarını oyna' : 'Haftayı oyna'}</button>
+    <p id="match-status" role="status" aria-live="polite"></p>
   </main>`;
+}
+
+function fixturesForFixture(data: PersistedWorld, fixtureId: string): Fixture | undefined {
+  return Object.entries(data.fixtures).flatMap(([leagueId, rounds]) =>
+    (rounds as Array<Array<Fixture>>).flat().map((fixture) => ({
+      ...fixture, id: `${leagueId}:${fixture.id}`,
+    }))).find((fixture) => fixture.id === fixtureId);
 }
 function errorText(code: string): string {
   const errors: Record<string, string> = {
@@ -80,11 +101,12 @@ interface Summary {
   awayGoals: number;
   home: Side;
   away: Side;
-  events: Array<{ minute: number; text: string; playerId?: string }>;
+  events: Array<{ minute: number; type: string; text: string; playerId?: string }>;
 }
 interface Explanation { tacticalFit: { home: number; away: number; difference: number; text: string };
-  strength: { eloDifference: number; text: string };
-  keyPlayers: Array<{ playerId: string; contribution: number; reason: string }> }
+  strength: { eloDifference: number; expectedHomeScore: number; text: string };
+  keyPlayers: Array<{ playerName: string; contribution: number; reason: string }> }
+interface Result { fixtureId: string; homeClubId: string; awayClubId: string; homeGoals: number; awayGoals: number }
 function resultMarkup(
   summary: Summary,
   explanation: Explanation | undefined,
@@ -92,27 +114,30 @@ function resultMarkup(
   homeName: string,
   awayName: string,
 ): string {
-  const name = (id: string) => { const player = data.players.find((item) => item.id === id);
-    return player ? `${player.givenName} ${player.familyName}` : 'Oyuncu'; };
+  const name = (id: string) => {
+    const player = data.players.find((item) => item.id === id);
+    return player ? `${player.givenName} ${player.familyName}` : 'Oyuncu';
+  };
   const stats = (side: Side, label: string) => `<tr><th data-label="Takım">${label}</th>
     <td data-label="Şut (isabet)">${side.shots} (${side.shotsOnTarget})</td>
-    <td data-label="xG">${side.xg.toFixed(2)}</td><td data-label="Topa sahip olma">${side.possession}%</td>
+    <td data-label="xG">${side.xg.toFixed(2)}</td>
+    <td data-label="Topa sahip olma">${Math.round(side.possession * 100)}%</td>
     <td data-label="Korner">${side.corners}</td><td data-label="Faul">${side.fouls}</td>
     <td data-label="Kart">${side.yellows}/${side.reds}</td></tr>`;
   return `<section class="match-result"><h2>Sonuç ${summary.homeGoals}–${summary.awayGoals}</h2>
     <div class="table-wrap"><table class="match-stats"><thead><tr><th>Takım</th><th>Şut (isabet)</th>
       <th>xG</th><th>Top</th><th>Korner</th><th>Faul</th><th>Kart</th></tr></thead>
     <tbody>${stats(summary.home, homeName)}${stats(summary.away, awayName)}</tbody></table></div>
-    <h3>Olaylar</h3><ul>${summary.events.map((event) => {
+    <h3>Önemli olaylar</h3><ul>${summary.events.filter((event) =>
+      ['goal', 'red', 'yellow', 'injury', 'substitution'].includes(event.type)).map((event) => {
       const playerName = event.playerId ? ` · ${name(event.playerId)}` : '';
       return `<li>${event.minute}' · ${event.text}${playerName}</li>`;
     }).join('') || '<li>Önemli olay yok.</li>'}</ul>
-    <h3>Neden?</h3>${explanation ? `<p>${explanation.tacticalFit.text}
-      Uyum: ${explanation.tacticalFit.home}–${explanation.tacticalFit.away}
-      (${explanation.tacticalFit.difference > 0 ? '+' : ''}${explanation.tacticalFit.difference}).</p>
-      <p>${explanation.strength.text}
-      Elo farkı: ${explanation.strength.eloDifference}.</p>
-      <ul>${explanation.keyPlayers.map((player) => `<li>${name(player.playerId)}: ${player.reason}
+    <details><summary>Tüm olaylar (${summary.events.length})</summary><ol>${summary.events.map((event) =>
+      `<li>${event.minute}' · ${event.text}</li>`).join('')}</ol></details>
+    <h3>Neden?</h3>${explanation ? `<p>${explanation.tacticalFit.text}</p>
+      <p>${explanation.strength.text}</p>
+      <ul>${explanation.keyPlayers.map((player) => `<li>${player.playerName}: ${player.reason}
         (katkı ${player.contribution}).</li>`).join('')}</ul>`
       : '<p>Maç açıklaması hazırlanıyor.</p>'}</section>`;
 }

@@ -10,12 +10,11 @@ import { summarizeMatch } from '../../sim/world/match-day/summary';
 import { explainMatch } from '../../sim/world/match-day/explanation';
 import { formations } from '../../sim/world/squad/formations';
 import { simulateFixture as simulateFixtureCore } from '../../sim/world/match-day/service';
+import type { Fixture, StoredResult } from '../../sim/world/match-day/types';
 import type { PersistedWorld } from '../persistence';
 
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
-type Fixture = { id: string; round: number; homeClubId: string; awayClubId: string };
-type StoredResult = { fixtureId: string; homeClubId: string; awayClubId: string; homeGoals: number; awayGoals: number };
 const errors: Record<string, string> = {
   MAC_OYNANMIS: 'Bu maç daha önce oynandı.',
   MAC_BULUNAMADI: 'Bu haftaya ait maç bulunamadı.',
@@ -82,7 +81,9 @@ function applyOutput(data: PersistedWorld, fixture: Fixture, output: ReturnType<
   const archive = [...career.archive, {
     ...matchArchive,
     summary: summarizeMatch(output),
-    explanation: explainMatch(output, tacticalFit),
+    explanation: explainMatch(output, tacticalFit, new Map(data.players.map((player) => [
+      player.id, `${player.givenName} ${player.familyName}`,
+    ]))),
     output: undefined,
   }];
   const fixtureStatus = { ...data.fixtureStatus,
@@ -132,23 +133,35 @@ function playFixture(data: PersistedWorld, fixture: Fixture, requiredClubId?: st
   }
 }
 
-export function playUserMatch(data: PersistedWorld, fixtureId: string): MatchCommand {
+function playWeek(data: PersistedWorld, requestedFixtureId?: string): MatchCommand {
+  if (requestedFixtureId && data.career?.results[requestedFixtureId]) {
+    return { ok: false, code: 'MAC_OYNANMIS', message: errors.MAC_OYNANMIS! };
+  }
   const week = (data.career?.currentWeek ?? 0) + 1;
-  const fixture = allFixtures(data, week).find((match) => match.id === fixtureId);
-  if (!fixture) return { ok: false, code: 'MAC_BULUNAMADI', message: errors.MAC_BULUNAMADI! };
-  return playFixture(data, fixture, data.career?.userClubId);
-}
-
-export function advanceWeek(data: PersistedWorld): MatchCommand {
-  const week = (data.career?.currentWeek ?? 0) + 1;
-  const weekFixtures = allFixtures(data, week);
-  if (!weekFixtures.length) return { ok: false, code: 'MAC_BULUNAMADI', message: errors.MAC_BULUNAMADI! };
+  if (week > LEAGUE_WEEK_COUNT) return { ok: false, code: 'MAC_OYNANMIS', message: errors.MAC_OYNANMIS! };
+  const weekFixtures = allFixtures(data, week).sort((a, b) => a.id.localeCompare(b.id));
+  const userClubId = data.career?.userClubId;
+  const userFixture = weekFixtures.find((fixture) => fixture.homeClubId === userClubId
+    || fixture.awayClubId === userClubId);
+  if (!weekFixtures.length || (requestedFixtureId && userFixture?.id !== requestedFixtureId)) {
+    return { ok: false, code: 'MAC_BULUNAMADI', message: errors.MAC_BULUNAMADI! };
+  }
+  if (!userClubId || !userFixture) return { ok: false, code: 'MAC_BULUNAMADI', message: errors.MAC_BULUNAMADI! };
+  // Validate the user's squad before simulating or applying any result.
+  try {
+    getTeam(data, userClubId, true);
+  } catch (error) {
+    const code = error instanceof Error ? error.message : 'KADRO_GECERSIZ';
+    return { ok: false, code, message: errors[code] ?? errors.KADRO_GECERSIZ! };
+  }
+  const pending = weekFixtures.filter((fixture) => fixture.id !== userFixture.id);
+  const ordered = [userFixture, ...pending];
   let current = data;
-  for (const fixture of weekFixtures) {
-    const leagueId = findLeagueId(current, fixture.homeClubId);
-    if (current.fixtureStatus?.[leagueId]?.[fixture.id] === 'played'
-      || current.fixtureStatus?.[leagueId]?.[statusKey(fixture)] === 'played') continue;
-    const result = playFixture(current, fixture, current.career?.userClubId);
+  for (const fixture of ordered) {
+    if (data.career?.results[fixture.id]) {
+      return { ok: false, code: 'MAC_OYNANMIS', message: errors.MAC_OYNANMIS! };
+    }
+    const result = playFixture(current, fixture, userClubId);
     if (!result.ok) return result;
     current = result.data;
   }
@@ -158,10 +171,27 @@ export function advanceWeek(data: PersistedWorld): MatchCommand {
   const tables = current.world.leagues.map((league) => calculateStandings(league.clubIds,
     Object.values(current.career!.results).filter((item): item is StoredResult =>
       typeof item === 'object' && item !== null && league.clubIds.includes((item as StoredResult).homeClubId))));
-  const promoted = transitionSeason(current.world.leagues[0].clubIds, current.world.leagues[1].clubIds,
-    tables[0]!.map((row) => row.clubId), tables[1]!.map((row) => row.clubId), 2);
-  const leagues = current.world.leagues.map((league, index) => ({ ...league,
-    clubIds: index === 0 ? promoted.topTier : index === 1 ? promoted.secondTier : league.clubIds }));
+  const topLeague = current.world.leagues.find((league) => league.tier === 1);
+  const secondLeague = current.world.leagues.find((league) => league.tier === 2);
+  if (!topLeague || !secondLeague) {
+    return { ok: false, code: 'LIG_YAPISI_GECERSIZ', message: 'Sezon geçişi için ligler eksik.' };
+  }
+  const topTable = tables[current.world.leagues.indexOf(topLeague)];
+  const secondTable = tables[current.world.leagues.indexOf(secondLeague)];
+  if (!topTable || !secondTable || topTable.length !== topLeague.clubIds.length
+    || secondTable.length !== secondLeague.clubIds.length) {
+    return { ok: false, code: 'TABLO_EKSIK', message: 'Sezon geçişi için lig tablosu eksik.' };
+  }
+  let promoted;
+  try {
+    promoted = transitionSeason(topLeague.clubIds, secondLeague.clubIds,
+      topTable.map((row) => row.clubId), secondTable.map((row) => row.clubId), 2);
+  } catch {
+    return { ok: false, code: 'TABLO_EKSIK', message: 'Sezon geçişi için lig tablosu geçersiz.' };
+  }
+  const leagues = current.world.leagues.map((league) => ({ ...league,
+    clubIds: league.id === topLeague.id ? promoted.topTier
+      : league.id === secondLeague.id ? promoted.secondTier : league.clubIds }));
   const season = current.career!.season + 1;
   const seasonFixtures = Object.fromEntries(leagues.map((league) => [league.id,
     generateLeagueFixtures(league.clubIds, `${current.world.seed}:${season}:${league.id}`)]));
@@ -180,5 +210,13 @@ export function advanceWeek(data: PersistedWorld): MatchCommand {
     career: { season, currentWeek: 0, results: {}, archive: current.career!.archive,
       ...(current.career!.userClubId ? { userClubId: current.career!.userClubId } : {}),
       seasonMessage } } };
+}
+
+export function playUserMatch(data: PersistedWorld, fixtureId: string): MatchCommand {
+  return playWeek(data, fixtureId);
+}
+
+export function advanceWeek(data: PersistedWorld): MatchCommand {
+  return playWeek(data);
 }
 
