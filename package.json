@@ -12,7 +12,8 @@
     "golden:update": "node scripts/update-golden.mjs",
     "screenshot": "node scripts/screenshot.mjs",
     "ui:check": "node scripts/ui-check.mjs",
-    "screenshot:stage3": "node scripts/screenshot-stage3.mjs"
+    "screenshot:stage3": "node scripts/screenshot-stage3.mjs",
+    "screenshot:stage4": "node scripts/screenshot-stage4.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

@@ -14,7 +14,8 @@ export interface PersistedWorld {
   fixtures: Record<string, unknown>;
   squadSelections?: Record<string, SquadSelection>;
   tacticalPackages?: Record<string, TacticPackage>;
-  career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[] };
+  career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[];
+    userClubId?: string; seasonMessage?: string };
   fixtureStatus?: Record<string, Record<string, 'scheduled' | 'played'>>;
 }
 function normalize(value: unknown): unknown {
@@ -34,10 +35,15 @@ export function checksum(value: string): string {
   return (a >>> 0).toString(16).padStart(8, '0');
 }
 function withV3Defaults(data: PersistedWorld): PersistedWorld {
-  const tacticalPackages = data.tacticalPackages ?? Object.fromEntries(data.world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)]));
+  const tacticalPackages = data.tacticalPackages ?? Object.fromEntries(
+    data.world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)]),
+  );
   const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
-  const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(Object.entries(data.fixtures).map(([leagueId, weeks]) => [leagueId,
-    Object.fromEntries((weeks as unknown[][]).flatMap((week) => week.filter(isRecord).map((match) => [String(match.id), 'scheduled'])))]));
+  const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(
+    Object.entries(data.fixtures).map(([leagueId, weeks]) => [leagueId,
+      Object.fromEntries((weeks as unknown[][]).flatMap((week) => week.filter(isRecord)
+        .map((match) => [String(match.id), 'scheduled'])))]),
+  );
   return { ...data, tacticalPackages, career, fixtureStatus };
 }
 export function worldHash(data: PersistedWorld): string { return checksum(stableJson(withV3Defaults(data))); }
@@ -252,11 +258,16 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
         || !isRecord(value.lineup) || !Array.isArray(value.substitutes) || value.substitutes.length > 7
         || Object.keys(value.lineup).length > 11) throw new Error('Kadro seçimi şeması geçersiz.');
       const slots = new Set(formations[value.formation as keyof typeof formations].slots.map((slot) => slot.id));
-      const selected = [...Object.entries(value.lineup), ...value.substitutes.map((id) => ['', id] as [string, unknown])];
+      const selected = [
+        ...Object.entries(value.lineup),
+        ...value.substitutes.map((id) => ['', id] as [string, unknown]),
+      ];
       const selectedIds = selected.map(([, id]) => id);
       if (selected.some(([slot, id]) => typeof id !== 'string' || (slot && !slots.has(slot))
         || playerById.get(String(id))?.clubId !== clubId)
-        || selectedIds.some((id, index) => selectedIds.indexOf(id) !== index)) throw new Error('Kadro seçimi oyuncuları geçersiz.');
+        || selectedIds.some((id, index) => selectedIds.indexOf(id) !== index)) {
+        throw new Error('Kadro seçimi oyuncuları geçersiz.');
+      }
       const foreignCount = selectedIds.filter((id) => {
         const player = playerById.get(String(id));
         return player && !isLocalPlayer(player as { nationality: string; secondNationality?: string });
@@ -267,14 +278,22 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
   if (raw.tacticalPackages !== undefined) {
     if (!isRecord(raw.tacticalPackages)) throw new Error('Taktik paketleri geçersiz.');
     for (const [clubId, tactic] of Object.entries(raw.tacticalPackages)) {
-      if (!clubIds.has(clubId) || validateTacticPackage(tactic, clubId).length > 0) throw new Error('Taktik paketi şeması geçersiz.');
+      if (!clubIds.has(clubId) || validateTacticPackage(tactic, clubId).length > 0) {
+        throw new Error('Taktik paketi şeması geçersiz.');
+      }
     }
   }
   if (raw.career !== undefined && (!isRecord(raw.career) || !integer(raw.career.season, 1)
-    || !integer(raw.career.currentWeek, 0, config.matchWeekCount) || !isRecord(raw.career.results) || !Array.isArray(raw.career.archive))) {
+    || !integer(raw.career.currentWeek, 0, config.matchWeekCount) || !isRecord(raw.career.results)
+    || !Array.isArray(raw.career.archive)
+    || (raw.career.userClubId !== undefined
+      && (typeof raw.career.userClubId !== 'string' || !clubIds.has(raw.career.userClubId)))
+    || (raw.career.seasonMessage !== undefined && typeof raw.career.seasonMessage !== 'string'))) {
     throw new Error('Kariyer sezon durumu geçersiz.');
   }
-  if (raw.fixtureStatus !== undefined && !isRecord(raw.fixtureStatus)) throw new Error('Fikstür durumları geçersiz.');
+  if (raw.fixtureStatus !== undefined && !isRecord(raw.fixtureStatus)) {
+    throw new Error('Fikstür durumları geçersiz.');
+  }
   const leagueIds = new Set<string>();
   const leagueMembership = new Map<string, string[]>();
   for (const league of leagues) {

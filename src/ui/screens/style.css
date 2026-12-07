@@ -59,6 +59,21 @@ small { font-size: .85em; color: #66756d; }
 .pitch-slot small { display: block; text-align: center; }
 .lineup-actions,.club-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 #lineup-error { min-height: 1.4em; color: #9a3737; font-weight: 700; }
+.tactics-page,.match-day { display: grid; gap: 12px; }
+.tactic-plans,.instruction-grid,.role-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.instruction,.tactic-role { min-width: 0; padding: 10px; background: white; border-radius: 9px; }
+.instruction small { display: block; min-height: 2.5em; }
+.instruction input { width: 100%; min-height: 44px; }
+.tactic-role select { display: block; width: 100%; min-height: 44px; margin-top: 5px; }
+.user-club { background: #e2f1e7; font-weight: 700; }
+.match-result { padding: 12px 0; }
+.form-badges { display: inline-flex; gap: 3px; }
+.form-badge { display: inline-grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; font-size: .68rem; font-weight: 700; background: #eaf1ec; }
+.form-G { color: #17633e; background: #d8efdf; }
+.form-B { color: #765b12; background: #f5edcb; }
+.form-M { color: #9a3737; background: #f4dede; }
+button,select { min-height: 44px; }
 
 @media (max-width: 520px) {
   #app { padding: 12px; }
@@ -75,6 +90,28 @@ small { font-size: .85em; color: #66756d; }
   .attribute-grid { grid-template-columns: 1fr; }
   .pitch-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .pitch-slot select { font-size: .68rem; }
+  .tactic-plans,.instruction-grid,.role-grid { grid-template-columns: 1fr; }
+  .table-wrap { overflow-x: hidden; }
+  .standings-table { display: block; table-layout: auto; }
+  .standings-table thead { display: none; }
+  .standings-table tbody { display: grid; gap: 8px; padding: 8px; }
+  .standings-table tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 2px 8px; padding: 8px; border: 1px solid #e2e9e4; border-radius: 8px; }
+  .standings-table td { display: flex; align-items: center; justify-content: space-between;
+    min-width: 0; gap: 4px; padding: 4px 2px; font-size: .74rem; overflow-wrap: anywhere; }
+  .standings-table td::before { content: attr(data-label); color: #65766b; font-size: .68rem; }
+  .standings-table td[data-label="Kulüp"] { grid-column: 1 / -1; font-size: .9rem; font-weight: 700; }
+  .standings-table td[data-label="Kulüp"]::before { content: none; }
+  .match-stats { display: block; table-layout: auto; }
+  .match-stats thead { display: none; }
+  .match-stats tbody { display: grid; gap: 8px; padding: 8px; }
+  .match-stats tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px 8px;
+    padding: 8px; border: 1px solid #e2e9e4; border-radius: 8px; }
+  .match-stats th,.match-stats td { display: flex; justify-content: space-between; min-width: 0;
+    gap: 4px; padding: 4px 2px; font-size: .74rem; overflow-wrap: anywhere; }
+  .match-stats th::before,.match-stats td::before { content: attr(data-label); color: #65766b; font-size: .68rem; }
+  .match-stats th[data-label="Takım"] { grid-column: 1 / -1; font-size: .9rem; }
+  .match-stats th[data-label="Takım"]::before { content: none; }
 }
 
 @media (min-width: 700px) {
