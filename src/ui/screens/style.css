@@ -20,6 +20,9 @@ p { margin: .45rem 0; }
 small, .eyebrow { color: var(--muted); }
 button, input, select { max-width: 100%; min-height: 44px; padding: 8px 11px; color: inherit;
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+input, select { color-scheme: dark; }
+input[type="range"] { accent-color: #86efac; padding-inline: 4px; }
+input[type="file"] { color: #f3f7fb; }
 button { cursor: pointer; }
 button:hover { border-color: var(--green); background: #263a4c; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
@@ -27,25 +30,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 a { color: #86efac; }
 .primary { color: #07140b; background: var(--green); border: 0; font-weight: 800; }
-.app-shell { min-height: 100vh; padding-top: 68px; padding-bottom: 68px; }
-.app-bar { position: fixed; z-index: 5; inset: 0 0 auto; height: 60px; display: flex; align-items: center;
+.app-shell { min-height: 100vh; padding-top: 72px; padding-bottom: 64px; }
+.app-bar { position: fixed; z-index: 5; inset: 0 0 auto; height: 64px; display: flex; align-items: center;
   gap: 8px; padding: 7px 12px; background: #111c2a; border-bottom: 1px solid var(--line); }
 .app-bar > button { flex: 0 0 auto; }
 .app-bar svg, .mobile-nav svg { display: block; width: 19px; height: 19px; margin: 0 auto 2px;
   fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.app-bar .primary { margin: 0 0 0 auto; }
+.app-bar .primary { margin: 0 0 0 auto; min-height: 44px; padding: 6px 9px; white-space: nowrap; }
 .club-heading { display: grid; min-width: 0; line-height: 1.2; }
 .club-heading strong, .club-heading small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .screen-content { width: min(100%, 1180px); margin: auto; padding: 10px 12px 24px; }
-.side-nav { display: none; }
+.side-nav, .desktop-nav { display: none; }
 .legacy-nav { display: none; }
-.legacy-nav.nav-open { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+.screen-content > header > nav { display: none; }
 .mobile-nav { position: fixed; z-index: 6; inset: auto 0 0; display: flex; justify-content: space-around;
-  gap: 3px; padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom));
+  height: calc(56px + env(safe-area-inset-bottom)); gap: 3px; padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom));
   background: #111c2a; border-top: 1px solid var(--line); }
-.mobile-nav button { flex: 1 1 0; min-width: 0; padding: 4px 1px; font-size: 13px;
-  line-height: 1.05; white-space: normal; overflow-wrap: anywhere; }
-.extra-nav { position: fixed; z-index: 7; right: 8px; bottom: 64px; display: flex; flex-direction: column;
+.mobile-nav button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 3px 1px; font-size: 11px;
+  line-height: 1.05; white-space: nowrap; }
+.mobile-nav button span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.extra-nav { position: fixed; z-index: 7; right: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
   gap: 5px; padding: 8px; background: #182435; border: 1px solid var(--line); border-radius: 10px; }
 .extra-nav[hidden] { display: none; }
 .welcome, .card, aside, .player-card section, .attribute-group, .instruction, .tactic-role {
@@ -57,14 +61,30 @@ a { color: #86efac; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .tabs, .slots, .seed-row { display: flex; flex-wrap: wrap; gap: 7px; }
 .seed-row input { min-width: 0; flex: 1; }
-.table-wrap { width: 100%; overflow: hidden; background: var(--panel); border-radius: 9px; }
+.table-wrap { width: 100%; overflow: clip; background: var(--panel); border-radius: 9px; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 th, td { padding: 7px 5px; text-align: left; border-bottom: 1px solid #304156; overflow-wrap: anywhere; }
-th { color: #dbe7f4; background: #202e40; }
+th { position: sticky; top: 64px; z-index: 1; color: #dbe7f4; background: #202e40; }
 th button { min-height: 36px; padding: 3px; border: 0; background: transparent; font-size: 13px; }
 .text-button { min-height: 32px; padding: 0; border: 0; background: none; text-align: left; }
 .squad-table { font-size: 13px; }
-.squad-table th:nth-child(3), .squad-table td:nth-child(3) { display: none; }
+.squad-table { table-layout: fixed; }
+.squad-table th { white-space: nowrap; }
+.squad-table th button { white-space: nowrap; font-size: 11px; }
+.squad-table th:nth-child(1) { width: 12%; }
+.squad-table th:nth-child(2) { width: 33%; }
+.squad-table th:nth-child(3) { width: 9%; }
+.squad-table th:nth-child(4) { width: 12%; }
+.squad-table th:nth-child(5) { width: 14%; }
+.squad-table th:nth-child(6) { width: 15%; }
+.squad-table td { padding: 4px 2px; overflow-wrap: normal; }
+.squad-table td:first-child > div { display: inline; }
+.squad-table td:first-child .nation-badge { min-width: 23px; margin: 0 1px; padding: 1px 2px; font-size: 9px; }
+.squad-table .position-badge { min-width: 30px; padding: 3px 2px; font-size: 11px; }
+.squad-table td:nth-child(4) { text-align: center; }
+.squad-table td:nth-child(4) > span, .squad-table .overall-badge { display: inline-grid; place-items: center;
+  min-width: 29px; padding: 4px; border-radius: 5px; color: #07140b; background: #86efac; font-weight: 800; }
+.squad-table .meter > span { display: none; }
 .squad-table .meter { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; }
 .squad-table .meter b { width: 27px; height: 6px; overflow: hidden; background: #405168; border-radius: 6px; }
 .meter i { display: block; height: 100%; background: var(--green); }
@@ -105,9 +125,16 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
 .standings-table td, .match-stats td { padding: 5px 3px; }
 @media (max-width: 520px) {
   .home-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .card { padding: 9px; font-size: 13px; }
+  .card { padding: 10px; font-size: 13px; }
   .card button { width: 100%; padding-inline: 4px; }
   .attribute-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 16px; }
+  .home-screen > header { margin-bottom: 8px; }
+  .squad-table th:nth-child(5) { display: none; }
+  .squad-table td:nth-child(5) { display: none; }
+  .squad-table th:nth-child(6) { width: 29%; }
+  .squad-table .meter { gap: 2px; }
+  .squad-table .meter b { width: 24px; }
   .standings-table thead, .match-stats thead { display: none; }
   .standings-table tbody, .match-stats tbody { display: grid; gap: 6px; padding: 5px; }
   .standings-table tr, .match-stats tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
@@ -119,12 +146,17 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
   .match-stats th[data-label="Takım"] { grid-column: 1/-1; }
 }
 @media (min-width: 1000px) {
-  .app-shell { padding: 72px 0 0 190px; }
+  .app-shell { padding: 76px 0 0 190px; }
   .screen-content { padding: 12px 18px; }
-  .side-nav { position: fixed; inset: 60px auto 0 0; display: block; width: 180px; padding: 12px;
+  .side-nav { position: fixed; inset: 64px auto 0 0; display: block; width: 180px; padding: 12px;
     background: #111c2a; }
-  .side-nav .legacy-nav { display: flex; flex-direction: column; gap: 7px; }
+  .desktop-nav { display: flex; flex-direction: column; gap: 7px; }
+  .desktop-nav button { width: 100%; text-align: left; }
   .mobile-nav { display: none; }
+  .extra-nav { display: none !important; }
+  .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .squad-table th:nth-child(5), .squad-table td:nth-child(5) { display: table-cell; }
+  .squad-table .meter > span { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -132,3 +164,4 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
     animation-duration: .01ms !important;
   }
 }
+tr, button, a, [data-player] { scroll-margin-top: 120px; scroll-margin-bottom: 80px; }

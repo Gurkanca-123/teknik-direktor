@@ -99,11 +99,16 @@ export function renderApp(root: HTMLElement): void {
         const target = element.dataset.page ?? 'table';
         if (target === 'more') {
           const extra = root.querySelector<HTMLElement>('.extra-nav');
-          if (extra) extra.hidden = !extra.hidden;
+          if (extra) {
+            extra.hidden = !extra.hidden;
+            root.querySelector('[data-page="more"]')?.setAttribute('aria-expanded', String(!extra.hidden));
+          }
           return;
         }
         if (target !== page) history.push(page);
         page = target;
+        const extra = root.querySelector<HTMLElement>('.extra-nav');
+        if (extra) extra.hidden = true;
         if (page === 'squad' || page === 'lineup') {
           selectedClub ||= data?.world.clubs[0]?.id ?? '';
         }

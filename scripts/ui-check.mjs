@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { openScreen } from './lib/nav.mjs';
 import { readdir } from 'node:fs/promises';
 
 function run(command, args, options = {}) {
@@ -56,7 +57,7 @@ try {
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     await click(page.getByRole('button', { name: 'Kulübü seç ve devam et' }));
     await page.locator('.home-screen').waitFor();
-    await page.getByRole('button', { name: 'Lig tablosu' }).click();
+    await openScreen(page, 'Lig tablosu');
     await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
     await page.locator('[data-shell-home]').waitFor();
     await page.getByRole('button', { name: 'Geri' }).waitFor();
@@ -65,30 +66,30 @@ try {
       throw new Error(`Seed girişinden lig tablosuna ${clicks} gerçek tıklama gerekti (en çok 3).`);
     }
     await assertNoHorizontalOverflow(page, 'Lig tablosu', viewport.width);
-    await page.getByRole('button', { name: 'Kulüpler' }).click();
+    await openScreen(page, 'Kulüpler');
     await page.locator('.club-row').first().click();
     await page.getByRole('button', { name: 'Kadroya git' }).click();
     await page.locator('[data-player]').first().click();
     await page.locator('.player-card h1').waitFor();
     await assertNoHorizontalOverflow(page, 'Oyuncu kartı', viewport.width);
-    await page.getByRole('button', { name: 'İlk 11' }).click();
+    await openScreen(page, 'İlk 11');
     await page.getByRole('heading', { name: 'İlk 11 ve yedekler' }).waitFor();
     await page.getByRole('button', { name: 'Otomatik seç' }).click();
     if (!await page.locator('.pitch-slot').count()) throw new Error('İlk 11 saha yuvaları açılmadı.');
     await assertNoHorizontalOverflow(page, 'İlk 11', viewport.width);
-    await page.getByRole('button', { name: 'Taktik' }).click();
+    await openScreen(page, 'Taktik');
     await page.getByRole('heading', { name: 'Taktik' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Taktik', viewport.width);
-    await page.getByRole('button', { name: 'Maç günü' }).click();
+    await openScreen(page, 'Maç günü');
     await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);
     await page.locator('#play-match').click();
     await page.getByText('Neden?', { exact: true }).waitFor();
     await page.getByText(/Hafta 6\/46/).waitFor();
     await assertNoHorizontalOverflow(page, 'Sonuç', viewport.width);
-    await page.getByRole('button', { name: 'Lig tablosu' }).click();
+    await openScreen(page, 'Lig tablosu');
     await assertNoHorizontalOverflow(page, 'Lig tablosu', viewport.width);
-    await page.getByRole('button', { name: 'Fikstür' }).click();
+    await openScreen(page, 'Fikstür');
     await assertNoHorizontalOverflow(page, 'Fikstür', viewport.width);
     if (consoleErrors.length) throw new Error(`UI konsol hatası: ${consoleErrors.join('; ')}`);
     await page.close();

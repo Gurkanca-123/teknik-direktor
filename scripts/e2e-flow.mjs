@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { openScreen } from './lib/nav.mjs';
 
 const previewUrl = 'http://127.0.0.1:4175';
 const viewports = [{ width: 360, height: 800 }, { width: 1366, height: 768 }];
@@ -95,7 +96,7 @@ async function runFlow(viewport) {
     await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
-    await page.getByRole('button', { name: 'Kadro', exact: true }).click();
+    await openScreen(page, 'Kadro');
     const firstAgeOrder = await page.locator('.squad-table tbody tr').evaluateAll((rows) =>
       rows.map((row) => row.querySelector('[data-age]').dataset.age));
     await page.getByRole('button', { name: 'Yaş' }).click();
@@ -123,13 +124,13 @@ async function runFlow(viewport) {
     await page.locator('.home-screen').waitFor();
     if (!firstAgeOrder.length) throw new Error('Kadro sırası boş.');
 
-    await page.getByRole('button', { name: 'İlk 11', exact: true }).click();
+    await openScreen(page, 'İlk 11');
     await page.getByRole('button', { name: 'Otomatik seç' }).click();
     if (await page.locator('.pitch-slot select').count() !== 11) {
       throw new Error('Otomatik seçim sonrası 11 saha yuvası görünmüyor.');
     }
 
-    await page.getByRole('button', { name: 'Taktik', exact: true }).click();
+    await openScreen(page, 'Taktik');
     const attack = page.locator('#attack-plan');
     await attack.selectOption('long_ball');
     const instruction = page.locator('[data-instruction]').first();
@@ -145,15 +146,15 @@ async function runFlow(viewport) {
     if (!changedRole) throw new Error('Taktik ekranında değiştirilecek oyuncu rolü yok.');
     await role.selectOption(changedRole);
     await page.getByRole('button', { name: 'Taktiği kaydet' }).click();
-    await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
-    await page.getByRole('button', { name: 'Taktik', exact: true }).click();
+    await openScreen(page, 'Maç günü');
+    await openScreen(page, 'Taktik');
     const expectedInstruction = instructionValue === 60 ? 40 : 60;
     if (await page.locator('#attack-plan').inputValue() !== 'long_ball'
       || Number(await page.locator('[data-instruction]').first().inputValue()) !== expectedInstruction
       || await page.locator('[data-role]').first().inputValue() !== changedRole) {
       throw new Error('Kaydedilen taktik planı, talimatı veya rolü ekran dönüşünde korunmadı.');
     }
-    await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
+    await openScreen(page, 'Maç günü');
 
     let lastWeek = 0;
     let previousPlayed = 0;
@@ -180,7 +181,7 @@ async function runFlow(viewport) {
       } else if (!matchDayText.includes('Sonuç') && !matchDayText.includes('Kupa sonucu')) {
         throw new Error(`Tıklama ${turn + 1} sonrasında maç sonucu/Neden görünmüyor.`);
       }
-      await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+      await openScreen(page, 'Lig tablosu');
       const rows = await tableSnapshot(page);
       assertStandings(rows, `Lig tablosu ${turn + 1}`);
       const played = rows.reduce((sum, row) => sum + row.played, 0) / 2;
@@ -205,16 +206,16 @@ async function runFlow(viewport) {
       previousPlayedByClub = new Map(rows.map((row) => [row.clubId, row.played]));
       previousPlayed = played;
       await assertNoHorizontalOverflow(page, viewport.width);
-      await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
+      await openScreen(page, 'Maç günü');
     }
 
-    await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+    await openScreen(page, 'Lig tablosu');
     const finalRows = await tableSnapshot(page);
     assertStandings(finalRows, 'Kaydetme öncesi tablo');
     const tableBeforeSave = JSON.stringify(finalRows);
     await page.locator('[data-save="1"]').click();
-    await page.getByRole('button', { name: 'Kulüpler', exact: true }).click();
-    await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+    await openScreen(page, 'Kulüpler');
+    await openScreen(page, 'Lig tablosu');
     await page.locator('[data-load="1"]').click();
     await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
     const loadedRows = await tableSnapshot(page);

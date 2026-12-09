@@ -50,12 +50,12 @@ function playerRow(player: Player): string {
   const formPercent = Math.round(form / (player.formHistory.length || 1) + 100) / 2;
   return `<tr data-name="${player.givenName} ${player.familyName}" `
     + `data-overall="${visibleOverall(player)}" data-condition="${player.condition}" `
-    + `data-form="${formPercent}"><td><button class="text-button" data-player="${player.id}">`
-    + `${player.givenName} ${player.familyName}</button><div>${nationBadges(player)}</div></td>`
+    + `data-form="${formPercent}"><td><span class="position-badge position-${group}">`
+    + `${bestPosition}</span></td><td><button class="text-button" data-player="${player.id}">`
+    + `${player.givenName} ${player.familyName}</button> ${nationBadges(player)}</td>`
     + `<td data-age="${ageFromBirthDay(player.birthDay)}">${ageFromBirthDay(player.birthDay)}</td>`
-    + `<td><span class="position-badge position-${group}">${bestPosition}</span></td>`
-    + `<td>${visibleOverall(player)}</td><td>${meter('Form', formPercent)}</td>`
-    + `<td>${meter('Kondisyon', player.condition)}</td></tr>`;
+    + `<td><span class="overall-badge">${visibleOverall(player)}</span></td>`
+    + `<td>${meter('Form', formPercent)}</td><td>${meter('Kondisyon', player.condition)}</td></tr>`;
 }
 
 export function squadScreen(data: PersistedWorld, clubId: string, nav: string,
@@ -76,14 +76,14 @@ export function squadScreen(data: PersistedWorld, clubId: string, nav: string,
     const active = sort?.key === key;
     const arrow = active ? (sort.direction === 'ascending' ? ' ▲' : ' ▼') : '';
     return `<th aria-sort="${active ? sort.direction : 'none'}">`
-      + `<button data-squad-sort="${key}">${title}${arrow}</button></th>`;
+      + `<button data-squad-sort="${key}" aria-label="${title}">${title}${arrow}</button></th>`;
   };
   return `<header><div><h1>${club?.name ?? 'Kulüp'}</h1>`
     + `<p>Kadro · ${players.length} oyuncu</p></div>${nav}</header>`
     + `<p class="nation-summary">Yerli ${locals} · Yabancı ${players.length - locals}</p>`
     + `<div class="table-wrap"><table class="squad-table"><thead><tr>`
-    + `${heading('name', 'İsim')}${heading('age', 'Yaş')}${heading('position', 'Mevki')}`
-    + `${heading('overall', 'Genel')}${heading('form', 'Form')}${heading('condition', 'Kondisyon')}`
+    + `${heading('position', 'Mevki')}${heading('name', 'İsim')}${heading('age', 'Yaş')}`
+    + `${heading('overall', 'Gen.')}${heading('form', 'Form')}${heading('condition', 'Kond.')}`
     + `</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

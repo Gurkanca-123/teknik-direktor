@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { openScreen } from './lib/nav.mjs';
 import { mkdir } from 'node:fs/promises';
 
 function run(command, args, options = {}) {
@@ -36,7 +37,7 @@ try {
       await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
       await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
       if (viewport.width < 1000) await page.getByRole('button', { name: 'Daha' }).click();
-      await page.getByRole('button', { name: 'Kulüpler' }).click();
+      await openScreen(page, 'Kulüpler');
       await page.locator('.club-row').first().click();
       await page.getByRole('button', { name: 'Kadroya git' }).click();
       await page.screenshot({
@@ -47,7 +48,7 @@ try {
         path: `screenshots-out/oyuncu-karti-${viewport.width}x${viewport.height}.png`,
         fullPage: true,
       });
-      await page.getByRole('button', { name: 'İlk 11' }).click();
+      await openScreen(page, 'İlk 11');
       await page.getByRole('button', { name: 'Otomatik seç' }).click();
       await page.screenshot({
         path: `screenshots-out/ilk11-${viewport.width}x${viewport.height}.png`,

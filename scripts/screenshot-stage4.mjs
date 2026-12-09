@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import { openScreen } from './lib/nav.mjs';
 import { mkdir } from 'node:fs/promises';
 
 function run(command, args, options = {}) {
@@ -34,17 +35,17 @@ try {
       await page.screenshot({
         path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'Kadro', exact: true }).click();
+      await openScreen(page, 'Kadro');
       await page.screenshot({
         path: `screenshots-out/kadro-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'İlk 11' }).click();
+      await openScreen(page, 'İlk 11');
       await page.getByRole('button', { name: 'Otomatik seç' }).click();
-      await page.getByRole('button', { name: 'Taktik' }).click();
+      await openScreen(page, 'Taktik');
       await page.screenshot({
         path: `screenshots-out/taktik-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'Maç günü' }).click();
+      await openScreen(page, 'Maç günü');
       await page.screenshot({
         path: `screenshots-out/mac-gunu-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
@@ -54,15 +55,15 @@ try {
       await page.screenshot({
         path: `screenshots-out/sonuc-neden-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'Lig tablosu' }).click();
+      await openScreen(page, 'Lig tablosu');
       await page.screenshot({
         path: `screenshots-out/tablo-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.getByRole('button', { name: 'Maç günü' }).click();
+      await openScreen(page, 'Maç günü');
       for (let week = 0; week < 3; week += 1) {
         await page.locator('#play-match').click();
       }
-      await page.getByRole('button', { name: 'Kupa', exact: true }).click();
+      await openScreen(page, 'Kupa');
       await page.getByRole('heading', { name: 'Ulusal kupa' }).waitFor();
       await page.screenshot({
         path: `screenshots-out/kupa-${viewport.width}x${viewport.height}.png`, fullPage: true,

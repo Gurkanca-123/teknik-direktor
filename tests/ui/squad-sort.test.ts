@@ -25,4 +25,13 @@ describe('kadro sıralaması', () => {
     expect(first.direction === 'ascending' ? '▲' : '▼').toBe('▲');
     expect(second.direction === 'ascending' ? '▲' : '▼').toBe('▼');
   });
+
+  it('tüm görünür sütunlar sıralama anahtarı olarak kullanılabilir', () => {
+    const keys = ['position', 'name', 'age', 'overall', 'condition', 'form'] as const;
+    for (const key of keys) {
+      const sorted = sortSquad(players, key, 'ascending');
+      expect(sorted).toHaveLength(players.length);
+      expect(sorted.map((player) => player.id).sort()).toEqual(['a', 'b']);
+    }
+  });
 });
