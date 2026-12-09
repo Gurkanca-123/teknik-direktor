@@ -6,6 +6,11 @@ import { buildMatchTeam } from './team-input';
 import { matchDayError } from './errors';
 import { rollOverSeason } from './season-rollover';
 import type { Fixture, MatchDayWorld } from './types';
+import { cupRoundForWeek, decideCupTie, initialCupByes, initialCupRound, nextCupRound,
+  type CupFixture, type CupTieResult } from '../competitions/cup';
+import { Random } from '../../../shared/random';
+import { generateCalendar } from '../calendar';
+import { advanceRestWeek } from '../squad/condition';
 
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
@@ -13,10 +18,11 @@ export type WeekLoopResult =
   | { ok: true; data: MatchDayWorld; fixtureId: string }
   | { ok: false; code: string; message: string };
 
-function fixturesForWeek(data: MatchDayWorld, week: number): Fixture[] {
+function fixturesForWeek(data: MatchDayWorld, leagueRound: number): Fixture[] {
+  if (leagueRound < 1) return [];
   return Object.values(data.fixtures).flatMap((rounds) => {
     const fixtures = rounds as Fixture[][];
-    return fixtures[week - 1] ?? [];
+    return fixtures[leagueRound - 1] ?? [];
   }).sort((a, b) => a.id.localeCompare(b.id));
 }
 
@@ -29,33 +35,48 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): Week
   if (requestedFixtureId && data.career?.results[requestedFixtureId]) {
     return { ok: false, ...matchDayError('MAC_OYNANMIS') };
   }
-  const week = (data.career?.currentWeek ?? 0) + 1;
-  if (week > LEAGUE_WEEK_COUNT) return { ok: false, ...matchDayError('MAC_OYNANMIS') };
-  const fixtures = fixturesForWeek(data, week);
+  const currentWeek = data.career?.currentWeek ?? 0;
+  const week = findNextMatchWeek(data, currentWeek);
+  if (week === undefined) {
+    const rested = restThroughSeasonEnd(data, currentWeek);
+    const rollover = rollOverSeason(rested);
+    return rollover.ok
+      ? { ok: true, data: rollover.data, fixtureId: '' }
+      : rollover;
+  }
+  data = restWeeks(data, currentWeek + 1, week - 1);
+  const calendarEvent = generateCalendar().find((event) => event.week === week && event.type === 'league');
+  const leagueRound = calendarEvent ? Number(calendarEvent.label.replace('Lig haftası ', '')) : 0;
+  const fixtures = fixturesForWeek(data, leagueRound);
   const userClubId = data.career?.userClubId;
   const userFixture = fixtures.find((fixture) => fixture.homeClubId === userClubId
     || fixture.awayClubId === userClubId);
-  if (!fixtures.length || !userClubId || !userFixture
-    || (requestedFixtureId && userFixture.id !== requestedFixtureId)) {
+  const cupRound = cupRoundForWeek(week);
+  const cupFixtures = cupRound === undefined ? [] : getCupFixtures(data, cupRound);
+  if (!userClubId
+    || (requestedFixtureId && (!userFixture || userFixture.id !== requestedFixtureId))) {
     return { ok: false, ...matchDayError('MAC_BULUNAMADI') };
   }
   if (fixtures.some((fixture) => data.career?.results[fixture.id]
     || data.fixtureStatus?.[fixture.id] === 'played')) {
     return { ok: false, ...matchDayError('MAC_OYNANMIS') };
   }
-  const orderedFixtures = [userFixture, ...fixtures.filter((fixture) => fixture.id !== userFixture.id)];
+  const orderedFixtures = userFixture
+    ? [userFixture, ...fixtures.filter((fixture) => fixture.id !== userFixture.id)]
+    : fixtures;
 
   // Build every input and simulate every fixture before changing the persisted world.
   const staged: Array<{ fixture: Fixture; output: ReturnType<typeof simulateFixture>;
     fit: [number, number] }> = [];
   try {
-    for (const fixture of orderedFixtures) {
+    for (const fixture of orderedFixtures.filter((item): item is Fixture => Boolean(item))) {
+      const playedFixture = { ...fixture, round: week };
       const home = buildMatchTeam(data, fixture.homeClubId, fixture.homeClubId === userClubId);
       const away = buildMatchTeam(data, fixture.awayClubId, fixture.awayClubId === userClubId);
-      const output = simulateFixture(fixture, data.career?.season ?? 1, SIM_VERSION,
+      const output = simulateFixture(playedFixture, data.career?.season ?? 1, SIM_VERSION,
         home.team, away.team);
       staged.push({
-        fixture,
+        fixture: playedFixture,
         output,
         fit: [calculateTacticalFit(home.lineup, home.tactic),
           calculateTacticalFit(away.lineup, away.tactic)],
@@ -66,9 +87,114 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): Week
   }
   let next = staged.reduce((current, item) =>
     applyMatchResult(current, item.fixture, item.output, item.fit), data);
+  try {
+    next = playCupRound(next, cupFixtures, cupRound ?? 0, week, userClubId);
+  } catch (error) {
+    return errorResult(error);
+  }
+  const playedPlayerIds = new Set(staged.flatMap((item) => item.output.fatigue.map((entry) => entry.playerId)));
+  const cupResultIds = new Set((next.career?.cupResults ?? []).map((item) => item.id));
+  const priorCupResultIds = new Set((data.career?.cupResults ?? []).map((item) => item.id));
+  for (const fixture of cupFixtures) {
+    if (cupResultIds.has(fixture.id) && !priorCupResultIds.has(fixture.id)) {
+      const home = buildMatchTeam(data, fixture.homeClubId, fixture.homeClubId === userClubId);
+      const away = buildMatchTeam(data, fixture.awayClubId, fixture.awayClubId === userClubId);
+      // Cup participants also appear in the league week; their played condition is already applied.
+      for (const player of [...home.lineup.map((item) => item.player),
+        ...away.lineup.map((item) => item.player)]) {
+        playedPlayerIds.add(player.id);
+      }
+    }
+  }
+  next = { ...next, players: next.players.map((player) =>
+    playedPlayerIds.has(player.id) ? player : advanceRestWeek(player)) };
   next = { ...next, career: { ...next.career!, currentWeek: week } };
-  if (week !== LEAGUE_WEEK_COUNT) return { ok: true, data: next, fixtureId: userFixture.id };
-  const rollover = rollOverSeason(next);
+  if (findNextMatchWeek(next, week) !== undefined) {
+    return { ok: true, data: next, fixtureId: userFixture?.id ?? '' };
+  }
+  const rested = restThroughSeasonEnd(next, week);
+  const rollover = rollOverSeason(rested);
   if (!rollover.ok) return rollover;
-  return { ok: true, data: rollover.data, fixtureId: userFixture.id };
+  return { ok: true, data: rollover.data, fixtureId: userFixture?.id ?? '' };
+}
+
+function findNextMatchWeek(data: MatchDayWorld, afterWeek: number): number | undefined {
+  for (let week = afterWeek + 1; week <= WORLD_CONFIG.matchWeekCount; week += 1) {
+    const event = generateCalendar().find((item) => item.week === week && item.type === 'league');
+    const round = event ? Number(event.label.replace('Lig haftası ', '')) : 0;
+    if (fixturesForWeek(data, round).length > 0) return week;
+    const cupRound = cupRoundForWeek(week);
+    if (cupRound !== undefined && getCupFixtures(data, cupRound).length > 0) return week;
+  }
+  return undefined;
+}
+
+function restThroughSeasonEnd(data: MatchDayWorld, throughWeek: number): MatchDayWorld {
+  return restWeeks(data, throughWeek + 1, WORLD_CONFIG.matchWeekCount);
+}
+
+function restWeeks(data: MatchDayWorld, fromWeek: number, throughWeek: number): MatchDayWorld {
+  let next = data;
+  for (let week = fromWeek; week <= throughWeek; week += 1) {
+    next = { ...next, players: next.players.map((player) => advanceRestWeek(player)) };
+  }
+  return next;
+}
+
+function getCupFixtures(data: MatchDayWorld, round: number): CupFixture[] {
+  const career = data.career!;
+  if (career.cupFixtures) return career.cupFixtures.filter((fixture) => fixture.round === round);
+  const clubIds = data.world.clubs.map((club) => club.id);
+  const seed = data.world.seed;
+  return round === 1 ? initialCupRound(clubIds, seed, career.season)
+    : [];
+}
+
+function playCupRound(
+  data: MatchDayWorld,
+  fixtures: CupFixture[],
+  round: number,
+  week: number,
+  userClubId: string,
+): MatchDayWorld {
+  if (!fixtures.length) return data;
+  const alreadyPlayed = fixtures.some((fixture) =>
+    data.career?.cupResults?.some((result) => result.id === fixture.id));
+  if (alreadyPlayed) {
+    throw new Error('MAC_OYNANMIS');
+  }
+  const results: CupTieResult[] = [];
+  let next = data;
+  for (const cupFixture of fixtures) {
+    const fixture = { ...cupFixture, round: week };
+    const home = buildMatchTeam(next, fixture.homeClubId, fixture.homeClubId === userClubId);
+    const away = buildMatchTeam(next, fixture.awayClubId, fixture.awayClubId === userClubId);
+    const output = simulateFixture(
+      fixture, data.career!.season, SIM_VERSION, home.team, away.team,
+    );
+    const seed = new Random(`${fixture.id}:${data.career!.season}:${SIM_VERSION}`)
+      .derive('cup-penalties').int(0, 0xffffffff);
+    const tie = decideCupTie(cupFixture, output.score.homeGoals, output.score.awayGoals, seed);
+    results.push(tie);
+    const fit: [number, number] = [calculateTacticalFit(home.lineup, home.tactic),
+      calculateTacticalFit(away.lineup, away.tactic)];
+    next = applyMatchResult(next, fixture, output, fit, false);
+  }
+  const career = next.career!;
+  const cupResults = [...(career.cupResults ?? []), ...results];
+  const winners = results.map((result) => result.winnerClubId);
+  const totalRounds = Math.ceil(Math.log2(data.world.clubs.length));
+  const isFinal = round >= totalRounds;
+  const allClubs = data.world.clubs.map((club) => club.id);
+  const byes = round === 1
+    ? career.cupByes ?? initialCupByes(allClubs, data.world.seed, career.season)
+    : [];
+  const advancing = [...winners, ...byes];
+  const cupFixtures = isFinal ? []
+    : nextCupRound(advancing, data.world.seed, career.season, round + 1);
+  const cupChampion = { season: career.season, clubId: winners[0]! };
+  const cupChampions = isFinal ? [...(career.cupChampions ?? []), cupChampion]
+    : career.cupChampions ?? [];
+  return { ...next, career: { ...career, cupResults, cupFixtures,
+    cupChampions, ...(isFinal ? { cupChampion } : {}) } };
 }

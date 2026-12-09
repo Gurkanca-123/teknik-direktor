@@ -79,6 +79,7 @@ try {
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);
     await page.locator('#play-match').click();
     await page.getByText('Neden?', { exact: true }).waitFor();
+    await page.getByText(/Hafta 6\/46/).waitFor();
     await assertNoHorizontalOverflow(page, 'Sonuç', viewport.width);
     await page.getByRole('button', { name: 'Lig tablosu' }).click();
     await assertNoHorizontalOverflow(page, 'Lig tablosu', viewport.width);

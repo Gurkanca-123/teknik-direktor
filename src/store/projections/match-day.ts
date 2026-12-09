@@ -27,3 +27,8 @@ export function leagueTable(data: PersistedWorld, leagueId: string) {
       && league.clubIds.includes((item as StoredResult).homeClubId));
   return calculateStandings(league.clubIds, results);
 }
+
+export function playedLeagueWeeks(data: PersistedWorld, leagueId: string): number {
+  const rows = leagueTable(data, leagueId);
+  return rows.length ? Math.min(...rows.map((row) => row.played)) : 0;
+}

@@ -10,22 +10,8 @@ interface MatchActionContext {
   showError: (message: string) => void;
 }
 
-interface Fixture {
-  id: string;
-  homeClubId: string;
-  awayClubId: string;
-}
-
-function userFixture(data: PersistedWorld, clubId: string): Fixture | undefined {
-  const week = data.career?.currentWeek ?? 0;
-  return Object.values(data.fixtures).flatMap((value) => {
-    const rounds = value as Fixture[][];
-    return rounds[week] ?? [];
-  }).find((fixture) => fixture.homeClubId === clubId || fixture.awayClubId === clubId);
-}
-
 export function bindMatchActions(context: MatchActionContext): void {
-  const { root, getData, setData, getSelectedClub, render, showError } = context;
+  const { root, getData, setData, render, showError } = context;
   const button = root.querySelector<HTMLButtonElement>('#play-match');
   button?.addEventListener('click', () => {
     if (button.disabled) return;
@@ -35,9 +21,7 @@ export function bindMatchActions(context: MatchActionContext): void {
     if (status) status.textContent = 'Haftanın maçları oynatılıyor…';
     const data = getData();
     if (!data) return;
-    const fixture = userFixture(data, getSelectedClub());
-    if (!fixture) return;
-    const result = playUserMatch(data, fixture.id);
+    const result = playUserMatch(data);
     if (!result.ok) {
       button.disabled = false;
       button.setAttribute('aria-busy', 'false');

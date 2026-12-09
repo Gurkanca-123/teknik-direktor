@@ -2,6 +2,7 @@ import { calculateStandings, transitionSeason } from '../season';
 import { generateLeagueFixtures } from '../competitions/league';
 import type { MatchDayWorld, StoredResult } from './types';
 import { MATCH_DAY_ERRORS } from './errors';
+import { initialCupByes, initialCupRound } from '../competitions/cup';
 
 export type RolloverResult =
   | { ok: true; data: MatchDayWorld }
@@ -59,6 +60,11 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
         currentWeek: 0,
         results: {},
         archive: career.archive,
+        cupFixtures: initialCupRound(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
+        cupByes: initialCupByes(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
+        cupResults: [],
+        ...(career.cupChampion ? { cupChampion: career.cupChampion } : {}),
+        cupChampions: career.cupChampions ?? (career.cupChampion ? [career.cupChampion] : []),
         ...(career.userClubId ? { userClubId: career.userClubId } : {}),
         seasonMessage: `Sezon tamamlandı. Üst lige yükselenler: ${promotedNames}. `
           + `Alt lige düşenler: ${relegatedNames}.`,

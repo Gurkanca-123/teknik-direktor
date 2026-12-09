@@ -4,13 +4,13 @@ import { summarizeMatch } from './summary';
 import { explainMatch } from './explanation';
 import type { Fixture, MatchDayWorld, StoredResult } from './types';
 import type { MatchOutput } from '../../../engine/match';
-import { advanceRestWeek } from '../squad/condition';
 
 export function applyMatchResult(
   data: MatchDayWorld,
   fixture: Fixture,
   output: MatchOutput,
   tacticalFit: [number, number],
+  includeInLeagueTable = true,
 ): MatchDayWorld {
   const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
   const result: StoredResult = {
@@ -19,7 +19,7 @@ export function applyMatchResult(
     awayClubId: fixture.awayClubId,
     ...output.score,
   };
-  const results = { ...career.results, [fixture.id]: result };
+  const results = includeInLeagueTable ? { ...career.results, [fixture.id]: result } : career.results;
   const fatigue = new Map(output.fatigue.map((item) => [item.playerId, item.conditionEnd]));
   const grades = new Map(output.playerStats.map((item) => [
     item.playerId,
@@ -28,7 +28,7 @@ export function applyMatchResult(
   const players = data.players.map((player) => {
     if (player.clubId !== fixture.homeClubId && player.clubId !== fixture.awayClubId) return player;
     const condition = fatigue.get(player.id);
-    if (condition === undefined) return advanceRestWeek(player);
+    if (condition === undefined) return player;
     const history = [...player.formHistory, grades.get(player.id) ?? 0].slice(-10);
     return {
       ...player,

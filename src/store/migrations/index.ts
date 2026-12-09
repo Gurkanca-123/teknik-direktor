@@ -3,11 +3,13 @@ import type { SaveRecord } from '../persistence';
 import { countries } from '../../data/cultures';
 import { checksum, stableJson } from '../persistence/serialization';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
+import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 
 type LegacyPayload = Record<string, unknown> & {
   world?: { leagues?: Array<{ id: string; clubIds: string[] }> };
   fixtures?: Record<string, unknown[][]>;
-  career?: { season?: number; results?: Record<string, unknown>; archive?: unknown[] };
+  career?: { season?: number; results?: Record<string, unknown>; archive?: unknown[];
+    cupFixtures?: unknown[]; cupByes?: string[]; cupResults?: unknown[]; cupChampions?: unknown[] };
   fixtureStatus?: Record<string, unknown>;
 };
 
@@ -79,6 +81,19 @@ function migrateFixtureIds(payload: LegacyPayload): LegacyPayload {
   return { ...payload, fixtures, fixtureStatus,
     ...(payload.career ? { career: { ...payload.career, results, archive } } : {}) };
 }
+
+function migrateCupFields(payload: LegacyPayload): LegacyPayload {
+  const clubs = payload.world?.leagues?.flatMap((league) => league.clubIds) ?? [];
+  if (!payload.career || !clubs.length) return payload;
+  const season = payload.career.season ?? 1;
+  const seed = String((payload.world as { seed?: unknown }).seed ?? 'legacy');
+  return { ...payload, career: { ...payload.career,
+    cupFixtures: initialCupRound(clubs, seed, season),
+    cupByes: initialCupByes(clubs, seed, season),
+    cupResults: [],
+    cupChampions: payload.career.cupChampions ?? [],
+  } };
+}
 export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
   if (!Number.isInteger(record.schemaVersion) || record.schemaVersion < 1) throw new Error('Kayıt şema sürümü geçersiz.');
   if (record.schemaVersion > SCHEMA_VERSION) throw new Error('Kayıt bu sürümden daha yeni.');
@@ -110,6 +125,10 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
       const migrated = migrateFixtureIds(JSON.parse(current.json) as LegacyPayload);
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 4, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 4) {
+      const migrated = migrateCupFields(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 5, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -143,6 +162,9 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
     } else if (version === 3) {
       current = migrateFixtureIds(current as LegacyPayload);
       version = 4;
+    } else if (version === 4) {
+      current = migrateCupFields(current as LegacyPayload);
+      version = 5;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

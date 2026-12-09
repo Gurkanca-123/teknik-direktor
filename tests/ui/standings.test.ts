@@ -12,7 +12,8 @@ describe('lig tablosu', () => {
     const fixture = Object.values(data.fixtures).flatMap((rounds) =>
       (rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>)[0]!)
       .find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
-    const played = playUserMatch(data, fixture.id);
+    const played = playUserMatch(data);
+    if (!played.ok) throw new Error(played.message);
     expect(played.ok).toBe(true);
     if (!played.ok) return;
     const leagueId = played.data.world.clubs.find((club) => club.id === clubId)!.leagueId;

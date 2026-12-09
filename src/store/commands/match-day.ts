@@ -7,6 +7,6 @@ export type MatchCommand =
   | { ok: true; data: PersistedWorld; fixtureId: string }
   | { ok: false; code: string; message: string };
 
-export function playUserMatch(data: PersistedWorld, fixtureId: string): MatchCommand {
+export function playUserMatch(data: PersistedWorld, fixtureId?: string): MatchCommand {
   return playWorldWeek(data, fixtureId) as MatchCommand;
 }

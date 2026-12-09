@@ -15,7 +15,8 @@ describe('maç günü ekranı', () => {
       return weeks[0]!;
     })
       .find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
-    const result = playUserMatch(data, fixture.id);
+    const result = playUserMatch(data);
+    if (!result.ok) throw new Error(result.message);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const html = matchDayScreen(result.data, clubId, '<nav></nav>');
@@ -24,7 +25,7 @@ describe('maç günü ekranı', () => {
     const leagueId = result.data.world.clubs.find((club) => club.id === clubId)!.leagueId;
     const row = leagueTable(result.data, leagueId).find((item) => item.clubId === clubId)!;
     expect(row.played).toBe(1);
-    expect(result.data.career?.currentWeek).toBe(1);
+    expect(result.data.career?.currentWeek).toBe(6);
     expect(Object.keys(result.data.career?.results ?? {})).toHaveLength(12);
     const score = result.data.career!.results[fixture.id] as {
       homeClubId: string;
@@ -51,10 +52,11 @@ describe('maç günü ekranı', () => {
       (rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>)[0]!)
       .find((match) => match.homeClubId === data.career!.userClubId
         || match.awayClubId === data.career!.userClubId)!;
-    const result = playUserMatch(data, fixture.id);
+    const result = playUserMatch(data);
+    if (!result.ok) throw new Error(result.message);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.career?.currentWeek).toBe(1);
+    expect(result.data.career?.currentWeek).toBe(6);
     expect(Object.keys(result.data.career?.results ?? {})).toHaveLength(12);
     for (const league of result.data.world.leagues) {
       const table = leagueTable(result.data, league.id);
@@ -72,7 +74,8 @@ describe('maç günü ekranı', () => {
       awayClubId: string;
     }>>;
     const fixture = firstWeek[0]!.find((match) => match.homeClubId === clubId || match.awayClubId === clubId)!;
-    const played = playUserMatch(data, fixture.id);
+    const played = playUserMatch(data);
+    if (!played.ok) throw new Error(played.message);
     expect(played.ok).toBe(true);
     if (!played.ok) return;
     const restored = decodeWorld(encodeWorld(played.data));
@@ -91,7 +94,8 @@ describe('maç günü ekranı', () => {
     }).find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
     delete data.squadSelections?.[clubId];
     const before = Object.keys(data.career?.results ?? {}).length;
-    expect(playUserMatch(data, fixture.id)).toMatchObject({
+    const weekSix = playUserMatch(data);
+    expect(weekSix).toMatchObject({
       ok: false,
       code: 'ILK_ON_BIR_TAM_OLMALI',
       message: 'İlk 11 için 11 oyuncu seçin.',

@@ -1,6 +1,7 @@
 import type { PersistedWorld } from '../../store/persistence';
 import { leagueTable } from '../../store/projections/match-day';
 import { LEAGUE_WEEK_COUNT } from '../../store/commands/match-day';
+import { playedLeagueWeeks } from '../../store/projections/match-day';
 
 interface SavedResult { homeClubId: string; homeGoals: number; awayGoals: number }
 
@@ -30,7 +31,7 @@ export function standingsScreen(data: PersistedWorld, leagueId: string, storage:
     + '<button data-page="lineup">İlk 11</button><button data-page="tactics">Taktik</button>'
     + '<button data-page="match-day">Maç günü</button></nav>';
   return `<header><h1>Lig tablosu</h1>${nav}</header>
-    <p>Sezon ${data.career?.season ?? 1} · Hafta ${data.career?.currentWeek ?? 0}/${LEAGUE_WEEK_COUNT}</p>
+    <p>Sezon ${data.career?.season ?? 1} · Lig haftası ${playedLeagueWeeks(data, leagueId)}/${LEAGUE_WEEK_COUNT}</p>
     ${data.career?.seasonMessage ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
     <div class="tabs">${tabs}</div><h2>${league?.name ?? 'Birlik Ligi'}</h2>
     <div class="table-wrap standings-wrap"><table class="standings-table"><thead><tr>

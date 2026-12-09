@@ -43,12 +43,22 @@ try {
       });
       await page.locator('#play-match').click();
       await page.getByText('Neden?', { exact: true }).waitFor();
+      await page.getByText(/Hafta 6\/46/).waitFor();
       await page.screenshot({
         path: `screenshots-out/sonuc-neden-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
       await page.getByRole('button', { name: 'Lig tablosu' }).click();
       await page.screenshot({
         path: `screenshots-out/tablo-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.getByRole('button', { name: 'Maç günü' }).click();
+      for (let week = 0; week < 3; week += 1) {
+        await page.locator('#play-match').click();
+      }
+      await page.getByRole('button', { name: 'Kupa', exact: true }).click();
+      await page.getByRole('heading', { name: 'Ulusal kupa' }).waitFor();
+      await page.screenshot({
+        path: `screenshots-out/kupa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
       await page.close();
     }

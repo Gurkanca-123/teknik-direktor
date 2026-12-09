@@ -85,6 +85,15 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 ### Kayıt ve sınırlar
 
 - Ekran görüntüleri: `screenshots-out/taktik-*`, `mac-gunu-*`, `sonuc-neden-*`, `tablo-*` (360×800 ve 1366×768).
-- Açık kalanlar: ulusal kupa oynatılmıyor; 10. takım talimatı sonraki sürümde; gerçek telefon performans ölçümü yok; Playwright tam akış ve 22 haftalık UI sezon testi yok; denetim raporunda kısmen karşılanan Aşama 4 maddeleri bulunuyor.
+- Açık kalanlar: 10. takım talimatı sonraki sürümde; gerçek telefon performans ölçümü yok; Playwright tam akış ve 22 haftalık UI sezon testi yok; denetim raporunda kısmen karşılanan Aşama 4 maddeleri bulunuyor.
 - Kod düzenleme borcu: `src/store/commands/match-day.ts` ve `src/ui/screens/index.ts` ayrı yönlendirme/sonuç/sezon modüllerine tam bölünmedi; PlayerInput projeksiyonunun engine-only sınırı da ayrıca taşınmadı.
 - Bilinen sınırlar ve ölçüm kapsamı: [docs/ASAMA4_OLCUM.md](docs/ASAMA4_OLCUM.md).
+
+### P3 — Ulusal kupa maç döngüsü
+
+- [x] 46 takvim haftasında lig ve kupa eşzamanlı oynatılır; kupa haftasında turdaki tüm eşleşmeler hızlı motor, takım seçimi ve taktik yolunu kullanır.
+- [x] Eşitlikler seed'li 5'er penaltı, sudden death ve en çok 20 tur sonrası seed'li karar ile çözülür. Kupa sonuçları lig tablosundan ayrıdır; şampiyon geçmişi kariyerde saklanır.
+- [x] Maç günü kupa turu/sonucu ve penaltı bilgisi gösterir; tur eşleşmeleri için Kupa ekranı eklendi.
+- [x] Kayıt şeması v5'e yükseltildi; v3 ve v4 kayıtları göçle yüklenir, kupa alanları doğrulanır.
+- Test: `tests/world/cup-loop.test.ts` turlar, 1.000 penaltı tohumu, deterministik sonuç, round-trip ve kupa haftası 250 ms bütçesini kapsar. `scripts/screenshot-stage4.mjs` kupa ekranı akışını da alır (bu ortamda çalıştırılmadı). Tam paket: 46 dosyada 158 test geçti; `npx tsc --noEmit` temiz.
+- P3b: “Haftayı oyna” maçsız haftaları dinlenme uygulayarak atlar ve ilk çağrıda 6. haftanın maçlarını oynatır. Lig haftası göstergeleri tablodaki oynanan maç sayısını izler; son lig/kupa maçından sonra kapanış haftaları atlanıp sezon bir kez yenilenir. Tam doğrulama: 46 dosya, 158 test geçti; `npx tsc --noEmit` temiz. Playwright betikleri güncellendi, bu ortamda çalıştırılmadı.

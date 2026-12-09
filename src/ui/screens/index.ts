@@ -2,6 +2,7 @@ import { generateWorld } from '../../data/generators/world';
 import { randomSeed } from '../../shared/random';
 import { generateWorldPlayers } from '../../data/generators/player';
 import { generateLeagueFixtures } from '../../sim/world/competitions';
+import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import { loadSlot, saveSlot, type PersistedWorld } from '../../store/persistence';
 import { downloadSave, importSave } from '../../store/export';
 import { formations } from '../../sim/world/squad/formations';
@@ -27,7 +28,7 @@ export function renderApp(root: HTMLElement): void {
     + '<button data-page="fixtures">Fikstür</button>'
     + '<button data-page="squad">Kadro</button>'
     + '<button data-page="lineup">İlk 11</button><button data-page="tactics">Taktik</button>'
-    + '<button data-page="match-day">Maç günü</button></nav>';
+    + '<button data-page="match-day">Maç günü</button><button data-page="cup">Kupa</button></nav>';
   let lineupError = '';
   const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
@@ -48,7 +49,9 @@ export function renderApp(root: HTMLElement): void {
       data = { world, players: [...players.clubPlayers, ...players.freeAgents], fixtures };
       currentLeague = world.leagues[0].id;
       selectedClub = world.clubs[0]!.id;
-      data.career = { season: 1, currentWeek: 0, results: {}, archive: [] };
+      data.career = { season: 1, currentWeek: 0, results: {}, archive: [],
+        cupFixtures: initialCupRound(world.clubs.map((club) => club.id), seed, 1),
+        cupByes: initialCupByes(world.clubs.map((club) => club.id), seed, 1), cupResults: [] };
       page = 'club-select';
       render();
     });

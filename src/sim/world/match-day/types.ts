@@ -4,6 +4,7 @@ import type { World } from '../../../data/generators/world';
 import type { Player } from '../../../data/generators/player';
 import type { SquadSelection } from '../squad';
 import type { TacticPackage } from '../squad/tactics';
+import type { CupFixture, CupTieResult } from '../competitions/cup';
 
 export type { Fixture };
 export interface StoredResult extends Pick<Fixture, 'homeClubId' | 'awayClubId'> {
@@ -43,5 +44,10 @@ export interface MatchDayWorld {
     archive: unknown[];
     userClubId?: string;
     seasonMessage?: string;
+    cupFixtures?: CupFixture[];
+    cupByes?: string[];
+    cupResults?: CupTieResult[];
+    cupChampion?: { season: number; clubId: string };
+    cupChampions?: Array<{ season: number; clubId: string }>;
   };
 }

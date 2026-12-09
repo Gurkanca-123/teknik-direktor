@@ -1,5 +1,5 @@
 export const SIM_VERSION = 'v0.1';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export interface WorldConfig {
   leagueCount: number;
   clubsPerLeague: number;

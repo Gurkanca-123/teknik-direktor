@@ -1,16 +1,25 @@
 import type { PersistedWorld } from '../../store/persistence';
-import { matchReport } from '../../store/projections/match-day';
+import { matchReport, playedLeagueWeeks } from '../../store/projections/match-day';
 import { LEAGUE_WEEK_COUNT } from '../../store/commands/match-day';
 import { formations, isReadyForMatch } from '../../sim/world/squad';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { tacticSummary } from './tactics';
+import { generateCalendar } from '../../sim/world/calendar';
+import { cupRoundForWeek } from '../../sim/world/competitions/cup';
 
 export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string): string {
   const currentWeek = data.career?.currentWeek ?? 0;
-  const week = currentWeek + 1;
+  const week = nextFixtureWeek(data, currentWeek);
+  const weekEvent = generateCalendar().find((event) => event.week === week && event.type === 'league');
+  const leagueRound = weekEvent ? Number(weekEvent.label.replace('Lig haftası ', '')) : 0;
   const fixtures = Object.values(data.fixtures).flatMap((rounds) =>
-    (rounds as Array<Array<Fixture>>)[week - 1] ?? []);
-  const upcoming = fixtures.find((item) => item.homeClubId === clubId || item.awayClubId === clubId);
+    (rounds as Array<Array<Fixture>>)[leagueRound - 1] ?? []);
+  const leagueFixture = fixtures.find((item) => item.homeClubId === clubId || item.awayClubId === clubId);
+  const cupRound = cupRoundForWeek(week);
+  const playedCupRound = cupRoundForWeek(currentWeek);
+  const cupFixture = data.career?.cupFixtures?.find((item) => item.round === cupRound
+    && (item.homeClubId === clubId || item.awayClubId === clubId));
+  const upcoming = leagueFixture ?? cupFixture;
   const completed = currentWeek > 0
     ? Object.values(data.career?.results ?? {}).find((result) => typeof result === 'object'
       && result !== null && ((result as Result).homeClubId === clubId
@@ -19,9 +28,11 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
         (entry as { fixtureId?: string; week?: number }).fixtureId === (result as Result).fixtureId
         && (entry as { week?: number }).week === currentWeek)) as Result | undefined
     : undefined;
+  const completedCup = data.career?.cupResults?.find((item) => item.round === playedCupRound
+    && (item.homeClubId === clubId || item.awayClubId === clubId));
   const fixture = completed
     ? fixturesForFixture(data, completed.fixtureId)
-    : upcoming;
+    : completedCup ?? upcoming;
   const opponent = fixture && data.world.clubs.find((club) => club.id === (fixture.homeClubId === clubId
     ? fixture.awayClubId : fixture.homeClubId));
   const homeClub = fixture && data.world.clubs.find((club) => club.id === fixture.homeClubId);
@@ -43,16 +54,26 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
     const player = players.find((item) => item.id === selection?.lineup[slot.id]);
     return player ? `${slot.position}: ${player.givenName} ${player.familyName}` : `${slot.position}: Seçilmedi`;
   });
-  const played = Boolean(report);
+  const played = Boolean(report || completedCup);
+  const visibleCupRound = cupRound ?? (completedCup ? playedCupRound : undefined);
+  const leagueId = data.world.clubs.find((item) => item.id === clubId)?.leagueId ?? '';
+  const leagueWeek = playedLeagueWeeks(data, leagueId);
+  const hasThisWeekFixture = Boolean(upcoming);
+  const weeklySummary = data.career?.archive.filter((item) => typeof item === 'object' && item !== null
+    && (item as { season?: number; week?: number }).season === (data.career?.season ?? 1)
+    && (item as { week?: number }).week === week).length ?? 0;
   return `<header><h1>Maç günü</h1>${nav}</header><main class="match-day">
     ${data.career?.seasonMessage ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
-    <p>Hafta ${played ? currentWeek : Math.min(week, LEAGUE_WEEK_COUNT)}/${LEAGUE_WEEK_COUNT}
+    <p>${visibleCupRound ? `Kupa — ${visibleCupRound}. tur · ` : ''}Hafta ${played ? currentWeek : week}/46
+      · Lig haftası ${leagueWeek}/${LEAGUE_WEEK_COUNT}
       · ${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'}</p>
     <h2>${data.world.clubs.find((club) => club.id === clubId)?.name ?? ''} –
-      ${opponent?.name ?? 'Maç bulunamadı'}</h2>
+      ${opponent?.name ?? (hasThisWeekFixture ? 'Maç bulunamadı' : 'Maç yok')}</h2>
     <h3>İlk 11</h3><ul>${lineupNames.map((name) => `<li>${name}</li>`).join('')}</ul>
     <p class="tactic-summary">${tactic.formation} · ${tacticSummary(tactic)}</p>
     ${warnings.length ? `<p class="lineup-warning" role="alert">${warnings.join(' ')}</p>` : ''}
+    ${!played && !hasThisWeekFixture ? `<p>Bu hafta maçınız yok.</p><p>Haftanın lig maçları tamamlandı: ${weeklySummary} maç.</p>
+      <button data-page="table">Lig tablosuna git</button>` : ''}
     ${report
       ? resultMarkup(
         report.summary as Summary,
@@ -61,8 +82,12 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
         homeClub?.name ?? 'Ev sahibi',
         awayClub?.name ?? 'Deplasman',
       )
-      : '<p>Maç henüz oynanmadı.</p>'}
-    <button id="play-match" class="primary" ${!upcoming || currentWeek >= LEAGUE_WEEK_COUNT ? 'disabled' : ''}
+      : completedCup ? '' : '<p>Maç henüz oynanmadı.</p>'}
+    ${completedCup ? `<p class="cup-result">Kupa sonucu ${completedCup.homeGoals}–${completedCup.awayGoals}`
+      + `${completedCup.decider === 'penalties'
+        ? ` · Penaltılar ${completedCup.homePenalties}–${completedCup.awayPenalties}` : ''}`
+      + ` · Kazanan: ${data.world.clubs.find((club) => club.id === completedCup.winnerClubId)?.name ?? 'Kulüp'}</p>` : ''}
+    <button id="play-match" class="primary" ${week > 46 || currentWeek >= 46 ? 'disabled' : ''}
       aria-label="Haftanın tüm maçlarını oynat" aria-busy="false">
       ${played ? 'Sonraki haftanın maçlarını oyna' : 'Haftayı oyna'}</button>
     <p id="match-status" role="status" aria-live="polite"></p>
@@ -72,6 +97,18 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
 function fixturesForFixture(data: PersistedWorld, fixtureId: string): Fixture | undefined {
   return Object.values(data.fixtures).flatMap((rounds) =>
     (rounds as Array<Array<Fixture>>).flat()).find((fixture) => fixture.id === fixtureId);
+}
+function nextFixtureWeek(data: PersistedWorld, currentWeek: number): number {
+  for (let week = currentWeek + 1; week <= 46; week += 1) {
+    const event = generateCalendar().find((item) => item.week === week && item.type === 'league');
+    const round = event ? Number(event.label.replace('Lig haftası ', '')) : 0;
+    const hasLeague = round > 0 && Object.values(data.fixtures).some((rounds) =>
+      Boolean((rounds as Fixture[][])[round - 1]?.length));
+    const cupRound = cupRoundForWeek(week);
+    const hasCup = cupRound !== undefined && data.career?.cupFixtures?.some((item) => item.round === cupRound);
+    if (hasLeague || hasCup) return week;
+  }
+  return 46;
 }
 function errorText(code: string): string {
   const errors: Record<string, string> = {

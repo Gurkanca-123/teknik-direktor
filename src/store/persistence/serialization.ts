@@ -1,12 +1,14 @@
 import type { World } from '../../data/generators/world';
 import type { Player } from '../../data/generators/player';
-import { countries } from '../../data/cultures';
 import { WORLD_CONFIG, type WorldConfig } from '../../shared/constants';
 import type { SquadSelection } from '../../sim/world/squad';
 import { formations } from '../../sim/world/squad/formations';
 import { isLocalPlayer } from '../../shared/nationality';
 import type { TacticPackage } from '../../sim/world/squad/tactics';
 import { createDefaultTacticPackage, validateTacticPackage } from '../../sim/world/squad/tactics';
+import type { CupFixture, CupTieResult } from '../../sim/world/competitions/cup';
+import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
+import { validatePlayer } from './player-validation';
 
 export interface PersistedWorld {
   world: World;
@@ -15,7 +17,9 @@ export interface PersistedWorld {
   squadSelections?: Record<string, SquadSelection>;
   tacticalPackages?: Record<string, TacticPackage>;
   career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[];
-    userClubId?: string; seasonMessage?: string };
+    userClubId?: string; seasonMessage?: string; cupFixtures?: CupFixture[]; cupByes?: string[];
+    cupResults?: CupTieResult[]; cupChampion?: { season: number; clubId: string };
+    cupChampions?: Array<{ season: number; clubId: string }> };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -38,7 +42,14 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
   const tacticalPackages = data.tacticalPackages ?? Object.fromEntries(
     data.world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)]),
   );
-  const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
+  const baseCareer = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
+  const clubIds = data.world.clubs.map((club) => club.id);
+  const career = { ...baseCareer,
+    cupFixtures: baseCareer.cupFixtures ?? initialCupRound(clubIds, data.world.seed, baseCareer.season),
+    cupByes: baseCareer.cupByes ?? initialCupByes(clubIds, data.world.seed, baseCareer.season),
+    cupResults: baseCareer.cupResults ?? [],
+    cupChampions: baseCareer.cupChampions ?? (baseCareer.cupChampion ? [baseCareer.cupChampion] : []),
+  };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(
     Object.values(data.fixtures).flatMap((weeks) => (weeks as unknown[][]).flatMap((week) =>
       week.filter(isRecord).map((match) => [String(match.id), 'scheduled' as const]))),
@@ -55,82 +66,6 @@ function number(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value i
 }
 function integer(value: unknown, min = 0, max = Number.MAX_SAFE_INTEGER): value is number {
   return number(value, min, max) && Number.isInteger(value);
-}
-function validatePlayerIdentity(player: Record<string, unknown>, seen: Set<string>): void {
-  if (typeof player.id !== 'string' || seen.has(player.id)) throw new Error('Oyuncu kimliği geçersiz.');
-  if (typeof player.givenName !== 'string' || player.givenName.length < 1 || player.givenName.length > 40
-    || typeof player.familyName !== 'string' || player.familyName.length < 1 || player.familyName.length > 60) {
-    throw new Error('Oyuncu adı geçersiz.');
-  }
-  if (typeof player.countryId !== 'string' || typeof player.cultureId !== 'string'
-    || !countries.some((nation) => nation.code === player.nationality && nation.cultureId === player.cultureId)) {
-    throw new Error('Oyuncu uyruğu geçersiz.');
-  }
-  if (player.secondNationality !== undefined
-    && (!countries.some((nation) => nation.code === player.secondNationality)
-      || player.secondNationality === player.nationality)) throw new Error('İkinci uyruk geçersiz.');
-}
-function validatePlayerPositions(player: Record<string, unknown>): void {
-  const positions = player.positions;
-  const validPositions = ['GK', 'DC', 'DL', 'DR', 'DM', 'MC', 'ML', 'MR', 'AMC', 'ST'];
-  if (!isRecord(positions) || Object.entries(positions).some(([key, value]) =>
-    !validPositions.includes(key) || !number(value, 0, 100))) throw new Error('Oyuncu mevkileri geçersiz.');
-  if (!['left', 'right', 'both'].includes(String(player.preferredFoot))) {
-    throw new Error('Oyuncunun ayağı geçersiz.');
-  }
-}
-function validatePlayerAttributes(player: Record<string, unknown>): void {
-  if (!Array.isArray(player.attributes) || player.attributes.length !== 49
-    || !player.attributes.every((value) => integer(value, 1, 20))) throw new Error('Oyuncu nitelikleri geçersiz.');
-  if (!Array.isArray(player.hiddenTraits) || player.hiddenTraits.length !== 16
-    || !player.hiddenTraits.every((value) => integer(value, 1, 20))) {
-    throw new Error('Oyuncu karakter verisi geçersiz.');
-  }
-  if (!Array.isArray(player.potentialRange) || player.potentialRange.length !== 2
-    || !player.potentialRange.every((value) => integer(value, 1, 100))) {
-    throw new Error('Oyuncu potansiyeli geçersiz.');
-  }
-  if (!Array.isArray(player.formHistory) || player.formHistory.length !== 10
-    || !player.formHistory.every((value) => integer(value, -100, 100))) {
-    throw new Error('Oyuncu form geçmişi geçersiz.');
-  }
-}
-function validatePlayerStatus(player: Record<string, unknown>, clubIds: Set<string>): void {
-  if (!integer(player.birthDay) || !integer(player.ca, 1, 100) || !integer(player.pa, Number(player.ca), 100)) {
-    throw new Error('Oyuncu yaşı veya yeteneği geçersiz.');
-  }
-  if (!number(player.heightCm, 150, 210)
-    || player.weightKg !== null && !number(player.weightKg, 50, 110)) throw new Error('Oyuncu fiziği geçersiz.');
-  const statusFields = ['reputation', 'potentialKnowledge', 'fitness', 'condition', 'sharpness', 'morale'];
-  if (statusFields.some((field) => !integer(player[field], 0, 100))) throw new Error('Oyuncu durumu geçersiz.');
-  if (!['none', 'rehab', 'injured'].includes(String(player.injuryStatus))
-    || !integer(player.injuryDaysRemaining, 0, 5000)) throw new Error('Oyuncu sakatlık durumu geçersiz.');
-  if (player.clubId !== null && (typeof player.clubId !== 'string' || !clubIds.has(player.clubId))) {
-    throw new Error('Oyuncu kulübü geçersiz.');
-  }
-  if (player.contractId !== null && typeof player.contractId !== 'string') {
-    throw new Error('Oyuncu sözleşmesi geçersiz.');
-  }
-  if (player.contract !== null && (!isRecord(player.contract)
-    || !number(player.contract.wageWeekly) || !integer(player.contract.expiresSeason))) {
-    throw new Error('Oyuncu sözleşme alanları geçersiz.');
-  }
-}
-function validatePlayer(
-  player: unknown,
-  seen: Set<string>,
-  clubIds: Set<string>,
-): asserts player is Record<string, unknown> {
-  if (!isRecord(player)) throw new Error('Oyuncu kaydı geçersiz.');
-  try {
-    validatePlayerIdentity(player, seen);
-    validatePlayerPositions(player);
-    validatePlayerAttributes(player);
-    validatePlayerStatus(player, clubIds);
-  } catch {
-    throw new Error('Oyuncu şeması geçersiz.');
-  }
-  seen.add(player.id as string);
 }
 function validatePayloadShape(raw: unknown, config: WorldConfig): asserts raw is PersistedWorld {
   if (!isRecord(raw) || !isRecord(raw.world) || !isRecord(raw.world.country)
@@ -285,6 +220,29 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
   if (raw.career !== undefined && (!isRecord(raw.career) || !integer(raw.career.season, 1)
     || !integer(raw.career.currentWeek, 0, config.matchWeekCount) || !isRecord(raw.career.results)
     || !Array.isArray(raw.career.archive)
+    || raw.career.cupFixtures !== undefined && (!Array.isArray(raw.career.cupFixtures)
+      || raw.career.cupFixtures.some((fixture) => !isRecord(fixture)
+        || typeof fixture.id !== 'string' || !integer(fixture.round, 1, 5)
+        || typeof fixture.homeClubId !== 'string' || !clubIds.has(fixture.homeClubId)
+        || typeof fixture.awayClubId !== 'string' || !clubIds.has(fixture.awayClubId)
+        || fixture.homeClubId === fixture.awayClubId))
+    || raw.career.cupByes !== undefined && (!Array.isArray(raw.career.cupByes)
+      || raw.career.cupByes.some((clubId) => typeof clubId !== 'string' || !clubIds.has(clubId)))
+    || raw.career.cupResults !== undefined && (!Array.isArray(raw.career.cupResults)
+      || raw.career.cupResults.some((result) => !isRecord(result)
+        || typeof result.id !== 'string' || !integer(result.round, 1, 5)
+        || typeof result.homeClubId !== 'string' || !clubIds.has(result.homeClubId)
+        || typeof result.awayClubId !== 'string' || !clubIds.has(result.awayClubId)
+        || !integer(result.homeGoals) || !integer(result.awayGoals)
+        || result.winnerClubId !== result.homeClubId && result.winnerClubId !== result.awayClubId
+        || result.decider !== 'normal' && result.decider !== 'penalties'))
+    || raw.career.cupChampion !== undefined && (!isRecord(raw.career.cupChampion)
+      || !integer(raw.career.cupChampion.season, 1) || typeof raw.career.cupChampion.clubId !== 'string'
+      || !clubIds.has(raw.career.cupChampion.clubId))
+    || raw.career.cupChampions !== undefined && (!Array.isArray(raw.career.cupChampions)
+      || raw.career.cupChampions.some((champion) => !isRecord(champion)
+        || !integer(champion.season, 1) || typeof champion.clubId !== 'string'
+        || !clubIds.has(champion.clubId)))
     || (raw.career.userClubId !== undefined
       && (typeof raw.career.userClubId !== 'string' || !clubIds.has(raw.career.userClubId)))
     || (raw.career.seasonMessage !== undefined && typeof raw.career.seasonMessage !== 'string'))) {
