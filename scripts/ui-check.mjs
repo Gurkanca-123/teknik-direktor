@@ -55,7 +55,12 @@ try {
     await click(page.getByRole('button', { name: 'Yeni kariyer başlat' }));
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     await click(page.getByRole('button', { name: 'Kulübü seç ve devam et' }));
+    await page.locator('.home-screen').waitFor();
+    await page.getByRole('button', { name: 'Lig tablosu' }).click();
     await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
+    await page.locator('[data-shell-home]').waitFor();
+    await page.getByRole('button', { name: 'Geri' }).waitFor();
+    await page.getByRole('button', { name: 'İleri (1 gün)' }).waitFor();
     if (clicks > 3) {
       throw new Error(`Seed girişinden lig tablosuna ${clicks} gerçek tıklama gerekti (en çok 3).`);
     }

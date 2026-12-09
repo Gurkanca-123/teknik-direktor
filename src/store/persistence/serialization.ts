@@ -15,7 +15,8 @@ export interface PersistedWorld {
   fixtures: Record<string, unknown>;
   squadSelections?: Record<string, SquadSelection>;
   tacticalPackages?: Record<string, TacticPackage>;
-  career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[];
+  career?: { season: number; currentWeek: number; calendarWeek?: number; dayOfWeek?: number;
+    results: Record<string, unknown>; archive: unknown[];
     userClubId?: string; seasonMessage?: string; cupFixtures?: CupFixture[]; cupByes?: string[];
     cupResults?: CupTieResult[]; cupChampion?: { season: number; clubId: string };
     cupChampions?: Array<{ season: number; clubId: string }>;
@@ -44,7 +45,8 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
   );
   const baseCareer = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
   const clubIds = data.world.clubs.map((club) => club.id);
-  const career = { ...baseCareer,
+  const career = { ...baseCareer, dayOfWeek: baseCareer.dayOfWeek ?? 0,
+    calendarWeek: baseCareer.calendarWeek ?? baseCareer.currentWeek,
     cupFixtures: baseCareer.cupFixtures ?? initialCupRound(clubIds, data.world.seed, baseCareer.season),
     cupByes: baseCareer.cupByes ?? initialCupByes(clubIds, data.world.seed, baseCareer.season),
     cupResults: baseCareer.cupResults ?? [],
@@ -220,6 +222,8 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
   }
   if (raw.career !== undefined && (!isRecord(raw.career) || !integer(raw.career.season, 1)
     || !integer(raw.career.currentWeek, 0, config.matchWeekCount) || !isRecord(raw.career.results)
+    || raw.career.dayOfWeek !== undefined && !integer(raw.career.dayOfWeek, 0, 6)
+    || raw.career.calendarWeek !== undefined && !integer(raw.career.calendarWeek, 0, config.matchWeekCount)
     || !Array.isArray(raw.career.archive)
     || raw.career.cupFixtures !== undefined && (!Array.isArray(raw.career.cupFixtures)
       || raw.career.cupFixtures.some((fixture) => !isRecord(fixture)

@@ -12,6 +12,8 @@ import { lineupScreen } from './lineup';
 import { tacticsScreen } from './tactics';
 import { matchDayScreen } from './match-day';
 import { cupScreen } from './cup';
+import { homeScreen } from './home';
+import type { SquadSortKey, SortDirection } from './squad-sort';
 
 export interface ScreenRouterState {
   root: HTMLElement;
@@ -24,6 +26,7 @@ export interface ScreenRouterState {
   tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>>;
   lineupError: string;
   nav: string;
+  squadSort?: { key: SquadSortKey; direction: SortDirection } | null;
 }
 
 export function renderScreen(state: ScreenRouterState): void {
@@ -35,13 +38,15 @@ export function renderScreen(state: ScreenRouterState): void {
       <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>
         `<option value="${club.id}">${club.name}</option>`).join('')}</select>
       <button id="confirm-club" class="primary">Kulübü seç ve devam et</button></section>${slots}`;
-  } else if (data && page === 'table') {
+  } else if (data && page === 'home') root.innerHTML = homeScreen(data);
+  else if (data && page === 'table') {
     root.innerHTML = standingsScreen(data, state.currentLeague, slots);
   } else if (data && page === 'clubs') root.innerHTML = clubsScreen(data.world, nav, slots);
   else if (data && page === 'detail') {
     root.innerHTML = clubDetailScreen(data, state.selectedClub, nav, slots);
   } else if (data && page === 'squad') {
-    root.innerHTML = squadScreen(data, state.selectedClub || data.world.clubs[0]!.id, nav);
+    root.innerHTML = squadScreen(data, state.selectedClub || data.world.clubs[0]!.id, nav,
+      state.squadSort);
   } else if (data && page === 'player') {
     const player = data.players.find((item) => item.id === state.selectedPlayer);
     if (player) root.innerHTML = playerCardScreen(player, nav);

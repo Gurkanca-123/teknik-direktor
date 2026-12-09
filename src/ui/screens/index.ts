@@ -13,17 +13,22 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { bindMatchActions } from './match-actions';
 import { bindTacticActions } from './tactic-actions';
 import { saveTactic } from '../../store/commands/tactics';
+import { advanceCareerDay } from '../../store/commands/day-advance';
+import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
+import { appShell } from './shell';
 import './style.css';
 
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
   let selectedClub = '';
   let page = 'new';
+  const history: string[] = [];
+  let squadSort: { key: SquadSortKey; direction: SortDirection } | null = null;
   let currentLeague = '';
   let selectedPlayer = '';
   const selections: Record<string, SquadSelection> = {};
   const tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>> = {};
-  const nav = '<nav><button data-page="table">Lig tablosu</button>'
+  const nav = '<nav class="legacy-nav"><button data-page="table">Lig tablosu</button>'
     + '<button data-page="clubs">Kulüpler</button>'
     + '<button data-page="fixtures">Fikstür</button>'
     + '<button data-page="squad">Kadro</button>'
@@ -32,7 +37,7 @@ export function renderApp(root: HTMLElement): void {
   let lineupError = '';
   const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
-      selections, tacticDrafts, lineupError, nav });
+      selections, tacticDrafts, lineupError, nav, squadSort });
 
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
@@ -64,15 +69,51 @@ export function renderApp(root: HTMLElement): void {
       selections[selectedClub] = initial.state;
       data.squadSelections = { ...data.squadSelections, [selectedClub]: initial.state };
       currentLeague = data.world.clubs.find((club) => club.id === selectedClub)?.leagueId ?? data.world.leagues[0]!.id;
-      page = 'table';
+      page = 'home';
       render();
     });
+    if (data?.career?.userClubId) {
+      const calendarWeek = data.career.calendarWeek ?? data.career.currentWeek;
+      const date = `Sezon ${data.career.season} · Hafta ${calendarWeek + 1} · `
+        + `${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][data.career.dayOfWeek ?? 0]}`;
+      const userClub = data.world.clubs.find((club) => club.id === data?.career?.userClubId);
+      const status = userClub ? `Bütçe ${userClub.transferBudget.toLocaleString('tr-TR')}` : '';
+      const content = root.innerHTML;
+      root.innerHTML = appShell(userClub?.name ?? '', date, status, nav, content);
+      root.querySelector('[data-shell-back]')?.addEventListener('click', () => {
+        page = history.pop() ?? 'home';
+        render();
+      });
+      root.querySelector('[data-shell-home]')?.addEventListener('click', () => { page = 'home'; render(); });
+      root.querySelector('[data-shell-next]')?.addEventListener('click', () => {
+        if (!data) return;
+        const result = advanceCareerDay(data);
+        if (!result.ok) return;
+        data = result.data;
+        if (result.routeToMatchDay) { history.push(page); page = 'match-day'; }
+        render();
+      });
+    }
     root.querySelectorAll<HTMLElement>('[data-page]').forEach((element) => {
       element.onclick = () => {
-        page = element.dataset.page ?? 'table';
+        const target = element.dataset.page ?? 'table';
+        if (target === 'more') {
+          const extra = root.querySelector<HTMLElement>('.extra-nav');
+          if (extra) extra.hidden = !extra.hidden;
+          return;
+        }
+        if (target !== page) history.push(page);
+        page = target;
         if (page === 'squad' || page === 'lineup') {
           selectedClub ||= data?.world.clubs[0]?.id ?? '';
         }
+        render();
+      };
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-squad-sort]').forEach((button) => {
+      button.onclick = () => {
+        const key = button.dataset.squadSort as SquadSortKey;
+        squadSort = toggleSort(squadSort, key);
         render();
       };
     });

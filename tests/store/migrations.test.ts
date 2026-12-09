@@ -5,14 +5,14 @@ import { generateLeagueFixtures } from '../../src/sim/world/competitions';
 import { migrateRecord } from '../../src/store/migrations';
 import { decodeWorld, stableJson, checksum, type PersistedWorld } from '../../src/store/persistence';
 
-describe('şema v1–v4 → v5 göçü', () => {
+describe('şema v1–v5 → v6 göçü', () => {
   it('eski kültürden birincil uyruğu türetir ve yeni kaydı açar', async () => {
     const world = generateWorld(55);
     const generated = generateWorldPlayers(55, world.country.id, world.clubs);
     const legacy = { world, players: [...generated.clubPlayers, ...generated.freeAgents].map(({ nationality: _nation, ...player }) => player), fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 55, league.id, 1)])) } as unknown as PersistedWorld;
     const json = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 1, json, hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(5);
+    expect(migrated.schemaVersion).toBe(6);
     const restored = decodeWorld(migrated.json);
     expect(restored.players[0]!.nationality).toBe('VEY');
   });
@@ -29,7 +29,7 @@ describe('şema v1–v4 → v5 göçü', () => {
     const before = JSON.parse(source);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 2, json: source, hash: checksum(source), updatedAt: 0 });
     expect(JSON.parse(source)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(5);
+    expect(migrated.schemaVersion).toBe(6);
     const decoded = decodeWorld(migrated.json);
     expect(Object.keys(decoded.tacticalPackages ?? {})).toHaveLength(world.clubs.length);
     expect(decoded.career).toMatchObject({ season: 1, currentWeek: 0, results: {}, archive: [],
@@ -57,7 +57,7 @@ describe('şema v1–v4 → v5 göçü', () => {
     const source = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 3, json: source,
       hash: checksum(source), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(5);
+    expect(migrated.schemaVersion).toBe(6);
     const restored = decodeWorld(migrated.json);
     const migratedFixture = (restored.fixtures[world.leagues[0]!.id] as Array<Array<{ id: string }>>)[0]![0]!;
     expect(migratedFixture.id).toBe(`${world.leagues[0]!.id}:1:1:${first.homeClubId}-${first.awayClubId}`);

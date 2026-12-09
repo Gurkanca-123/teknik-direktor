@@ -97,3 +97,13 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Kayıt şeması v5'e yükseltildi; v3 ve v4 kayıtları göçle yüklenir, kupa alanları doğrulanır.
 - Test: `tests/world/cup-loop.test.ts` turlar, 1.000 penaltı tohumu, deterministik sonuç, round-trip ve kupa haftası 250 ms bütçesini kapsar. `scripts/screenshot-stage4.mjs` kupa ekranı akışını da alır (bu ortamda çalıştırılmadı). Tam paket: 46 dosyada 158 test geçti; `npx tsc --noEmit` temiz.
 - P3b: “Haftayı oyna” maçsız haftaları dinlenme uygulayarak atlar ve ilk çağrıda 6. haftanın maçlarını oynatır. Lig haftası göstergeleri tablodaki oynanan maç sayısını izler; son lig/kupa maçından sonra kapanış haftaları atlanıp sezon bir kez yenilenir. Tam doğrulama: 46 dosya, 158 test geçti; `npx tsc --noEmit` temiz. Playwright betikleri güncellendi, bu ortamda çalıştırılmadı.
+
+### P5 — Aşama 4 kalanları + arayüz yenileme
+
+- [x] Önceki kalanlar: ulusal kupa döngüsü, tek sezon/lige bağlı fikstür kimliği, kayıt v5 göçleri ve engine bridge uygulanmış durumda.
+- [x] Kayıt v6: `dayOfWeek` ve `calendarWeek` alanları varsayılan/doğrulama ile eklendi; v1–v5 kayıtlar göçle yüklenebilir.
+- [x] Koyu mobil öncelikli arayüz kabuğu: sabit üst şerit, geri/ana sayfa/1 gün ileri, ana sekmeler ve ek ekran menüsü; ana sayfa kartları eklendi.
+- [x] Kadro sıralama işlevi saf modüle alındı; başlıklarda artan/azalan yön, `aria-sort` ve ok göstergesi var.
+- [x] UI-check, e2e ve Aşama 3/4 ekran görüntüsü betikleri yeni başlangıç akışına uyarlandı; ana sayfa/kadro görüntüleri eklendi.
+- Test: `npx tsc --noEmit` ve üretim build'i temiz; tüm paket 49 dosyada 168 test geçti.
+- Açık kalanlar: Playwright (`ui:check`, e2e ve ekran görüntüleri) bu sandbox'ta çalıştırılmadı; hedef cihaz performans ölçümü yapılmadı. Günlük maç yönlendirme ve tam telefon görünümü koordinatörün tarayıcı doğrulamasını bekliyor.

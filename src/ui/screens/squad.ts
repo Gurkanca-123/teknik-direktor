@@ -7,6 +7,7 @@ import { attributeKeys } from '../../data/generators/player';
 import { attributeLabels } from './attribute-labels';
 import { visibleOverall } from '../../sim/world/squad/visibleRating';
 import { isLocalPlayer } from '../../sim/world/squad/eligibility';
+import { sortSquad, type SquadSortKey, type SortDirection } from './squad-sort';
 
 const positionNames: Record<Position, string> = {
   GK: 'Kaleci', DC: 'Stoper', DL: 'Sol bek', DR: 'Sağ bek', DM: 'Ön libero',
@@ -40,29 +41,50 @@ function meter(label: string, value: number): string {
 }
 
 function playerRow(player: Player): string {
-  const positions = Object.keys(player.positions)
-    .map((position) => positionNames[position as Position] ?? position).join(', ');
+  const bestPosition = (Object.entries(player.positions) as [Position, number][])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? 'MC';
+  const group = bestPosition === 'GK' ? 'gk'
+    : bestPosition === 'ST' ? 'fwd'
+      : ['MC', 'ML', 'MR', 'DM', 'AMC'].includes(bestPosition) ? 'mid' : 'def';
   const form = player.formHistory.reduce((sum, value) => sum + value, 0);
   const formPercent = Math.round(form / (player.formHistory.length || 1) + 100) / 2;
-  return `<tr><td><button class="text-button" data-player="${player.id}">`
+  return `<tr data-name="${player.givenName} ${player.familyName}" `
+    + `data-overall="${visibleOverall(player)}" data-condition="${player.condition}" `
+    + `data-form="${formPercent}"><td><button class="text-button" data-player="${player.id}">`
     + `${player.givenName} ${player.familyName}</button><div>${nationBadges(player)}</div></td>`
     + `<td data-age="${ageFromBirthDay(player.birthDay)}">${ageFromBirthDay(player.birthDay)}</td>`
-    + `<td>${positions}</td>`
+    + `<td><span class="position-badge position-${group}">${bestPosition}</span></td>`
     + `<td>${visibleOverall(player)}</td><td>${meter('Form', formPercent)}</td>`
     + `<td>${meter('Kondisyon', player.condition)}</td></tr>`;
 }
 
-export function squadScreen(data: PersistedWorld, clubId: string, nav: string): string {
+export function squadScreen(data: PersistedWorld, clubId: string, nav: string,
+  sort: { key: SquadSortKey; direction: SortDirection } | null = null): string {
   const club = data.world.clubs.find((item) => item.id === clubId);
   const players = data.players.filter((player) => player.clubId === clubId);
   const locals = players.filter((player) => isLocalPlayer(player)).length;
-  const rows = players.map(playerRow).join('');
+  const sortable = players.map((player) => ({
+    id: player.id, name: `${player.givenName} ${player.familyName}`,
+    age: ageFromBirthDay(player.birthDay), position: Object.keys(player.positions).sort()[0] ?? '',
+    overall: visibleOverall(player), condition: player.condition,
+    form: Math.round(player.formHistory.reduce((sum, value) => sum + value, 0)
+      / (player.formHistory.length || 1) + 100) / 2, player,
+  }));
+  const sortRows = sort ? sortSquad(sortable, sort.key, sort.direction) : sortable;
+  const rows = sortRows.map(({ player }) => playerRow(player)).join('');
+  const heading = (key: SquadSortKey, title: string): string => {
+    const active = sort?.key === key;
+    const arrow = active ? (sort.direction === 'ascending' ? ' ▲' : ' ▼') : '';
+    return `<th aria-sort="${active ? sort.direction : 'none'}">`
+      + `<button data-squad-sort="${key}">${title}${arrow}</button></th>`;
+  };
   return `<header><div><h1>${club?.name ?? 'Kulüp'}</h1>`
     + `<p>Kadro · ${players.length} oyuncu</p></div>${nav}</header>`
     + `<p class="nation-summary">Yerli ${locals} · Yabancı ${players.length - locals}</p>`
     + `<div class="table-wrap"><table class="squad-table"><thead><tr>`
-    + '<th>Oyuncu</th><th>Yaş</th><th>Mevki</th><th>Genel</th><th>Form</th>'
-    + `<th>Kondisyon</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    + `${heading('name', 'İsim')}${heading('age', 'Yaş')}${heading('position', 'Mevki')}`
+    + `${heading('overall', 'Genel')}${heading('form', 'Form')}${heading('condition', 'Kondisyon')}`
+    + `</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function attributeSection(group: string, attributes: Record<AttributeKey, number>): string {

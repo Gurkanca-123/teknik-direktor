@@ -94,6 +94,34 @@ async function runFlow(viewport) {
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+    await page.locator('.home-screen').waitFor();
+    await page.getByRole('button', { name: 'Kadro', exact: true }).click();
+    const firstAgeOrder = await page.locator('.squad-table tbody tr').evaluateAll((rows) =>
+      rows.map((row) => row.querySelector('[data-age]').dataset.age));
+    await page.getByRole('button', { name: 'Yaş' }).click();
+    const ascendingAges = await page.locator('.squad-table tbody tr').evaluateAll((rows) =>
+      rows.map((row) => Number(row.querySelector('[data-age]').dataset.age)));
+    if (ascendingAges.some((age, index) => index > 0 && age < ascendingAges[index - 1])) {
+      throw new Error('Yaş sütunu artan sıralanmadı.');
+    }
+    await page.getByRole('button', { name: /Yaş/ }).click();
+    const ageHeader = await page.locator('th').filter({ has: page.getByRole('button', { name: /Yaş/ }) })
+      .getAttribute('aria-sort');
+    if (ageHeader !== 'descending') throw new Error('Yaş sıralaması tersine dönmedi.');
+    await page.locator('[data-shell-home]').click();
+    for (let day = 0; day < 7; day += 1) {
+      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    }
+    if (!(await page.locator('.app-bar small').textContent()).includes('Hafta 2')) {
+      throw new Error('Yedi günlük ilerleme takvim haftasını artırmadı.');
+    }
+    for (let day = 7; day < 40; day += 1) {
+      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    }
+    await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
+    await page.getByRole('button', { name: 'Geri' }).click();
+    await page.locator('.home-screen').waitFor();
+    if (!firstAgeOrder.length) throw new Error('Kadro sırası boş.');
 
     await page.getByRole('button', { name: 'İlk 11', exact: true }).click();
     await page.getByRole('button', { name: 'Otomatik seç' }).click();

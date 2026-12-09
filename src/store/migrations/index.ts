@@ -131,6 +131,13 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
       const migrated = migrateCupFields(JSON.parse(current.json) as LegacyPayload);
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 5, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 5) {
+      const legacy = JSON.parse(current.json) as LegacyPayload;
+      const career = legacy.career as Record<string, unknown> | undefined;
+      const migrated = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
+        results: {}, archive: [] }), dayOfWeek: career?.dayOfWeek ?? 0 } };
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 6, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -167,6 +174,12 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
     } else if (version === 4) {
       current = migrateCupFields(current as LegacyPayload);
       version = 5;
+    } else if (version === 5) {
+      const legacy = current as Record<string, unknown>;
+      const career = legacy.career as Record<string, unknown> | undefined;
+      current = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
+        results: {}, archive: [] }), dayOfWeek: career?.dayOfWeek ?? 0 } };
+      version = 6;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

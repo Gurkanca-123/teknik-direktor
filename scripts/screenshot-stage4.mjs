@@ -31,6 +31,13 @@ try {
       await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
       await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
       await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+      await page.screenshot({
+        path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.getByRole('button', { name: 'Kadro', exact: true }).click();
+      await page.screenshot({
+        path: `screenshots-out/kadro-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
       await page.getByRole('button', { name: 'İlk 11' }).click();
       await page.getByRole('button', { name: 'Otomatik seç' }).click();
       await page.getByRole('button', { name: 'Taktik' }).click();
