@@ -1,5 +1,9 @@
 import type { MatchOutput } from '../../../engine/match';
 import type { Fixture } from '../competitions/types';
+import type { World } from '../../../data/generators/world';
+import type { Player } from '../../../data/generators/player';
+import type { SquadSelection } from '../squad';
+import type { TacticPackage } from '../squad/tactics';
 
 export type { Fixture };
 export interface StoredResult extends Pick<Fixture, 'homeClubId' | 'awayClubId'> {
@@ -23,4 +27,21 @@ export interface MatchArchiveEntry {
   engineVersion: string;
   calibrationProfileId: string;
   output: MatchOutput;
+}
+
+export interface MatchDayWorld {
+  world: World;
+  players: Player[];
+  fixtures: Record<string, unknown>;
+  squadSelections?: Record<string, SquadSelection>;
+  tacticalPackages?: Record<string, TacticPackage>;
+  fixtureStatus?: Record<string, 'scheduled' | 'played'>;
+  career?: {
+    season: number;
+    currentWeek: number;
+    results: Record<string, unknown>;
+    archive: unknown[];
+    userClubId?: string;
+    seasonMessage?: string;
+  };
 }

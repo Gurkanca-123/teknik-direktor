@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generatePlayer } from '../../src/data/generators/player';
 import { projectPlayerCard } from '../../src/store/projections/playerCard';
-import { projectPlayerInput } from '../../src/store/projections/playerInput';
+import { projectPlayerInput } from '../../src/store/engine-bridge/playerInput';
 import { advanceRestWeek, combinedMultiplier, fatigueFactor, formMultiplier } from '../../src/sim/world/squad/condition';
 import { knowledgeRange } from '../../src/sim/ai/scouting';
 import { hiddenTraitKeys } from '../../src/data/generators/player';

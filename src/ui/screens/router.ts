@@ -1,0 +1,70 @@
+import type { PersistedWorld } from '../../store/persistence';
+import type { SquadSelection } from '../../sim/world/squad';
+import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
+import { newCareerScreen } from './new-career';
+import { standingsScreen } from './standings';
+import { clubsScreen } from './clubs';
+import { clubDetailScreen } from './club-detail';
+import { fixturesScreen } from './fixtures';
+import { saveSlots } from './save-slots';
+import { squadScreen, playerCardScreen } from './squad';
+import { lineupScreen } from './lineup';
+import { tacticsScreen } from './tactics';
+import { matchDayScreen } from './match-day';
+
+export interface ScreenRouterState {
+  root: HTMLElement;
+  data: PersistedWorld | null;
+  page: string;
+  selectedClub: string;
+  selectedPlayer: string;
+  currentLeague: string;
+  selections: Record<string, SquadSelection>;
+  tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>>;
+  lineupError: string;
+  nav: string;
+}
+
+export function renderScreen(state: ScreenRouterState): void {
+  const { root, data, page, nav } = state;
+  const slots = saveSlots(data);
+  if (page === 'new') root.innerHTML = newCareerScreen(slots);
+  else if (data && page === 'club-select') {
+    root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
+      <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>
+        `<option value="${club.id}">${club.name}</option>`).join('')}</select>
+      <button id="confirm-club" class="primary">Kulübü seç ve devam et</button></section>${slots}`;
+  } else if (data && page === 'table') {
+    root.innerHTML = standingsScreen(data, state.currentLeague, slots);
+  } else if (data && page === 'clubs') root.innerHTML = clubsScreen(data.world, nav, slots);
+  else if (data && page === 'detail') {
+    root.innerHTML = clubDetailScreen(data, state.selectedClub, nav, slots);
+  } else if (data && page === 'squad') {
+    root.innerHTML = squadScreen(data, state.selectedClub || data.world.clubs[0]!.id, nav);
+  } else if (data && page === 'player') {
+    const player = data.players.find((item) => item.id === state.selectedPlayer);
+    if (player) root.innerHTML = playerCardScreen(player, nav);
+  } else if (data && page === 'lineup') {
+    state.selectedClub = data.career?.userClubId
+      ?? (state.selectedClub || data.world.clubs[0]!.id);
+    const selection = state.selections[state.selectedClub] ?? {
+      clubId: state.selectedClub,
+      formation: '4-4-2' as const,
+      lineup: {},
+      substitutes: [],
+    };
+    state.selections[state.selectedClub] = selection;
+    root.innerHTML = lineupScreen(data, state.selectedClub, selection, state.lineupError, nav);
+  } else if (data && page === 'tactics') {
+    state.selectedClub = data.career?.userClubId
+      ?? (state.selectedClub || data.world.clubs[0]!.id);
+    const tactic = state.tacticDrafts[state.selectedClub]
+      ?? data.tacticalPackages?.[state.selectedClub]
+      ?? createDefaultTacticPackage(state.selectedClub);
+    root.innerHTML = tacticsScreen(data, state.selectedClub, tactic, nav);
+  } else if (data && page === 'match-day') {
+    state.selectedClub = data.career?.userClubId
+      ?? (state.selectedClub || data.world.clubs[0]!.id);
+    root.innerHTML = matchDayScreen(data, state.selectedClub, nav);
+  } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
+}

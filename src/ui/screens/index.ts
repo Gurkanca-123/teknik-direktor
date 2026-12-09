@@ -4,19 +4,10 @@ import { generateWorldPlayers } from '../../data/generators/player';
 import { generateLeagueFixtures } from '../../sim/world/competitions';
 import { loadSlot, saveSlot, type PersistedWorld } from '../../store/persistence';
 import { downloadSave, importSave } from '../../store/export';
-import { newCareerScreen } from './new-career';
-import { standingsScreen } from './standings';
-import { clubsScreen } from './clubs';
-import { clubDetailScreen } from './club-detail';
-import { fixturesScreen } from './fixtures';
-import { saveSlots } from './save-slots';
-import { squadScreen, playerCardScreen } from './squad';
-import { lineupScreen } from './lineup';
 import { formations } from '../../sim/world/squad/formations';
 import { autoSelect, selectFormation, setLineupPlayer, setSubstitute } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
-import { tacticsScreen } from './tactics';
-import { matchDayScreen } from './match-day';
+import { renderScreen } from './router';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { bindMatchActions } from './match-actions';
 import { bindTacticActions } from './tactic-actions';
@@ -39,42 +30,8 @@ export function renderApp(root: HTMLElement): void {
     + '<button data-page="match-day">Maç günü</button></nav>';
   let lineupError = '';
   const render = (): void => {
-    const slots = saveSlots(data);
-    if (page === 'new') root.innerHTML = newCareerScreen(slots);
-    else if (data && page === 'club-select') root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
-      <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>
-        `<option value="${club.id}">${club.name}</option>`).join('')}</select>
-      <button id="confirm-club" class="primary">Kulübü seç ve devam et</button></section>${slots}`;
-    else if (data && page === 'table') root.innerHTML = standingsScreen(data, currentLeague, slots);
-    else if (data && page === 'clubs') root.innerHTML = clubsScreen(data.world, nav, slots);
-    else if (data && page === 'detail') root.innerHTML = clubDetailScreen(data, selectedClub, nav, slots);
-    else if (data && page === 'squad') root.innerHTML = squadScreen(data, selectedClub || data.world.clubs[0]!.id, nav);
-    else if (data && page === 'player') {
-      const player = data.players.find((item) => item.id === selectedPlayer);
-      if (player) root.innerHTML = playerCardScreen(player, nav);
-    }
-    else if (data && page === 'lineup') {
-      selectedClub = data.career?.userClubId ?? (selectedClub || data.world.clubs[0]!.id);
-      const selection = selections[selectedClub] ?? {
-        clubId: selectedClub,
-        formation: '4-4-2' as const,
-        lineup: {},
-        substitutes: [],
-      };
-      selections[selectedClub] = selection;
-      root.innerHTML = lineupScreen(data, selectedClub, selection, lineupError, nav);
-    }
-    else if (data && page === 'tactics') {
-      selectedClub = data.career?.userClubId ?? (selectedClub || data.world.clubs[0]!.id);
-      root.innerHTML = tacticsScreen(data, selectedClub,
-        tacticDrafts[selectedClub] ?? data.tacticalPackages?.[selectedClub]
-          ?? createDefaultTacticPackage(selectedClub), nav);
-    }
-    else if (data && page === 'match-day') {
-      selectedClub = data.career?.userClubId ?? (selectedClub || data.world.clubs[0]!.id);
-      root.innerHTML = matchDayScreen(data, selectedClub, nav);
-    }
-    else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
+    renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
+      selections, tacticDrafts, lineupError, nav });
 
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');

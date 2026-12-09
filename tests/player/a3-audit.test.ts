@@ -9,7 +9,7 @@ import { generateCalendar } from '../../src/sim/world/calendar';
 import { calculateStandings, transitionSeason } from '../../src/sim/world/season';
 import { advanceRestWeek, combinedMultiplier, fatigueFactor, formMultiplier, isReadyForMatch, visibleOverall } from '../../src/sim/world/squad';
 import { autoSelect, setLineupPlayer } from '../../src/store/commands/squad';
-import { projectPlayerInput } from '../../src/store/projections/playerInput';
+import { projectPlayerInput } from '../../src/store/engine-bridge/playerInput';
 import { decodeWorld, worldHash, type PersistedWorld } from '../../src/store/persistence';
 import { exportSave, importSave } from '../../src/store/export';
 import { checksum, stableJson } from '../../src/store/persistence/serialization';
