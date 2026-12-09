@@ -60,7 +60,6 @@ export function lineupScreen(
     + `<section><h2>Yedek kulübesi <small>${substitutes.length}/7</small></h2>`
     + `<ul>${substituteList}</ul><label>Yedek ekle <select id="sub-player">`
     + `<option value="">Oyuncu seç</option>${options}</select></label></section>`
-    + `<div class="lineup-actions"><button id="auto-select">Otomatik seç</button>`
-    + `<button id="advance-week">Haftayı ilerlet (dinlenme)</button></div>`
+    + `<div class="lineup-actions"><button id="auto-select">Otomatik seç</button></div>`
     + `<p id="lineup-error" role="alert">${error}</p>`;
 }

@@ -18,12 +18,9 @@ interface Fixture {
 
 function userFixture(data: PersistedWorld, clubId: string): Fixture | undefined {
   const week = data.career?.currentWeek ?? 0;
-  return Object.entries(data.fixtures).flatMap(([leagueId, value]) => {
+  return Object.values(data.fixtures).flatMap((value) => {
     const rounds = value as Fixture[][];
-    return (rounds[week] ?? []).map((fixture) => ({
-      ...fixture,
-      id: `${leagueId}:${fixture.id}`,
-    }));
+    return rounds[week] ?? [];
   }).find((fixture) => fixture.homeClubId === clubId || fixture.awayClubId === clubId);
 }
 

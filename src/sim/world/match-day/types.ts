@@ -15,6 +15,8 @@ export type MatchCommandResult =
 
 export interface MatchArchiveEntry {
   fixtureId: string;
+  homeClubId: string;
+  awayClubId: string;
   season: number;
   week: number;
   seed: number;

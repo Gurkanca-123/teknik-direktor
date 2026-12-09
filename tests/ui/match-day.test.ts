@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeCareer } from '../world/match-world';
 import { matchDayScreen } from '../../src/ui/screens/match-day';
-import { advanceWeek, playUserMatch } from '../../src/store/commands/match-day';
+import { playUserMatch } from '../../src/store/commands/match-day';
 import { leagueTable } from '../../src/store/projections/match-day';
 import { decodeWorld, encodeWorld, worldHash } from '../../src/store/persistence';
 
@@ -10,9 +10,9 @@ describe('maç günü ekranı', () => {
     const data = makeCareer();
     const clubId = data.world.clubs[0]!.id;
     data.career = { ...data.career!, userClubId: clubId };
-    const fixture = Object.entries(data.fixtures).flatMap(([leagueId, rounds]) => {
+    const fixture = Object.values(data.fixtures).flatMap((rounds) => {
       const weeks = rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>;
-      return weeks[0]!.map((item) => ({ ...item, id: `${leagueId}:${item.id}` }));
+      return weeks[0]!;
     })
       .find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
     const result = playUserMatch(data, fixture.id);
@@ -20,6 +20,7 @@ describe('maç günü ekranı', () => {
     if (!result.ok) return;
     const html = matchDayScreen(result.data, clubId, '<nav></nav>');
     expect(html).toContain('Neden?');
+    expect(html).toContain('Sonraki haftanın maçlarını oyna');
     const leagueId = result.data.world.clubs.find((club) => club.id === clubId)!.leagueId;
     const row = leagueTable(result.data, leagueId).find((item) => item.clubId === clubId)!;
     expect(row.played).toBe(1);
@@ -43,10 +44,14 @@ describe('maç günü ekranı', () => {
     expect(playUserMatch(result.data, fixture.id)).toMatchObject({ ok: false, code: 'MAC_OYNANMIS' });
   });
 
-  it('hafta ilerletme kullanıcı kadrosunu doğrular ve tüm 12 maçı işler', () => {
+  it('maç günü eylemi kullanıcı kadrosunu doğrular ve tüm 12 maçı işler', () => {
     const data = makeCareer();
     data.career = { ...data.career!, userClubId: data.world.clubs[0]!.id };
-    const result = advanceWeek(data);
+    const fixture = Object.values(data.fixtures).flatMap((rounds) =>
+      (rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>)[0]!)
+      .find((match) => match.homeClubId === data.career!.userClubId
+        || match.awayClubId === data.career!.userClubId)!;
+    const result = playUserMatch(data, fixture.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.data.career?.currentWeek).toBe(1);
@@ -67,7 +72,7 @@ describe('maç günü ekranı', () => {
       awayClubId: string;
     }>>;
     const fixture = firstWeek[0]!.find((match) => match.homeClubId === clubId || match.awayClubId === clubId)!;
-    const played = playUserMatch(data, `${data.world.leagues[0]!.id}:${fixture.id}`);
+    const played = playUserMatch(data, fixture.id);
     expect(played.ok).toBe(true);
     if (!played.ok) return;
     const restored = decodeWorld(encodeWorld(played.data));
@@ -80,9 +85,9 @@ describe('maç günü ekranı', () => {
     const data = makeCareer();
     const clubId = data.world.clubs[0]!.id;
     data.career = { ...data.career!, userClubId: clubId };
-    const fixture = Object.entries(data.fixtures).flatMap(([leagueId, rounds]) => {
+    const fixture = Object.values(data.fixtures).flatMap((rounds) => {
       const weeks = rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>;
-      return weeks[0]!.map((item) => ({ ...item, id: `${leagueId}:${item.id}` }));
+      return weeks[0]!;
     }).find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
     delete data.squadSelections?.[clubId];
     const before = Object.keys(data.career?.results ?? {}).length;

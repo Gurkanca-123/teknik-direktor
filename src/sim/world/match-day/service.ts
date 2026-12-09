@@ -31,7 +31,8 @@ export function archiveEntry(
   output: MatchOutput,
 ): MatchArchiveEntry {
   return {
-    fixtureId: fixture.id, season, week: fixture.round,
+    fixtureId: fixture.id, homeClubId: fixture.homeClubId, awayClubId: fixture.awayClubId,
+    season, week: fixture.round,
     seed: fixtureSeed(fixture.id, season, simVersion),
     engineVersion: output.engineVersion,
     calibrationProfileId: output.calibrationProfileId,

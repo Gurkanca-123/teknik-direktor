@@ -16,7 +16,7 @@ export interface PersistedWorld {
   tacticalPackages?: Record<string, TacticPackage>;
   career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[];
     userClubId?: string; seasonMessage?: string };
-  fixtureStatus?: Record<string, Record<string, 'scheduled' | 'played'>>;
+  fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
   if (value instanceof Uint8Array || value instanceof Int8Array) return Array.from(value);
@@ -34,20 +34,19 @@ export function checksum(value: string): string {
   for (let i = 0; i < value.length; i += 1) a = Math.imul(a ^ value.charCodeAt(i), 0x01000193);
   return (a >>> 0).toString(16).padStart(8, '0');
 }
-function withV3Defaults(data: PersistedWorld): PersistedWorld {
+function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
   const tacticalPackages = data.tacticalPackages ?? Object.fromEntries(
     data.world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)]),
   );
   const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(
-    Object.entries(data.fixtures).map(([leagueId, weeks]) => [leagueId,
-      Object.fromEntries((weeks as unknown[][]).flatMap((week) => week.filter(isRecord)
-        .map((match) => [String(match.id), 'scheduled'])))]),
+    Object.values(data.fixtures).flatMap((weeks) => (weeks as unknown[][]).flatMap((week) =>
+      week.filter(isRecord).map((match) => [String(match.id), 'scheduled' as const]))),
   );
   return { ...data, tacticalPackages, career, fixtureStatus };
 }
-export function worldHash(data: PersistedWorld): string { return checksum(stableJson(withV3Defaults(data))); }
-export function encodeWorld(data: PersistedWorld): string { return stableJson(withV3Defaults(data)); }
+export function worldHash(data: PersistedWorld): string { return checksum(stableJson(withCurrentDefaults(data))); }
+export function encodeWorld(data: PersistedWorld): string { return stableJson(withCurrentDefaults(data)); }
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
@@ -328,7 +327,7 @@ export function decodeWorld(json: string, config: WorldConfig = WORLD_CONFIG): P
   const raw: unknown = JSON.parse(json);
   validatePayload(raw, config);
   const value = raw;
-  Object.assign(value, withV3Defaults(value));
+  Object.assign(value, withCurrentDefaults(value));
   value.players = value.players.map((player) => ({
     ...player,
     attributes: Uint8Array.from(player.attributes),

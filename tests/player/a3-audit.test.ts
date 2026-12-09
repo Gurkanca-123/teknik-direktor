@@ -31,13 +31,14 @@ describe('Aşama 3 denetim regresyonları', () => {
     expect(people.clubPlayers.length).toBeGreaterThanOrEqual(112);
     expect(people.clubPlayers.length).toBeLessThanOrEqual(128);
     expect(people.freeAgents).toHaveLength(10);
-    const fixtures = Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 'small-a3')]));
+    const fixtures = Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 'small-a3', l.id, 1)]));
     expect(Object.values(fixtures)[0]).toHaveLength(6);
     const cup = generateNationalCup(world.clubs.map((c) => c.id), 44, () => ({ homeGoals: 1, awayGoals: 0 }), small.cupEntrantCount);
     expect(cup).toHaveLength(3);
     expect(new Set(generateCalendar(small).map((event) => event.week)).size).toBe(small.matchWeekCount);
     const top = world.leagues[0]!.clubIds; const second = world.leagues[1]!.clubIds;
-    const results = generateLeagueFixtures(top, 4).flatMap((week) => week.map((m) => ({ ...m, homeGoals: 1, awayGoals: 0 })));
+    const results = generateLeagueFixtures(top, 4, 'audit-league', 1)
+      .flatMap((week) => week.map((m) => ({ ...m, homeGoals: 1, awayGoals: 0 })));
     const table = calculateStandings(top, results).map((row) => row.clubId);
     expect(transitionSeason(top, second, table, second, 1, small).topTier).toHaveLength(4);
     const value: PersistedWorld = { world, players: [...people.clubPlayers, ...people.freeAgents], fixtures };
@@ -101,7 +102,7 @@ describe('Aşama 3 denetim regresyonları', () => {
 
   it('v1 dışa aktarma dosyasını göç ettirir ve bilinmeyen kültürü reddeder', () => {
     const world = generateWorld(42); const people = generateWorldPlayers(42, world.country.id, world.clubs);
-    const v2: PersistedWorld = { world, players: [...people.clubPlayers, ...people.freeAgents], fixtures: Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 42)])) };
+    const v2: PersistedWorld = { world, players: [...people.clubPlayers, ...people.freeAgents], fixtures: Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 42, l.id, 1)])) };
     const v1 = structuredClone(JSON.parse(stableJson(v2))) as Record<string, unknown>;
     const players = v1.players as Record<string, unknown>[];
     players.forEach((player) => { delete player.nationality; delete player.secondNationality; });
@@ -127,7 +128,7 @@ describe('Aşama 3 denetim regresyonları', () => {
   it('kadro, kart, ilk 11, kulüp ve fikstür çıktılarında gizli alan ve CA/PA bulunmaz', () => {
     const world = generateWorld(312); const population = generateWorldPlayers(312, world.country.id, world.clubs);
     const player = population.clubPlayers[0]!; const club = world.clubs[0]!;
-    const data: PersistedWorld = { world, players: population.clubPlayers, fixtures: Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds)])) };
+    const data: PersistedWorld = { world, players: population.clubPlayers, fixtures: Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 0, l.id, 1)])) };
     const draft = { clubId: club.id, formation: '4-4-2' as const, lineup: {}, substitutes: [] };
     const outputs = [squadScreen(data, club.id, ''), playerCardScreen(player), lineupScreen(data, club.id, draft), clubsScreen(world, '', ''), fixturesScreen(data, '', '')];
     for (const html of outputs) {
@@ -153,5 +154,7 @@ describe('Aşama 3 denetim regresyonları', () => {
     expect(html).toContain('Sakat');
     expect(html).toContain(`value="${banned.id}" disabled`);
     expect(html).toContain('Cezalı');
+    expect(html).not.toContain('advance-week');
+    expect(html).not.toContain('Haftayı ilerlet');
   });
 });

@@ -9,9 +9,8 @@ describe('lig tablosu', () => {
     const data = makeCareer();
     const clubId = data.world.clubs[0]!.id;
     data.career = { ...data.career!, userClubId: clubId };
-    const fixture = Object.entries(data.fixtures).flatMap(([leagueId, rounds]) =>
-      (rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>)[0]!
-        .map((item) => ({ ...item, id: `${leagueId}:${item.id}` })))
+    const fixture = Object.values(data.fixtures).flatMap((rounds) =>
+      (rounds as Array<Array<{ id: string; homeClubId: string; awayClubId: string }>>)[0]!)
       .find((item) => item.homeClubId === clubId || item.awayClubId === clubId)!;
     const played = playUserMatch(data, fixture.id);
     expect(played.ok).toBe(true);

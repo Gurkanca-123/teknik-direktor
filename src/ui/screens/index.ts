@@ -86,7 +86,7 @@ export function renderApp(root: HTMLElement): void {
       const players = generateWorldPlayers(seed, world.country.id, world.clubs);
       const fixtures = Object.fromEntries(world.leagues.map((league) => [
         league.id,
-        generateLeagueFixtures(league.clubIds, `${seed}:${league.id}`),
+        generateLeagueFixtures(league.clubIds, `${seed}:${league.id}`, league.id, 1),
       ]));
       data = { world, players: [...players.clubPlayers, ...players.freeAgents], fixtures };
       currentLeague = world.leagues[0].id;
@@ -216,9 +216,8 @@ export function renderApp(root: HTMLElement): void {
         const matchHtml = matches.map((match) => {
           const home = data!.world.clubs.find((club) => club.id === match.homeClubId)?.name;
           const away = data!.world.clubs.find((club) => club.id === match.awayClubId)?.name;
-          const result = Object.entries(data!.career?.results ?? {})
-            .find(([key]) => key.endsWith(`:${match.id}`))?.[1] as
-              { homeGoals?: number; awayGoals?: number } | undefined;
+          const result = data!.career?.results[match.id] as
+            { homeGoals?: number; awayGoals?: number } | undefined;
           return `<p>${home} ${result ? `${result.homeGoals}–${result.awayGoals}` : '–'} ${away}</p>`;
         }).join('');
         return `<h2>${leagueName}</h2>${matchHtml}`;

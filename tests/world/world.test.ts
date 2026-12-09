@@ -27,7 +27,7 @@ describe('Aşama 2 dünya ve sezon üreteçleri', () => {
   it('1000 seed fikstüründe her takım 22 maç, 11 iç saha ve rakip eşleşme tektir', () => {
     for (let seed = 0; seed < 1000; seed += 1) {
       const clubs = Array.from({ length: 12 }, (_, i) => `c${i}`);
-      const weeks = generateLeagueFixtures(clubs, seed);
+      const weeks = generateLeagueFixtures(clubs, seed, 'test-league', 1);
       expect(weeks).toHaveLength(22);
       const pairCounts = new Map<string, number>(); const orientations = new Set<string>(); const played = new Map(clubs.map((id) => [id, 0])); const home = new Map(clubs.map((id) => [id, 0]));
       for (const week of weeks) {
@@ -86,7 +86,7 @@ describe('Aşama 2 dünya ve sezon üreteçleri', () => {
 
   it('küçük dört takımlı lig ve kupa yapılandırması çalışır', () => {
     const clubs = ['a', 'b', 'c', 'd'];
-    const weeks = generateLeagueFixtures(clubs, 3);
+    const weeks = generateLeagueFixtures(clubs, 3, 'test-league', 1);
     expect(weeks).toHaveLength(6);
     expect(weeks.every((week) => week.length === 2)).toBe(true);
     const cup = generateNationalCup(clubs, 3, (_round, homeClubId, awayClubId) => ({ homeGoals: homeClubId < awayClubId ? 1 : 0, awayGoals: homeClubId < awayClubId ? 0 : 1 }), clubs.length);
@@ -134,8 +134,8 @@ describe('Aşama 2 dünya ve sezon üreteçleri', () => {
       let top = Array.from({ length: 12 }, (_, i) => `t${i}`); let second = Array.from({ length: 12 }, (_, i) => `s${i}`);
       for (let season = 0; season < 5; season += 1) {
         const random = new Random(`${seed}:${season}`).derive('season-results');
-        const topFixtures = generateLeagueFixtures(top, `${seed}:${season}:top`);
-        const secondFixtures = generateLeagueFixtures(second, `${seed}:${season}:second`);
+        const topFixtures = generateLeagueFixtures(top, `${seed}:${season}:top`, 'top', season);
+        const secondFixtures = generateLeagueFixtures(second, `${seed}:${season}:second`, 'second', season);
         const toResults = (weeks: ReturnType<typeof generateLeagueFixtures>) => weeks.flatMap((week) => week.map((match) => ({ ...match, homeGoals: random.int(0, 5), awayGoals: random.int(0, 5) })));
         const topTable = calculateStandings(top, toResults(topFixtures)).map((row) => row.clubId);
         const secondTable = calculateStandings(second, toResults(secondFixtures)).map((row) => row.clubId);

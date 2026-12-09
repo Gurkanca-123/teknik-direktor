@@ -26,14 +26,10 @@ const errors: Record<string, string> = {
 };
 
 function allFixtures(data: PersistedWorld, week: number): Fixture[] {
-  return Object.entries(data.fixtures).flatMap(([leagueId, rounds]) => {
+  return Object.values(data.fixtures).flatMap((rounds) => {
     const fixtures = rounds as Fixture[][];
-    return (fixtures[week - 1] ?? []).map((fixture) => ({ ...fixture, id: `${leagueId}:${fixture.id}` }));
+    return fixtures[week - 1] ?? [];
   });
-}
-
-function statusKey(fixture: Fixture): string {
-  return fixture.id.slice(fixture.id.indexOf(':') + 1);
 }
 
 function getTeam(data: PersistedWorld, clubId: string, requireSelection: boolean) {
@@ -86,17 +82,8 @@ function applyOutput(data: PersistedWorld, fixture: Fixture, output: ReturnType<
     ]))),
     output: undefined,
   }];
-  const fixtureStatus = { ...data.fixtureStatus,
-    [findLeagueId(data, fixture.homeClubId)]: {
-      ...data.fixtureStatus?.[findLeagueId(data, fixture.homeClubId)],
-      [statusKey(fixture)]: 'played' as const,
-      [fixture.id]: 'played' as const,
-    } };
+  const fixtureStatus = { ...data.fixtureStatus, [fixture.id]: 'played' as const };
   return { ...data, players, career: { ...career, results, archive }, fixtureStatus };
-}
-
-function findLeagueId(data: PersistedWorld, clubId: string): string {
-  return data.world.leagues.find((league) => league.clubIds.includes(clubId))?.id ?? '';
 }
 
 function simulateFixture(
@@ -113,9 +100,7 @@ export type MatchCommand =
   | { ok: false; code: string; message: string };
 
 function playFixture(data: PersistedWorld, fixture: Fixture, requiredClubId?: string): MatchCommand {
-  const leagueId = findLeagueId(data, fixture.homeClubId);
-  if (data.fixtureStatus?.[leagueId]?.[fixture.id] === 'played'
-    || data.fixtureStatus?.[leagueId]?.[statusKey(fixture)] === 'played') {
+  if (data.fixtureStatus?.[fixture.id] === 'played') {
     return { ok: false, code: 'MAC_OYNANMIS', message: errors.MAC_OYNANMIS! };
   }
   try {
@@ -194,9 +179,9 @@ function playWeek(data: PersistedWorld, requestedFixtureId?: string): MatchComma
       : league.id === secondLeague.id ? promoted.secondTier : league.clubIds }));
   const season = current.career!.season + 1;
   const seasonFixtures = Object.fromEntries(leagues.map((league) => [league.id,
-    generateLeagueFixtures(league.clubIds, `${current.world.seed}:${season}:${league.id}`)]));
-  const fixtureStatus = Object.fromEntries(leagues.map((league) => [league.id,
-    Object.fromEntries(seasonFixtures[league.id]!.flat().map((fixture) => [fixture.id, 'scheduled' as const]))]));
+    generateLeagueFixtures(league.clubIds, `${current.world.seed}:${season}:${league.id}`, league.id, season)]));
+  const fixtureStatus = Object.fromEntries(Object.values(seasonFixtures).flatMap((rounds) =>
+    rounds.flat().map((fixture) => [fixture.id, 'scheduled' as const])));
   const clubs = current.world.clubs.map((club) => ({ ...club,
     leagueId: leagues.find((league) => league.clubIds.includes(club.id))?.id ?? club.leagueId }));
   const clubName = (id: string) => clubs.find((club) => club.id === id)?.name ?? 'Kulüp';
@@ -214,9 +199,5 @@ function playWeek(data: PersistedWorld, requestedFixtureId?: string): MatchComma
 
 export function playUserMatch(data: PersistedWorld, fixtureId: string): MatchCommand {
   return playWeek(data, fixtureId);
-}
-
-export function advanceWeek(data: PersistedWorld): MatchCommand {
-  return playWeek(data);
 }
 

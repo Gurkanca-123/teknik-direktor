@@ -4,12 +4,80 @@ import { countries } from '../../data/cultures';
 import { checksum, stableJson } from '../persistence/serialization';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 
-function initialFixtureStatus(fixtures: unknown): Record<string, Record<string, 'scheduled'>> {
-  if (!fixtures || typeof fixtures !== 'object') return {};
-  return Object.fromEntries(Object.entries(fixtures).map(([leagueId, weeks]) => [leagueId,
-    Object.fromEntries((weeks as unknown[][]).flatMap((week) => week
-      .filter((match): match is Record<string, unknown> => !!match && typeof match === 'object')
-      .map((match) => [String(match.id), 'scheduled' as const])))]));
+type LegacyPayload = Record<string, unknown> & {
+  world?: { leagues?: Array<{ id: string; clubIds: string[] }> };
+  fixtures?: Record<string, unknown[][]>;
+  career?: { season?: number; results?: Record<string, unknown>; archive?: unknown[] };
+  fixtureStatus?: Record<string, unknown>;
+};
+
+function migrateFixtureIds(payload: LegacyPayload): LegacyPayload {
+  if (!payload.fixtures || !payload.world?.leagues) return payload;
+  const season = payload.career?.season ?? 1;
+  const mappings = new Map<string, string>();
+  const fixtures = Object.fromEntries(Object.entries(payload.fixtures).map(([leagueId, weeks]) => [leagueId,
+    weeks.map((week) => week.map((fixture) => {
+      if (!fixture || typeof fixture !== 'object') return fixture;
+      const match = fixture as Record<string, unknown>;
+      const id = `${leagueId}:${season}:${String(match.round)}:${String(match.homeClubId)}-${String(match.awayClubId)}`;
+      mappings.set(`${leagueId}:${String(match.id)}`, id);
+      return { ...match, id };
+    }))]));
+  const leagueForMatch = (match: Record<string, unknown>): string | undefined =>
+    payload.world!.leagues!.find((league) => league.clubIds.includes(String(match.homeClubId)))?.id;
+  const fixtureStatus: Record<string, 'scheduled' | 'played'> = {};
+  for (const [leagueId, status] of Object.entries(payload.fixtureStatus ?? {})) {
+    if (!status || typeof status !== 'object') continue;
+    for (const [oldId, value] of Object.entries(status as Record<string, unknown>)) {
+      const newId = mappings.get(`${leagueId}:${oldId}`);
+      if (newId && (value === 'played' || value === 'scheduled')) fixtureStatus[newId] = value;
+    }
+  }
+  for (const weeks of Object.values(fixtures)) {
+    for (const match of weeks.flat()) {
+      if (match && typeof match === 'object') {
+        const item = match as Record<string, unknown>;
+        if (!fixtureStatus[String(item.id)]) fixtureStatus[String(item.id)] = 'scheduled';
+      }
+    }
+  }
+  const remapId = (leagueId: string | undefined, oldId: unknown): string | undefined => {
+    if (!leagueId) return undefined;
+    const value = String(oldId);
+    return mappings.get(`${leagueId}:${value}`)
+      ?? mappings.get(`${leagueId}:${value.startsWith(`${leagueId}:`) ? value.slice(leagueId.length + 1) : value}`);
+  };
+  const results: Record<string, unknown> = {};
+  for (const [oldKey, value] of Object.entries(payload.career?.results ?? {})) {
+    if (!value || typeof value !== 'object') continue;
+    const result = value as Record<string, unknown>;
+    const leagueId = leagueForMatch(result);
+    const id = remapId(leagueId, result.fixtureId ?? oldKey) ?? remapId(leagueId, oldKey);
+    const fixtureId = id ?? String(result.fixtureId ?? oldKey);
+    results[fixtureId] = { ...result, fixtureId };
+  }
+  const archive = (payload.career?.archive ?? []).map((entry) => {
+    if (!entry || typeof entry !== 'object') return entry;
+    const item = entry as Record<string, unknown>;
+    const output = item.output as { teamStats?: Array<{ teamId?: string }> } | undefined;
+    const homeClubId = typeof item.homeClubId === 'string' ? item.homeClubId : output?.teamStats?.[0]?.teamId;
+    const awayClubId = typeof item.awayClubId === 'string' ? item.awayClubId : output?.teamStats?.[1]?.teamId;
+    const archiveFixtureId = String(item.fixtureId ?? '');
+    const leagueId = typeof homeClubId === 'string'
+      ? payload.world!.leagues!.find((league) => league.clubIds.includes(homeClubId))?.id
+      : leagueForMatch(item) ?? payload.world!.leagues!.find((league) =>
+        archiveFixtureId.startsWith(`${league.id}:`))?.id;
+    const id = leagueId && Number.isInteger(item.season) && Number.isInteger(item.week)
+      && typeof homeClubId === 'string' && typeof awayClubId === 'string'
+      ? `${leagueId}:${String(item.season)}:${String(item.week)}:${homeClubId}-${awayClubId}`
+      : (item.season === season ? remapId(leagueId, item.fixtureId) : undefined)
+        ?? (leagueId && Number.isInteger(item.season) && Number.isInteger(item.week)
+          ? `${leagueId}:${String(item.season)}:${String(item.week)}:legacy-${String(item.fixtureId)}`
+          : undefined);
+    return id ? { ...item, fixtureId: id } : item;
+  });
+  return { ...payload, fixtures, fixtureStatus,
+    ...(payload.career ? { career: { ...payload.career, results, archive } } : {}) };
 }
 export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
   if (!Number.isInteger(record.schemaVersion) || record.schemaVersion < 1) throw new Error('Kayıt şema sürümü geçersiz.');
@@ -34,10 +102,14 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
         ...legacy,
         tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)])),
         career: legacy.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] },
-        fixtureStatus: legacy.fixtureStatus ?? initialFixtureStatus(legacy.fixtures),
+        fixtureStatus: legacy.fixtureStatus,
       };
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 3, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 3) {
+      const migrated = migrateFixtureIds(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 4, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -65,9 +137,12 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
       current = { ...legacy,
         tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)])),
         career: legacy.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] },
-        fixtureStatus: legacy.fixtureStatus ?? initialFixtureStatus(legacy.fixtures),
+        fixtureStatus: legacy.fixtureStatus,
       };
       version = 3;
+    } else if (version === 3) {
+      current = migrateFixtureIds(current as LegacyPayload);
+      version = 4;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

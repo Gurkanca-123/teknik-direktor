@@ -4,7 +4,7 @@ import { generateWorld } from '../../src/data/generators/world';
 import { generateWorldPlayers } from '../../src/data/generators/player';
 import { saveSlot, loadSlot, worldHash, type PersistedWorld } from '../../src/store/persistence';
 import { generateLeagueFixtures } from '../../src/sim/world/competitions';
-function fixture(seed: number): PersistedWorld { const world=generateWorld(seed); const players=generateWorldPlayers(seed,world.country.id,world.clubs); return {world,players:[...players.clubPlayers,...players.freeAgents],fixtures:Object.fromEntries(world.leagues.map((l)=>[l.id,generateLeagueFixtures(l.clubIds,seed)]))}; }
+function fixture(seed: number): PersistedWorld { const world=generateWorld(seed); const players=generateWorldPlayers(seed,world.country.id,world.clubs); return {world,players:[...players.clubPlayers,...players.freeAgents],fixtures:Object.fromEntries(world.leagues.map((l)=>[l.id,generateLeagueFixtures(l.clubIds,seed,l.id,1)]))}; }
 beforeEach(async () => { indexedDB.deleteDatabase('teknik-direktor'); });
 describe('IndexedDB career slots', () => {
   it('round trips a saved squad selection', async () => {

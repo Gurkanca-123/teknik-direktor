@@ -5,42 +5,72 @@ import { generateLeagueFixtures } from '../../src/sim/world/competitions';
 import { migrateRecord } from '../../src/store/migrations';
 import { decodeWorld, stableJson, checksum, type PersistedWorld } from '../../src/store/persistence';
 
-describe('şema v1 → v2 göçü', () => {
+describe('şema v1–v3 → v4 göçü', () => {
   it('eski kültürden birincil uyruğu türetir ve yeni kaydı açar', async () => {
     const world = generateWorld(55);
     const generated = generateWorldPlayers(55, world.country.id, world.clubs);
-    const legacy = { world, players: [...generated.clubPlayers, ...generated.freeAgents].map(({ nationality: _nation, ...player }) => player), fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 55)])) } as unknown as PersistedWorld;
+    const legacy = { world, players: [...generated.clubPlayers, ...generated.freeAgents].map(({ nationality: _nation, ...player }) => player), fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 55, league.id, 1)])) } as unknown as PersistedWorld;
     const json = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 1, json, hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(3);
+    expect(migrated.schemaVersion).toBe(4);
     const restored = decodeWorld(migrated.json);
     expect(restored.players[0]!.nationality).toBe('VEY');
   });
 
-  it('v2 kaydını girdiyi değiştirmeden v3 varsayılanlarıyla yükseltir', async () => {
+  it('v2 kaydını girdiyi değiştirmeden v4 varsayılanlarıyla yükseltir', async () => {
     const world = generateWorld(57);
     const generated = generateWorldPlayers(57, world.country.id, world.clubs);
     const legacy: PersistedWorld = {
       world,
       players: [...generated.clubPlayers, ...generated.freeAgents],
-      fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 57)])),
+      fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 57, league.id, 1)])),
     };
     const source = stableJson(legacy);
     const before = JSON.parse(source);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 2, json: source, hash: checksum(source), updatedAt: 0 });
     expect(JSON.parse(source)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(3);
+    expect(migrated.schemaVersion).toBe(4);
     const decoded = decodeWorld(migrated.json);
     expect(Object.keys(decoded.tacticalPackages ?? {})).toHaveLength(world.clubs.length);
     expect(decoded.career).toEqual({ season: 1, currentWeek: 0, results: {}, archive: [] });
     expect(decoded.fixtureStatus).toBeDefined();
   });
 
+  it('v3 fixture kimliklerini, sonuçları ve oynanma durumunu tek biçime taşır', async () => {
+    const world = generateWorld(58);
+    const generated = generateWorldPlayers(58, world.country.id, world.clubs);
+    const fixtures = Object.fromEntries(world.leagues.map((league) => [league.id,
+      generateLeagueFixtures(league.clubIds, 58, league.id, 1).map((week) => week.map((fixture) => ({
+        ...fixture, id: `legacy-${fixture.round}-${fixture.homeClubId}`,
+      })))]));
+    const first = fixtures[world.leagues[0]!.id]![0]![0]!;
+    const oldId = first.id;
+    const legacy: Record<string, unknown> = {
+      world, players: [...generated.clubPlayers, ...generated.freeAgents], fixtures,
+      career: { season: 1, currentWeek: 1, results: { [`${world.leagues[0]!.id}:${oldId}`]: {
+        fixtureId: `${world.leagues[0]!.id}:${oldId}`, homeClubId: first.homeClubId,
+        awayClubId: first.awayClubId, homeGoals: 1, awayGoals: 0,
+      } }, archive: [{ fixtureId: `${world.leagues[0]!.id}:${oldId}`, season: 2, week: 1 }] },
+      fixtureStatus: { [world.leagues[0]!.id]: { [oldId]: 'played' } },
+    };
+    const source = stableJson(legacy);
+    const migrated = await migrateRecord({ slot: 1, schemaVersion: 3, json: source,
+      hash: checksum(source), updatedAt: 0 });
+    const restored = decodeWorld(migrated.json);
+    const migratedFixture = (restored.fixtures[world.leagues[0]!.id] as Array<Array<{ id: string }>>)[0]![0]!;
+    expect(migratedFixture.id).toBe(`${world.leagues[0]!.id}:1:1:${first.homeClubId}-${first.awayClubId}`);
+    expect(restored.career?.results[migratedFixture.id]).toMatchObject({ fixtureId: migratedFixture.id });
+    expect(restored.fixtureStatus?.[migratedFixture.id]).toBe('played');
+    expect(restored.career?.archive[0]).toMatchObject({
+      fixtureId: `${world.leagues[0]!.id}:2:1:legacy-${world.leagues[0]!.id}:${oldId}`,
+    });
+  });
+
   it('bozuk uyruk kodunu yeni şema reddeder', () => {
     const world = generateWorld(56);
     const players = generateWorldPlayers(56, world.country.id, world.clubs);
     const malformed = { ...players.clubPlayers[0]!, nationality: 'XXX' };
-    const payload = { world, players: [malformed], fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 56)])) };
+    const payload = { world, players: [malformed], fixtures: Object.fromEntries(world.leagues.map((league) => [league.id, generateLeagueFixtures(league.clubIds, 56, league.id, 1)])) };
     expect(() => decodeWorld(JSON.stringify(payload))).toThrow(/Dünya verisi|Ülke şeması|Oyuncu şeması/);
   });
 });

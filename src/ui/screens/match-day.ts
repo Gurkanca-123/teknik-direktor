@@ -8,8 +8,8 @@ import { tacticSummary } from './tactics';
 export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string): string {
   const currentWeek = data.career?.currentWeek ?? 0;
   const week = currentWeek + 1;
-  const fixtures = Object.entries(data.fixtures).flatMap(([leagueId, rounds]) =>
-    ((rounds as Array<Array<Fixture>>)[week - 1] ?? []).map((item) => ({ ...item, id: `${leagueId}:${item.id}` })));
+  const fixtures = Object.values(data.fixtures).flatMap((rounds) =>
+    (rounds as Array<Array<Fixture>>)[week - 1] ?? []);
   const upcoming = fixtures.find((item) => item.homeClubId === clubId || item.awayClubId === clubId);
   const completed = currentWeek > 0
     ? Object.values(data.career?.results ?? {}).find((result) => typeof result === 'object'
@@ -70,10 +70,8 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
 }
 
 function fixturesForFixture(data: PersistedWorld, fixtureId: string): Fixture | undefined {
-  return Object.entries(data.fixtures).flatMap(([leagueId, rounds]) =>
-    (rounds as Array<Array<Fixture>>).flat().map((fixture) => ({
-      ...fixture, id: `${leagueId}:${fixture.id}`,
-    }))).find((fixture) => fixture.id === fixtureId);
+  return Object.values(data.fixtures).flatMap((rounds) =>
+    (rounds as Array<Array<Fixture>>).flat()).find((fixture) => fixture.id === fixtureId);
 }
 function errorText(code: string): string {
   const errors: Record<string, string> = {
