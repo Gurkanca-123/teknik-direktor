@@ -105,5 +105,7 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Koyu mobil öncelikli arayüz kabuğu: sabit üst şerit, geri/ana sayfa/1 gün ileri, ana sekmeler ve ek ekran menüsü; ana sayfa kartları eklendi.
 - [x] Kadro sıralama işlevi saf modüle alındı; başlıklarda artan/azalan yön, `aria-sort` ve ok göstergesi var.
 - [x] UI-check, e2e ve Aşama 3/4 ekran görüntüsü betikleri yeni başlangıç akışına uyarlandı; ana sayfa/kadro görüntüleri eklendi.
-- Test: `npx tsc --noEmit` ve üretim build'i temiz; tüm paket 49 dosyada 168 test geçti.
-- Açık kalanlar: Playwright (`ui:check`, e2e ve ekran görüntüleri) bu sandbox'ta çalıştırılmadı; hedef cihaz performans ölçümü yapılmadı. Günlük maç yönlendirme ve tam telefon görünümü koordinatörün tarayıcı doğrulamasını bekliyor.
+- Doğrulama (koordinatör, gerçek Chromium): `npx tsc --noEmit` temiz; tüm paket 49 dosyada 169 test geçti; `npm run build`, `npm run ui:check` ve `npm run e2e` (yeni kariyer, otomatik ilk 11, taktik kaydet, 3 hafta oyna, tablo, kaydet/yükle, İleri 1 gün, kadro sıralama; 360×800 ve 1366×768) geçti.
+- Denetim düzeltmeleri (7063048): atomik hafta oynatma, sezon geçişi idempotent, kupa elenme mesajı, kupa kayıt doğrulaması, arşiv ≤400 maç, penaltı sudden death sınırı 100.
+- Ekran görüntüleri: `screenshots-out/{ana-sayfa,kadro,taktik,mac-gunu,sonuc-neden,tablo,kupa,ilk11,oyuncu-karti}-{360x800,1366x768}.png`.
+- Açık kalanlar: gerçek telefonda performans ölçümü yok; UI doğrudan store/sim modüllerini içe aktarır (katman sıkılaştırması sonraya); kupada elenen kullanıcı için kupa akışı otomatik sürer (mesajla gösterilir); 10. takım talimatı sonraki sürümde; Netlify yayını koordinatörde.

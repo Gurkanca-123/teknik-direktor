@@ -31,13 +31,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 a { color: #86efac; }
 .primary { color: #07140b; background: var(--green); border: 0; font-weight: 800; }
 .app-shell { min-height: 100vh; padding-top: 72px; padding-bottom: 64px; }
-.app-bar { position: fixed; z-index: 5; inset: 0 0 auto; height: 64px; display: flex; align-items: center;
-  gap: 8px; padding: 7px 12px; background: #111c2a; border-bottom: 1px solid var(--line); }
+.app-bar { position: fixed; z-index: 5; inset: 0 0 auto; height: 64px; display: flex; flex-wrap: nowrap; align-items: center;
+  gap: 6px; padding: 7px 12px; background: #111c2a; border-bottom: 1px solid var(--line); }
 .app-bar > button { flex: 0 0 auto; }
 .app-bar svg, .mobile-nav svg { display: block; width: 19px; height: 19px; margin: 0 auto 2px;
   fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .app-bar .primary { margin: 0 0 0 auto; min-height: 44px; padding: 6px 9px; white-space: nowrap; }
-.club-heading { display: grid; min-width: 0; line-height: 1.2; }
+.club-heading { display: grid; flex: 1 1 0; min-width: 0; line-height: 1.2; }
+.app-bar > button:not(.primary) { min-width: 40px; padding: 4px 6px; }
+.app-bar .primary { font-size: 13px; }
 .club-heading strong, .club-heading small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .screen-content { width: min(100%, 1180px); margin: auto; padding: 10px 12px 24px; }
 .side-nav, .desktop-nav { display: none; }
