@@ -1,0 +1,214 @@
+import { spawn } from 'node:child_process';
+import { chromium } from 'playwright';
+
+const previewUrl = 'http://127.0.0.1:4175';
+const viewports = [{ width: 360, height: 800 }, { width: 1366, height: 768 }];
+
+function run(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, options);
+    child.on('error', reject);
+    child.on('exit', (code) => code === 0
+      ? resolve()
+      : reject(new Error(`${command} ${args.join(' ')} başarısız oldu (kod ${code}).`)));
+  });
+}
+
+async function waitForPreview() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      if ((await fetch(previewUrl)).ok) return;
+    } catch { /* Vite preview henüz hazır değil. */ }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error('Vite preview 4175 portunda 15 saniye içinde başlamadı.');
+}
+
+async function assertNoHorizontalOverflow(page, width) {
+  const overflow = await page.evaluate(() => ({
+    page: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    app: document.querySelector('#app').scrollWidth > document.querySelector('#app').clientWidth,
+  }));
+  if (overflow.page || overflow.app) {
+    throw new Error(`${width}px görünümde yatay taşma var.`);
+  }
+}
+
+async function tableSnapshot(page) {
+  return page.locator('.standings-table tbody tr').evaluateAll((rows) => rows.map((row) => {
+    const cell = (label) => Number(row.querySelector(`[data-label="${label}"]`).textContent.trim());
+    return {
+      club: row.querySelector('[data-label="Kulüp"]').textContent.trim(),
+      clubId: row.querySelector('[data-label="Kulüp"] [data-club]').dataset.club,
+      played: cell('Oynanan'),
+      wins: cell('Galibiyet'),
+      draws: cell('Beraberlik'),
+      losses: cell('Mağlubiyet'),
+      points: cell('Puan'),
+      difference: cell('Averaj'),
+      goalsFor: cell('Attığı gol'),
+    };
+  }));
+}
+
+function assertStandings(rows, screen) {
+  if (!rows.length) throw new Error(`${screen}: lig tablosunda kulüp satırı bulunamadı.`);
+  rows.forEach((row) => {
+    if (row.points !== 3 * row.wins + row.draws) {
+      throw new Error(`${screen}: ${row.club} puanı ${row.points}; 3G+B=${3 * row.wins + row.draws}.`);
+    }
+    if (row.played !== row.wins + row.draws + row.losses) {
+      throw new Error(`${screen}: ${row.club} oynanan maç toplamı tutarsız.`);
+    }
+  });
+  for (let index = 1; index < rows.length; index += 1) {
+    const previous = rows[index - 1];
+    const current = rows[index];
+    const isOrdered = previous.points > current.points
+      || (previous.points === current.points && previous.difference > current.difference)
+      || (previous.points === current.points && previous.difference === current.difference
+        && previous.goalsFor > current.goalsFor)
+      || (previous.points === current.points && previous.difference === current.difference
+        && previous.goalsFor === current.goalsFor && previous.clubId.localeCompare(current.clubId) <= 0);
+    if (!isOrdered) throw new Error(`${screen}: kulüp satırları puan/averaj sırasına uymuyor.`);
+  }
+}
+
+async function runFlow(viewport) {
+  const browser = await chromium.launch({
+    executablePath: '/home/box/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome',
+    headless: true,
+    args: ['--no-zygote', '--disable-setuid-sandbox'],
+  });
+  try {
+    const page = await browser.newPage({ viewport });
+    const consoleErrors = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    page.on('pageerror', (error) => consoleErrors.push(error.message));
+    page.on('dialog', (dialog) => dialog.accept());
+    await page.goto(previewUrl, { waitUntil: 'networkidle' });
+    await page.getByLabel('Kariyer tohumu').fill('e2e-flow');
+    await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
+    await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
+    await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
+    await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+
+    await page.getByRole('button', { name: 'İlk 11', exact: true }).click();
+    await page.getByRole('button', { name: 'Otomatik seç' }).click();
+    if (await page.locator('.pitch-slot select').count() !== 11) {
+      throw new Error('Otomatik seçim sonrası 11 saha yuvası görünmüyor.');
+    }
+
+    await page.getByRole('button', { name: 'Taktik', exact: true }).click();
+    const attack = page.locator('#attack-plan');
+    await attack.selectOption('long_ball');
+    const instruction = page.locator('[data-instruction]').first();
+    const instructionValue = Number(await instruction.inputValue());
+    await instruction.evaluate((input, value) => {
+      input.value = String(value);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }, instructionValue === 60 ? 40 : 60);
+    const role = page.locator('[data-role]').first();
+    const roleValues = await role.locator('option').evaluateAll((options) => options.map((option) => option.value));
+    const originalRole = await role.inputValue();
+    const changedRole = roleValues.find((value) => value !== originalRole);
+    if (!changedRole) throw new Error('Taktik ekranında değiştirilecek oyuncu rolü yok.');
+    await role.selectOption(changedRole);
+    await page.getByRole('button', { name: 'Taktiği kaydet' }).click();
+    await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
+    await page.getByRole('button', { name: 'Taktik', exact: true }).click();
+    const expectedInstruction = instructionValue === 60 ? 40 : 60;
+    if (await page.locator('#attack-plan').inputValue() !== 'long_ball'
+      || Number(await page.locator('[data-instruction]').first().inputValue()) !== expectedInstruction
+      || await page.locator('[data-role]').first().inputValue() !== changedRole) {
+      throw new Error('Kaydedilen taktik planı, talimatı veya rolü ekran dönüşünde korunmadı.');
+    }
+    await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
+
+    let lastWeek = 0;
+    let previousPlayed = 0;
+    let previousPlayedByClub = new Map();
+    for (let turn = 0; turn < 3; turn += 1) {
+      const beforeWeek = await page.locator('.match-day > p').first().textContent();
+      const targetWeek = Number(beforeWeek.match(/Hafta (\d+)\/46/)?.[1]);
+      await page.locator('#play-match').click();
+      await page.getByText(/Hafta \d+\/46/).waitFor();
+      const afterWeek = await page.locator('.match-day > p').first().textContent();
+      const weekNumber = Number(afterWeek.match(/Hafta (\d+)\/46/)?.[1]);
+      if (!weekNumber || weekNumber <= lastWeek || weekNumber < targetWeek) {
+        throw new Error(`Maç haftası ${turn + 1}. tıklamada ilerlemedi (${beforeWeek} → ${afterWeek}).`);
+      }
+      lastWeek = weekNumber;
+      const matchDayText = await page.locator('.match-day').innerText();
+      if (turn === 0) {
+        await page.getByText(/Sonuç \d+–\d+/).waitFor();
+        await page.getByText('Neden?', { exact: true }).waitFor();
+      } else if (!matchDayText.includes('Sonuç') && !matchDayText.includes('Kupa sonucu')) {
+        throw new Error(`Tıklama ${turn + 1} sonrasında maç sonucu/Neden görünmüyor.`);
+      }
+      await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+      const rows = await tableSnapshot(page);
+      assertStandings(rows, `Lig tablosu ${turn + 1}`);
+      const played = rows.reduce((sum, row) => sum + row.played, 0) / 2;
+      if (!Number.isInteger(played) || played < previousPlayed) {
+        throw new Error(`Lig maç toplamı geçersiz: ${played} (önceki ${previousPlayed}).`);
+      }
+      if (played > previousPlayed && previousPlayedByClub.size) {
+        const incompleteRound = rows.some((row) => row.played !== previousPlayedByClub.get(row.clubId) + 1);
+        if (incompleteRound) throw new Error('Lig haftasında her kulübün O değeri bir artmadı.');
+      }
+      if (played === previousPlayed && turn !== 0) {
+        if (!matchDayText.includes('Kupa')) {
+          throw new Error('Lig maç sayısı artmadı ve bu hafta kupa haftası olarak görünmüyor.');
+        }
+      } else if (turn === 0 && played === 0) {
+        throw new Error('İlk tıklamadan sonra lig tablosunda oynanan maç görünmüyor.');
+      }
+      if (played === previousPlayed && previousPlayedByClub.size
+        && rows.some((row) => row.played !== previousPlayedByClub.get(row.clubId))) {
+        throw new Error('Kupa haftasında lig tablosundaki O değerleri değişti.');
+      }
+      previousPlayedByClub = new Map(rows.map((row) => [row.clubId, row.played]));
+      previousPlayed = played;
+      await assertNoHorizontalOverflow(page, viewport.width);
+      await page.getByRole('button', { name: 'Maç günü', exact: true }).click();
+    }
+
+    await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+    const finalRows = await tableSnapshot(page);
+    assertStandings(finalRows, 'Kaydetme öncesi tablo');
+    const tableBeforeSave = JSON.stringify(finalRows);
+    await page.locator('[data-save="1"]').click();
+    await page.getByRole('button', { name: 'Kulüpler', exact: true }).click();
+    await page.getByRole('button', { name: 'Lig tablosu', exact: true }).click();
+    await page.locator('[data-load="1"]').click();
+    await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
+    const loadedRows = await tableSnapshot(page);
+    assertStandings(loadedRows, 'Yükleme sonrası tablo');
+    if (JSON.stringify(loadedRows) !== tableBeforeSave) {
+      throw new Error('Yuva 1 kaydı yüklenince lig tablosu değişti.');
+    }
+    await assertNoHorizontalOverflow(page, viewport.width);
+    if (consoleErrors.length) throw new Error(`Tarayıcı konsol hatası: ${consoleErrors.join('; ')}`);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+let server;
+try {
+  await run('npm', ['run', 'build'], { stdio: 'inherit' });
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host',
+    '127.0.0.1', '--port', '4175', '--strictPort'], { stdio: 'inherit' });
+  await waitForPreview();
+  for (const viewport of viewports) await runFlow(viewport);
+  console.log('E2E akışı 360×800 ve 1366×768 görünümlerinde başarılı.');
+} catch (error) {
+  console.error(`E2E akışı başarısız: ${error.message}`);
+  process.exitCode = 1;
+} finally {
+  server?.kill('SIGTERM');
+}
