@@ -132,11 +132,15 @@ async function runFlow(viewport) {
     let previousPlayedByClub = new Map();
     for (let turn = 0; turn < 3; turn += 1) {
       const beforeWeek = await page.locator('.match-day > p').first().textContent();
-      const targetWeek = Number(beforeWeek.match(/Hafta (\d+)\/46/)?.[1]);
+      const beforeMatch = beforeWeek.match(/Hafta (\d+)\/(\d+)/);
+      const targetWeek = Number(beforeMatch?.[1]);
+      const weekTotal = Number(beforeMatch?.[2]);
       await page.locator('#play-match').click();
-      await page.getByText(/Hafta \d+\/46/).waitFor();
+      await page.getByText(/Hafta \d+\/\d+/).waitFor();
       const afterWeek = await page.locator('.match-day > p').first().textContent();
-      const weekNumber = Number(afterWeek.match(/Hafta (\d+)\/46/)?.[1]);
+      const afterMatch = afterWeek.match(/Hafta (\d+)\/(\d+)/);
+      const weekNumber = Number(afterMatch?.[1]);
+      if (Number(afterMatch?.[2]) !== weekTotal) throw new Error('Hafta toplamı ilerleme sırasında değişti.');
       if (!weekNumber || weekNumber <= lastWeek || weekNumber < targetWeek) {
         throw new Error(`Maç haftası ${turn + 1}. tıklamada ilerlemedi (${beforeWeek} → ${afterWeek}).`);
       }

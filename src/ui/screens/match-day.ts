@@ -6,6 +6,7 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { tacticSummary } from './tactics';
 import { generateCalendar } from '../../sim/world/calendar';
 import { cupRoundForWeek } from '../../sim/world/competitions/cup';
+import { WORLD_CONFIG } from '../../shared/constants';
 
 export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string): string {
   const currentWeek = data.career?.currentWeek ?? 0;
@@ -30,6 +31,9 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
     : undefined;
   const completedCup = data.career?.cupResults?.find((item) => item.round === playedCupRound
     && (item.homeClubId === clubId || item.awayClubId === clubId));
+  const cupEliminated = Boolean(data.career?.cupResults?.some((item) => item.round === playedCupRound
+    && (item.homeClubId === clubId || item.awayClubId === clubId)
+    && item.winnerClubId !== clubId));
   const fixture = completed
     ? fixturesForFixture(data, completed.fixtureId)
     : completedCup ?? upcoming;
@@ -64,7 +68,7 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
     && (item as { week?: number }).week === week).length ?? 0;
   return `<header><h1>Maç günü</h1>${nav}</header><main class="match-day">
     ${data.career?.seasonMessage ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
-    <p>${visibleCupRound ? `Kupa — ${visibleCupRound}. tur · ` : ''}Hafta ${played ? currentWeek : week}/46
+    <p>${visibleCupRound ? `Kupa — ${visibleCupRound}. tur · ` : ''}Hafta ${played ? currentWeek : week}/${WORLD_CONFIG.matchWeekCount}
       · Lig haftası ${leagueWeek}/${LEAGUE_WEEK_COUNT}
       · ${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'}</p>
     <h2>${data.world.clubs.find((club) => club.id === clubId)?.name ?? ''} –
@@ -87,7 +91,13 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
       + `${completedCup.decider === 'penalties'
         ? ` · Penaltılar ${completedCup.homePenalties}–${completedCup.awayPenalties}` : ''}`
       + ` · Kazanan: ${data.world.clubs.find((club) => club.id === completedCup.winnerClubId)?.name ?? 'Kulüp'}</p>` : ''}
-    <button id="play-match" class="primary" ${week > 46 || currentWeek >= 46 ? 'disabled' : ''}
+    ${cupEliminated ? `<p class="cup-eliminated">Kupadan elendin; kupa diğer takımlarla devam ediyor. ${data.career?.cupChampion
+      ? `Şampiyon: ${data.world.clubs.find((item) => item.id === data.career?.cupChampion?.clubId)?.name ?? 'Kulüp'}.` : ''}</p>` : ''}
+    ${cupRound !== undefined && !cupFixture && !played
+      && data.career?.cupFixtures?.some((item) => item.round === cupRound)
+      ? '<p>Bu hafta maçın yok.</p>' : ''}
+    <button id="play-match" class="primary" ${week > WORLD_CONFIG.matchWeekCount
+      || currentWeek >= WORLD_CONFIG.matchWeekCount ? 'disabled' : ''}
       aria-label="Haftanın tüm maçlarını oynat" aria-busy="false">
       ${played ? 'Sonraki haftanın maçlarını oyna' : 'Haftayı oyna'}</button>
     <p id="match-status" role="status" aria-live="polite"></p>
@@ -99,7 +109,7 @@ function fixturesForFixture(data: PersistedWorld, fixtureId: string): Fixture | 
     (rounds as Array<Array<Fixture>>).flat()).find((fixture) => fixture.id === fixtureId);
 }
 function nextFixtureWeek(data: PersistedWorld, currentWeek: number): number {
-  for (let week = currentWeek + 1; week <= 46; week += 1) {
+  for (let week = currentWeek + 1; week <= WORLD_CONFIG.matchWeekCount; week += 1) {
     const event = generateCalendar().find((item) => item.week === week && item.type === 'league');
     const round = event ? Number(event.label.replace('Lig haftası ', '')) : 0;
     const hasLeague = round > 0 && Object.values(data.fixtures).some((rounds) =>
@@ -108,7 +118,7 @@ function nextFixtureWeek(data: PersistedWorld, currentWeek: number): number {
     const hasCup = cupRound !== undefined && data.career?.cupFixtures?.some((item) => item.round === cupRound);
     if (hasLeague || hasCup) return week;
   }
-  return 46;
+  return WORLD_CONFIG.matchWeekCount;
 }
 function errorText(code: string): string {
   const errors: Record<string, string> = {

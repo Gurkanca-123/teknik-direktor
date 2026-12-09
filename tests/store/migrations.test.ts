@@ -70,6 +70,26 @@ describe('şema v1–v4 → v5 göçü', () => {
     });
   });
 
+  it('v4→v5 mevcut kayıt arşivini korur ve v4te bulunmayan kupa durumunu kurar', async () => {
+    const world = generateWorld(59);
+    const generated = generateWorldPlayers(59, world.country.id, world.clubs);
+    const legacy = {
+      world, players: [...generated.clubPlayers, ...generated.freeAgents],
+      fixtures: Object.fromEntries(world.leagues.map((league) => [league.id,
+        generateLeagueFixtures(league.clubIds, 59, league.id, 1)])),
+      career: { season: 1, currentWeek: 4, results: {}, archive: [
+        { fixtureId: 'legacy-summary', season: 1, week: 2, seed: 7 },
+      ] },
+    };
+    const source = stableJson(legacy);
+    const migrated = await migrateRecord({ slot: 1, schemaVersion: 4, json: source,
+      hash: checksum(source), updatedAt: 0 });
+    const restored = decodeWorld(migrated.json);
+    expect(restored.career?.archive).toEqual(legacy.career.archive);
+    expect(restored.career?.cupFixtures?.length).toBeGreaterThan(0);
+    expect(restored.career?.cupResults).toEqual([]);
+  });
+
   it('bozuk uyruk kodunu yeni şema reddeder', () => {
     const world = generateWorld(56);
     const players = generateWorldPlayers(56, world.country.id, world.clubs);

@@ -87,6 +87,8 @@ function migrateCupFields(payload: LegacyPayload): LegacyPayload {
   if (!payload.career || !clubs.length) return payload;
   const season = payload.career.season ?? 1;
   const seed = String((payload.world as { seed?: unknown }).seed ?? 'legacy');
+  // Schema v4 had no cup state to preserve; v4→v5 deterministically creates the season bracket.
+  // This restores the missing feature state rather than discarding recorded v4 cup progress.
   return { ...payload, career: { ...payload.career,
     cupFixtures: initialCupRound(clubs, seed, season),
     cupByes: initialCupByes(clubs, seed, season),

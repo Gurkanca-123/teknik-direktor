@@ -4,6 +4,7 @@ import { playUserMatch } from '../../src/store/commands/match-day';
 import { decodeWorld, encodeWorld } from '../../src/store/persistence';
 import { makeCareer } from './match-world';
 import { stableJson } from '../../src/store/persistence/serialization';
+import { MATCH_ARCHIVE_LIMIT } from '../../src/shared/constants';
 
 describe('ulusal kupa döngüsü', () => {
   it('takvim kupa turlarını belirler ve penaltılarda her zaman kazanan üretir', () => {
@@ -13,6 +14,8 @@ describe('ulusal kupa döngüsü', () => {
       const winner = decideCupTie(tie, 1, 1, seed);
       expect(['a', 'b']).toContain(winner.winnerClubId);
       expect(winner.decider).toBe('penalties');
+      expect(winner.homePenalties).toBeLessThanOrEqual(105);
+      expect(winner.awayPenalties).toBeLessThanOrEqual(105);
     }
     expect(decideCupTie(tie, 0, 0, 91)).toEqual(decideCupTie(tie, 0, 0, 91));
   });
@@ -44,6 +47,20 @@ describe('ulusal kupa döngüsü', () => {
       { ...data.career!.cupResults![0]!, winnerClubId: 'unknown-club' },
     ] } };
     expect(() => decodeWorld(JSON.stringify(malformed))).toThrow('Kariyer sezon durumu geçersiz.');
+    const duplicateFixture = { ...data, career: { ...data.career!, cupFixtures: [
+      ...data.career!.cupFixtures!, data.career!.cupFixtures![0]!,
+    ] } };
+    expect(() => decodeWorld(JSON.stringify(duplicateFixture))).toThrow(/kimlikleri benzersiz/);
+    const invalidChampionHistory = { ...data, career: { ...data.career!, cupChampions: [
+      { season: 2, clubId: data.world.clubs[0]!.id },
+      { season: 1, clubId: data.world.clubs[1]!.id },
+    ] } };
+    expect(() => decodeWorld(JSON.stringify(invalidChampionHistory))).toThrow(/sezon sırasına/);
+    const longArchive = JSON.parse(encodeWorld(data)) as typeof data;
+    longArchive.career = { ...longArchive.career!, archive: Array.from(
+      { length: MATCH_ARCHIVE_LIMIT + 12 }, (_, index) => ({ fixtureId: `old-${index}` })),
+    };
+    expect(decodeWorld(JSON.stringify(longArchive)).career?.archive).toHaveLength(MATCH_ARCHIVE_LIMIT);
     let replay = makeCareer();
     replay.career = { ...replay.career!, userClubId };
     for (let step = 0; step < 30 && replay.career?.season === 1; step += 1) {

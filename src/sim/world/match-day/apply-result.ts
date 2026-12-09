@@ -1,4 +1,4 @@
-import { SIM_VERSION } from '../../../shared/constants';
+import { MATCH_ARCHIVE_LIMIT, SIM_VERSION } from '../../../shared/constants';
 import { archiveEntry } from './service';
 import { summarizeMatch } from './summary';
 import { explainMatch } from './explanation';
@@ -11,6 +11,7 @@ export function applyMatchResult(
   output: MatchOutput,
   tacticalFit: [number, number],
   includeInLeagueTable = true,
+  excludePlayerStateIds: ReadonlySet<string> = new Set(),
 ): MatchDayWorld {
   const career = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
   const result: StoredResult = {
@@ -26,7 +27,8 @@ export function applyMatchResult(
     Math.max(-100, Math.min(100, Math.round((item.rating - 6) * 20))),
   ]));
   const players = data.players.map((player) => {
-    if (player.clubId !== fixture.homeClubId && player.clubId !== fixture.awayClubId) return player;
+    if ((player.clubId !== fixture.homeClubId && player.clubId !== fixture.awayClubId)
+      || excludePlayerStateIds.has(player.id)) return player;
     const condition = fatigue.get(player.id);
     if (condition === undefined) return player;
     const history = [...player.formHistory, grades.get(player.id) ?? 0].slice(-10);
@@ -47,7 +49,7 @@ export function applyMatchResult(
     summary: summarizeMatch(output),
     explanation: explainMatch(output, tacticalFit, names),
     output: undefined,
-  }];
+  }].slice(-MATCH_ARCHIVE_LIMIT);
   const fixtureStatus = { ...data.fixtureStatus, [fixture.id]: 'played' as const };
   return { ...data, players, career: { ...career, results, archive }, fixtureStatus };
 }

@@ -4,6 +4,7 @@ import { matchDayScreen } from '../../src/ui/screens/match-day';
 import { playUserMatch } from '../../src/store/commands/match-day';
 import { leagueTable } from '../../src/store/projections/match-day';
 import { decodeWorld, encodeWorld, worldHash } from '../../src/store/persistence';
+import { initialCupByes, initialCupRound } from '../../src/sim/world/competitions/cup';
 
 describe('maç günü ekranı', () => {
   it('maçı oynatır ve sonuç puanı tabloya taşır', () => {
@@ -101,5 +102,30 @@ describe('maç günü ekranı', () => {
       message: 'İlk 11 için 11 oyuncu seçin.',
     });
     expect(Object.keys(data.career?.results ?? {})).toHaveLength(before);
+  });
+
+  it('kupa maçında bay geçen kullanıcıya maç olmadığını açıkça söyler', () => {
+    const data = makeCareer();
+    const byes = initialCupByes(data.world.clubs.map((club) => club.id), data.world.seed, 1);
+    const clubId = byes[0]!;
+    data.career = { ...data.career!, currentWeek: 8, userClubId: clubId,
+      cupByes: byes, cupFixtures: initialCupRound(data.world.clubs.map((club) => club.id),
+        data.world.seed, 1) };
+    const html = matchDayScreen(data, clubId, '<nav></nav>');
+    expect(html).toContain('Bu hafta maçın yok.');
+  });
+
+  it('kupadan elenen kullanıcıya kupanın sürdüğünü açıklar', () => {
+    const data = makeCareer();
+    const clubId = data.world.clubs[0]!.id;
+    const opponentId = data.world.clubs[1]!.id;
+    data.career = { ...data.career!, currentWeek: 9, userClubId: clubId,
+      cupResults: [{ id: 'cup:1:1:test', round: 1, homeClubId: clubId,
+        awayClubId: opponentId, homeGoals: 0, awayGoals: 1, winnerClubId: opponentId,
+        decider: 'normal' }], cupFixtures: [],
+      cupChampion: { season: 1, clubId: opponentId } };
+    const html = matchDayScreen(data, clubId, '<nav></nav>');
+    expect(html).toContain('Kupadan elendin; kupa diğer takımlarla devam ediyor.');
+    expect(html).toContain('Şampiyon:');
   });
 });

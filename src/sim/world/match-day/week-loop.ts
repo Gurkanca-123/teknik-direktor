@@ -35,6 +35,8 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): Week
   if (requestedFixtureId && data.career?.results[requestedFixtureId]) {
     return { ok: false, ...matchDayError('MAC_OYNANMIS') };
   }
+  // All work, including rest weeks, is staged on an isolated snapshot. Errors never mutate the caller.
+  data = structuredClone(data);
   const currentWeek = data.career?.currentWeek ?? 0;
   const week = findNextMatchWeek(data, currentWeek);
   if (week === undefined) {
@@ -85,30 +87,29 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): Week
   } catch (error) {
     return errorResult(error);
   }
-  let next = staged.reduce((current, item) =>
-    applyMatchResult(current, item.fixture, item.output, item.fit), data);
+  // Cup state is applied first; league results then own player form/condition when both occur this week.
+  // League and cup matches share calendar weeks only when their generated calendar says so.
+  let next: MatchDayWorld;
   try {
-    next = playCupRound(next, cupFixtures, cupRound ?? 0, week, userClubId);
+    const leaguePlayerIds = new Set(staged.flatMap((item) =>
+      item.output.fatigue.map((entry) => entry.playerId)));
+    next = playCupRound(data, cupFixtures, cupRound ?? 0, week, userClubId, leaguePlayerIds);
+    next = staged.reduce((current, item) =>
+      applyMatchResult(current, item.fixture, item.output, item.fit), next);
   } catch (error) {
     return errorResult(error);
   }
   const playedPlayerIds = new Set(staged.flatMap((item) => item.output.fatigue.map((entry) => entry.playerId)));
-  const cupResultIds = new Set((next.career?.cupResults ?? []).map((item) => item.id));
-  const priorCupResultIds = new Set((data.career?.cupResults ?? []).map((item) => item.id));
   for (const fixture of cupFixtures) {
-    if (cupResultIds.has(fixture.id) && !priorCupResultIds.has(fixture.id)) {
-      const home = buildMatchTeam(data, fixture.homeClubId, fixture.homeClubId === userClubId);
-      const away = buildMatchTeam(data, fixture.awayClubId, fixture.awayClubId === userClubId);
-      // Cup participants also appear in the league week; their played condition is already applied.
-      for (const player of [...home.lineup.map((item) => item.player),
-        ...away.lineup.map((item) => item.player)]) {
-        playedPlayerIds.add(player.id);
-      }
-    }
+    const home = buildMatchTeam(data, fixture.homeClubId, fixture.homeClubId === userClubId);
+    const away = buildMatchTeam(data, fixture.awayClubId, fixture.awayClubId === userClubId);
+    for (const player of [...home.lineup.map((item) => item.player),
+      ...away.lineup.map((item) => item.player)]) playedPlayerIds.add(player.id);
   }
   next = { ...next, players: next.players.map((player) =>
     playedPlayerIds.has(player.id) ? player : advanceRestWeek(player)) };
-  next = { ...next, career: { ...next.career!, currentWeek: week } };
+  const { rolloverAppliedForSeason: _rolloverMarker, ...activeCareer } = next.career!;
+  next = { ...next, career: { ...activeCareer, currentWeek: week } };
   if (findNextMatchWeek(next, week) !== undefined) {
     return { ok: true, data: next, fixtureId: userFixture?.id ?? '' };
   }
@@ -156,6 +157,7 @@ function playCupRound(
   round: number,
   week: number,
   userClubId: string,
+  leaguePlayerIds: ReadonlySet<string>,
 ): MatchDayWorld {
   if (!fixtures.length) return data;
   const alreadyPlayed = fixtures.some((fixture) =>
@@ -178,7 +180,8 @@ function playCupRound(
     results.push(tie);
     const fit: [number, number] = [calculateTacticalFit(home.lineup, home.tactic),
       calculateTacticalFit(away.lineup, away.tactic)];
-    next = applyMatchResult(next, fixture, output, fit, false);
+    // If a player also appears in this week's league output, league condition/form is applied once later.
+    next = applyMatchResult(next, fixture, output, fit, false, leaguePlayerIds);
   }
   const career = next.career!;
   const cupResults = [...(career.cupResults ?? []), ...results];

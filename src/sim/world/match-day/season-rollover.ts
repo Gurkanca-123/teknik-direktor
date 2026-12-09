@@ -10,14 +10,15 @@ export type RolloverResult =
 
 export function rollOverSeason(data: MatchDayWorld): RolloverResult {
   const career = data.career!;
+  if (career.rolloverAppliedForSeason === career.season) return { ok: true, data };
   const topLeague = data.world.leagues.find((league) => league.tier === 1);
   const secondLeague = data.world.leagues.find((league) => league.tier === 2);
   if (!topLeague || !secondLeague) {
     return { ok: false, code: 'LIG_YAPISI_GECERSIZ', message: MATCH_DAY_ERRORS.LIG_YAPISI_GECERSIZ! };
   }
-  const getResults = (clubIds: string[]) => Object.values(career.results).filter(
-    (item): item is StoredResult => typeof item === 'object' && item !== null
-      && clubIds.includes((item as StoredResult).homeClubId),
+  const getResults = (clubIds: string[]): StoredResult[] => Object.entries(career.results).flatMap(
+    ([id, item]) => typeof item === 'object' && item !== null && id.includes(`:${career.season}:`)
+      && clubIds.includes((item as StoredResult).homeClubId) ? [item as StoredResult] : [],
   );
   const topTable = calculateStandings(topLeague.clubIds, getResults(topLeague.clubIds));
   const secondTable = calculateStandings(secondLeague.clubIds, getResults(secondLeague.clubIds));
@@ -57,6 +58,7 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
       fixtureStatus,
       career: {
         season,
+        rolloverAppliedForSeason: season,
         currentWeek: 0,
         results: {},
         archive: career.archive,

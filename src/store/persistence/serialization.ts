@@ -1,6 +1,6 @@
 import type { World } from '../../data/generators/world';
 import type { Player } from '../../data/generators/player';
-import { WORLD_CONFIG, type WorldConfig } from '../../shared/constants';
+import { MATCH_ARCHIVE_LIMIT, WORLD_CONFIG, type WorldConfig } from '../../shared/constants';
 import type { SquadSelection } from '../../sim/world/squad';
 import { formations } from '../../sim/world/squad/formations';
 import { isLocalPlayer } from '../../shared/nationality';
@@ -9,7 +9,6 @@ import { createDefaultTacticPackage, validateTacticPackage } from '../../sim/wor
 import type { CupFixture, CupTieResult } from '../../sim/world/competitions/cup';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import { validatePlayer } from './player-validation';
-
 export interface PersistedWorld {
   world: World;
   players: Player[];
@@ -19,7 +18,8 @@ export interface PersistedWorld {
   career?: { season: number; currentWeek: number; results: Record<string, unknown>; archive: unknown[];
     userClubId?: string; seasonMessage?: string; cupFixtures?: CupFixture[]; cupByes?: string[];
     cupResults?: CupTieResult[]; cupChampion?: { season: number; clubId: string };
-    cupChampions?: Array<{ season: number; clubId: string }> };
+    cupChampions?: Array<{ season: number; clubId: string }>;
+    rolloverAppliedForSeason?: number };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -49,6 +49,7 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
     cupByes: baseCareer.cupByes ?? initialCupByes(clubIds, data.world.seed, baseCareer.season),
     cupResults: baseCareer.cupResults ?? [],
     cupChampions: baseCareer.cupChampions ?? (baseCareer.cupChampion ? [baseCareer.cupChampion] : []),
+    archive: baseCareer.archive.slice(-MATCH_ARCHIVE_LIMIT),
   };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(
     Object.values(data.fixtures).flatMap((weeks) => (weeks as unknown[][]).flatMap((week) =>
@@ -247,6 +248,24 @@ function validatePayload(raw: unknown, config: WorldConfig): asserts raw is Pers
       && (typeof raw.career.userClubId !== 'string' || !clubIds.has(raw.career.userClubId)))
     || (raw.career.seasonMessage !== undefined && typeof raw.career.seasonMessage !== 'string'))) {
     throw new Error('Kariyer sezon durumu geçersiz.');
+  }
+  if (isRecord(raw.career)) {
+    const fixtures = Array.isArray(raw.career.cupFixtures) ? raw.career.cupFixtures : [];
+    const results = Array.isArray(raw.career.cupResults) ? raw.career.cupResults : [];
+    const fixtureIds = fixtures.map((item) => (item as unknown as { id: unknown }).id);
+    const resultIds = results.map((item) => (item as unknown as { id: unknown }).id);
+    if (new Set(fixtureIds).size !== fixtureIds.length || new Set(resultIds).size !== resultIds.length
+      || fixtureIds.some((id) => resultIds.includes(id))) {
+      throw new Error('Kupa fikstür ve sonuç kimlikleri benzersiz olmalı.');
+    }
+    const champions = Array.isArray(raw.career.cupChampions) ? raw.career.cupChampions : [];
+    const championSeasons = champions.map((item) => (item as Record<string, unknown>).season);
+    if (championSeasons.some((season, index) => index > 0
+      && Number(season) <= Number(championSeasons[index - 1]))) {
+      throw new Error('Kupa şampiyon geçmişi sezon sırasına uymalı.');
+    }
+    if (raw.career.rolloverAppliedForSeason !== undefined
+      && !integer(raw.career.rolloverAppliedForSeason, 1)) throw new Error('Sezon geçiş işareti geçersiz.');
   }
   if (raw.fixtureStatus !== undefined && !isRecord(raw.fixtureStatus)) {
     throw new Error('Fikstür durumları geçersiz.');

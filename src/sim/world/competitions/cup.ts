@@ -100,13 +100,14 @@ export function decideCupTie(
     if (random.next() < 0.76) home += 1;
     if (random.next() < 0.76) away += 1;
   }
-  for (let kick = 0; home === away && kick < 20; kick += 1) {
+  for (let kick = 0; home === away && kick < 100; kick += 1) {
     const homeScored = random.next() < 0.76;
     const awayScored = random.next() < 0.76;
     if (homeScored) home += 1;
     if (awayScored) away += 1;
     if (homeScored !== awayScored) break;
   }
+  // 100 sudden-death rounds should be practically unreachable; this seeded fallback stays deterministic.
   const winnerClubId = home === away
     ? (random.next() < 0.5 ? fixture.homeClubId : fixture.awayClubId)
     : home > away ? fixture.homeClubId : fixture.awayClubId;

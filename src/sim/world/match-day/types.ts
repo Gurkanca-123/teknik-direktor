@@ -49,5 +49,6 @@ export interface MatchDayWorld {
     cupResults?: CupTieResult[];
     cupChampion?: { season: number; clubId: string };
     cupChampions?: Array<{ season: number; clubId: string }>;
+    rolloverAppliedForSeason?: number;
   };
 }
