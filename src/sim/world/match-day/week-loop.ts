@@ -11,6 +11,7 @@ import { cupRoundForWeek, decideCupTie, initialCupByes, initialCupRound, nextCup
 import { Random } from '../../../shared/random';
 import { generateCalendar } from '../calendar';
 import { advanceRestWeek } from '../squad/condition';
+import { isWindowOpen, tickTransferMarket } from '../transfer';
 
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
@@ -112,7 +113,10 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
   next = { ...next, players: next.players.map((player) =>
     playedPlayerIds.has(player.id) ? player : advanceRestWeek(player)) };
   const { rolloverAppliedForSeason: _rolloverMarker, ...activeCareer } = next.career!;
-  next = { ...next, career: { ...activeCareer, currentWeek: week } };
+  next = { ...next, career: { ...activeCareer, currentWeek: week, calendarWeek: week } };
+  for (let transferWeek = currentWeek + 1; transferWeek <= week; transferWeek += 1) {
+    if (isWindowOpen(transferWeek)) next = tickTransferMarket(next, transferWeek) as MatchDayWorld;
+  }
   if (findNextMatchWeek(next, week) !== undefined) {
     return { ok: true, data: next, fixtureId: userFixture?.id ?? '' };
   }

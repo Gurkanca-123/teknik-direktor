@@ -106,7 +106,7 @@ export function playerCardScreen(player: Player, nav = ''): string {
   const footNames = { left: 'Sol', right: 'Sağ', both: 'İki' };
   const contract = card.contract
     ? `Haftalık maaş: ${card.contract.wageWeekly.toLocaleString('tr-TR')} `
-      + `· Bitiş sezonu: ${card.contract.expiresSeason}`
+      + `· Bitiş: ${card.contract.until.season}. sezon, ${card.contract.until.week}. hafta`
     : 'Sözleşmesi yok';
   const injury = card.injuryStatus === 'none' ? 'Sakatlık yok' : 'Sakatlık durumu mevcut';
   return `<article class="player-card"><header><div><p class="eyebrow">OYUNCU KARTI</p>`

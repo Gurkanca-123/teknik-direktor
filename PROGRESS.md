@@ -128,3 +128,19 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - Doğrulama (koordinatör, 10 Ara 2026): 195 test geçti, `tsc` + `build` temiz, `ui:check` ve `e2e` (Chromium, 360×800 ve 1366×768; canlı maç → 8× → devre arasında taktik + değişiklik → sonuca atla → Neden → tablo) geçti.
 - Ekran görüntüleri: `screenshots-out/{canli-mac,devre-arasi}-{360x800,1366x768}.png`.
 - **Madde 1 (canlı maç izleme) tamamlandı.** Açık: gerçek telefonda çizim fps ölçümü yapılmadı; canlı izleme yalnız lig maçlarında (kupa maçları hızlı yolla oynanır).
+
+## MUH-10 — M2-a + M2-b (transfer pazarı veri/sim)
+
+- [x] Kayıt şeması v8: piyasa değeri, haftalı sözleşme bitişi, kiralık kaydı ve kariyer teklif/geçmiş/pazarlık/tick alanları; v1–v7 göç zinciri ve dışa aktarma göçü deterministik, girdi değiştirmeden çalışır.
+- [x] Transfer değerleme, pencere, AI hedef/teklif kararları, iki karşı teklif turu, tescil ve sezon sonu kiralık dönüşü saf/deterministik modüllere ayrıldı.
+- [x] AI haftalık adımı yalnız pencere haftalarında ve idempotent; 24 aday, 8 teklif, 4 AI–AI tescil ve 2 kullanıcı teklifi üst sınırları uygulanır. Günlük ve hızlı maç haftası ilerlemesine bağlandı; maç haftasının simülasyonu transfer adımından önce tamamlanır.
+- [x] Migration ve transfer pazarı testleri eklendi; `npx tsc --noEmit` temiz, izin verilen hedefli motor testleri 10/10 geçti.
+
+## MUH-10 — M2-c (store komutları ve projeksiyonlar)
+
+- [x] Beş regresyon kök nedeni düzeltildi: export göçünde oyuncu `TypedArray` alanları diziye çevriliyor; transfer sonrası kaynak/hedef kadrolar otomatik yeniden seçiliyor; kiralık dönüşü aynı seçimi iki kulüpte yeniliyor. Tescil test verisi, 20 kişilik alt sınırı ihlal etmeyen kulüp seçiyor.
+- [x] Kayıt şeması v9: ilanlar ve tamamlanmış transfer `commandId` kimlikleri eklendi; v8→v9 ve v1–v7→v9 göçleri doğrulanıyor.
+- [x] `makeOffer`, `respondToOffer`, `counterOffer`, `listPlayer`, `loanOut`, `loanIn`, `cancel`: pencere, canlı maç, bütçe, kadro ve durum kontrolleri; atomik/idempotent sonuçlar ve Türkçe hata kodları.
+- [x] Pazar, gelen teklif, açık pazarlık, ilan ve kullanıcı bütçesi projeksiyonları; yalnız görünür alanlar döner.
+- Hedefli doğrulama: 5 dosyada 28 test geçti (`transfer-market`, kupa/sezon döngüsü, migration, yeni store komutları); `npx tsc --noEmit` temiz.
+- **Açık:** M2-d transfer ekranı ve M2-e UI/E2E/performance doğrulaması. Chromium betikleri bu pakette değiştirilmedi veya çalıştırılmadı.

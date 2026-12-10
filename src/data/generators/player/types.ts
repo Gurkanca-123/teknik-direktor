@@ -15,5 +15,7 @@ export interface Player {
   heightCm: number; weightKg: number|null; reputation: number; potentialKnowledge: number;
   fitness: number; condition: number; sharpness: number; morale: number; formHistory: Int8Array;
   injuryStatus: 'none'|'rehab'|'injured'; injuryDaysRemaining: number; suspendedMatches?: number; clubId: string|null; contractId: string|null;
-  contract: { wageWeekly: number; expiresSeason: number }|null;
+  marketValue: number;
+  contract: { until: { season: number; week: number }; wageWeekly: number }|null;
+  loan: { fromClubId: string; untilWeek: number }|null;
 }

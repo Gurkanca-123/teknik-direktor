@@ -232,6 +232,26 @@ Yerli tanımı tek `isLocalPlayer` kuralıdır: oyuncunun birincil veya ikincil 
 | `retiredDay` | WorldDay/null | dünya günü | Emeklilik kaydı; aktif oyuncuda null. |
 | `generationId` | uint16 | 0–65535 | Nesil kohortu; yeni üretim dalgası takibi. |
 
+### 9.2.1 Şema v8–v9 transfer alanları
+
+Kayıt şeması v8'de oyuncu ve kariyer transfer alanları eklenmiştir. v7→v8 göçü eski sözleşme ücretini korur, `expiresSeason` değerini 46. haftaya taşır; piyasa değerini yalnız görünür nitelik, mevki uyumu, kulüp/lig düzeyi ve diğer açık oyuncu verilerinden deterministik biçimde üretir. Göç girdiyi değiştirmez. `CA`, `PA` ve `hiddenTraits` değerleri değerleme, teklif metni ve kullanıcıya yönelik raporlara girmez.
+
+| Alan | Tip | Aralık | Açıklama |
+|---|---|---:|---|
+| `marketValue` | MoneyMinor | 0–9×10^15 | Görünür verilerden hesaplanan yaklaşık piyasa değeri. |
+| `contract` | object/null | — | Aktif sözleşme: `wageWeekly` ve `until: { season, week }`; sözleşmesiz oyuncuda null. |
+| `contract.until.season` | uint16 | ≥1 | Sözleşmenin sona erdiği sezon. |
+| `contract.until.week` | uint8 | 1–46 | Sezon içindeki son sözleşme haftası. |
+| `loan` | object/null | — | Kiralık oyuncuda `fromClubId` (asıl kulüp) ve `untilWeek`; aksi durumda null. |
+| `career.transferOffers` | TransferOffer[] | ≤10.000 | Taraf, oyuncu, kalıcı/kiralık türü, ücret/maaş, pencere, tur ve durum. |
+| `career.transferHistory` | TransferHistoryEntry[] | ≤100.000 | Tamamlanan transfer ve kiralama hareketleri. |
+| `career.negotiations` | Negotiation[] | ≤10.000 | Son teklif, karşı teklif, tur sayısı ve durum; karşı teklif en çok iki tur. |
+| `career.lastTransferTickWeek` | int8 | −1–46 | Pazar AI adımının aynı takvim haftasında yinelenmesini engeller. |
+| `career.transferListings` | TransferListing[] | ≤10.000 | Kullanıcı kulübündeki satış/kiralama ilanları; durum ve tür. |
+| `career.transferCommandIds` | string[] | ≤100.000 | Tamamlanmış komutların tekrar çalışmasını engelleyen kimlikler. |
+
+v1–v7 kayıtları v8'e, ardından v9'a; v8 kayıtları v9'a yükseltilir. Dışa aktarma göçü aynı zinciri uygular. Bütçeler korunur.
+
 ### 9.3 Oyuncu özellik kümeleri (özet)
 
 Tek kaynak `docs/SOZLUK_ARAYUZ.md` A bölümüdür; bu belge yalnız saklama dizinini sabitler (§9.4). Görünen Türkçe adlar yerelleştirme tablosundadır; kayıtta yalnız dizin/anahtar bulunur.
@@ -609,7 +629,7 @@ Tarayıcı kaydı IndexedDB `teknik-direktor` veritabanında `slots` nesne depos
 
 Dosya dışa aktarımı `TEKNIK-DIREKTOR-SAVE` başlığı, şema ve simülasyon sürümü, payload sağlama toplamı ve dünya hash'i taşır. İçe aktarım bütün başlık/sürüm/hash alanlarını doğrular ve tutarsız ya da bozuk veriyi reddeder. Hash, JSON sırası sabitlenmiş kayıt üzerinde hesaplanır.
 
-Kayıt şeması v7'de `career.liveMatch` alanı bulunur. Alan `null` ya da `{ fixtureId, seed, inputId, input, userSide, commands, playedMinute }` biçimindedir. `input`, maç başında kullanılan motor girdisinin değişmez snapshot'ıdır; `inputId` bu girdinin deterministik kimliğidir. Komut günlüğü ve oynatma dakikası yüklemede hızlı oturumu yeniden kurmak için kullanılır; saha kareleri ve duvar saati kaydedilmez. v6 ve daha eski kayıtlar göçte `liveMatch: null` alır.
+Kayıt şeması v8'den itibaren `career.liveMatch` alanı bulunur. Alan `null` ya da `{ fixtureId, seed, inputId, input, userSide, commands, playedMinute }` biçimindedir. `input`, maç başında kullanılan motor girdisinin değişmez snapshot'ıdır; `inputId` bu girdinin deterministik kimliğidir. Komut günlüğü ve oynatma dakikası yüklemede hızlı oturumu yeniden kurmak için kullanılır; saha kareleri ve duvar saati kaydedilmez. v1–v7 kayıtları canlı maç durumu yoksa göçte `liveMatch: null` alır. Transfer alanları için §9.2.1'e bakın.
 
 ### 19.1 Kadro seçimi (şema v2)
 

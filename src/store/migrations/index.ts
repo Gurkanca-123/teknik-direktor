@@ -6,12 +6,91 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 
 type LegacyPayload = Record<string, unknown> & {
-  world?: { leagues?: Array<{ id: string; clubIds: string[] }> };
+  players?: Array<Record<string, unknown>>;
+  world?: { leagues?: Array<{ id: string; tier?: number; clubIds: string[] }> };
   fixtures?: Record<string, unknown[][]>;
   career?: { season?: number; results?: Record<string, unknown>; archive?: unknown[];
-    cupFixtures?: unknown[]; cupByes?: string[]; cupResults?: unknown[]; cupChampions?: unknown[] };
+    cupFixtures?: unknown[]; cupByes?: string[]; cupResults?: unknown[]; cupChampions?: unknown[];
+    [key: string]: unknown };
   fixtureStatus?: Record<string, unknown>;
 };
+
+function migrateTransferFields(payload: LegacyPayload): LegacyPayload {
+  const season = Number(payload.career?.season ?? 1);
+  const seed = String((payload.world as { seed?: unknown } | undefined)?.seed ?? 'legacy');
+  const leagues = payload.world?.leagues ?? [];
+  const clubs = ((payload.world as { clubs?: Array<Record<string, unknown>> } | undefined)?.clubs ?? []);
+  const clubById = new Map(clubs.map((club) => [String(club.id), club]));
+  const tierByClub = new Map<string, number>();
+  for (const league of leagues) for (const clubId of league.clubIds) {
+    tierByClub.set(clubId, Number(league.tier ?? 2));
+  }
+  const players = (payload.players ?? []).map((player) => {
+    const attrs = Array.isArray(player.attributes) ? player.attributes
+      : player.attributes instanceof Uint8Array ? Array.from(player.attributes) : [];
+    const positionRatings = player.positions && typeof player.positions === 'object'
+      ? player.positions as Record<string, unknown> : {};
+    const bestPosition = Object.entries(positionRatings).sort(([left, leftRating], [right, rightRating]) =>
+      Number(rightRating) - Number(leftRating) || left.localeCompare(right))[0]?.[0] ?? 'MC';
+    const attributeGroups: Record<string, number[]> = {
+      GK: [40, 41, 42, 43, 44, 45, 46, 47, 48],
+      DC: [10, 11, 12, 13, 22, 23, 34, 37, 25, 21],
+      DL: [10, 11, 22, 31, 32, 36, 7, 24, 33, 21],
+      DR: [10, 11, 22, 31, 32, 36, 7, 24, 33, 21],
+      DM: [10, 11, 22, 0, 8, 24, 36, 17, 26, 21],
+      MC: [0, 1, 18, 17, 24, 36, 9, 26, 19, 29],
+      ML: [2, 7, 31, 32, 1, 20, 9, 36, 0, 33],
+      MR: [2, 7, 31, 32, 1, 20, 9, 36, 0, 33],
+      AMC: [1, 0, 18, 2, 9, 29, 20, 5, 19, 17],
+      ST: [5, 4, 20, 1, 19, 31, 32, 13, 21, 34],
+    };
+    const keys = attributeGroups[bestPosition] ?? attributeGroups.MC!;
+    const visible = keys.reduce((sum, index) => sum + (Number(attrs[index]) || 1), 0)
+      / keys.length;
+    const club = player.clubId ? clubById.get(String(player.clubId)) : undefined;
+    const reputation = Number(club?.reputation ?? 25);
+    const tier = tierByClub.get(String(player.clubId)) ?? 2;
+    const age = Math.floor(40 - Number(player.birthDay ?? 0) / 52);
+    const ageFactor = age < 21 ? 1.12 : age <= 27 ? 1.08 : age <= 30 ? 0.94 : age <= 33 ? 0.76 : 0.56;
+    const history = Array.isArray(player.formHistory) ? player.formHistory
+      : player.formHistory instanceof Int8Array ? Array.from(player.formHistory) : [];
+    const averageForm = history.length
+      ? history.reduce((sum, value) => sum + Number(value), 0) / history.length : 0;
+    const formFactor = Math.max(0.9, Math.min(1.1, 1 + averageForm / 1_000));
+    const potential = Number(player.potentialKnowledge ?? 0);
+    const potentialFactor = potential >= 75 ? 1.15 : potential >= 50 ? 1.08 : potential >= 25 ? 1 : 0.94;
+    const oldContract = player.contract as Record<string, unknown> | null | undefined;
+    const expiresSeason = Number(oldContract?.expiresSeason ?? season + 1);
+    const remaining = Math.max(0, (expiresSeason - season) * 46 + 46);
+    const contractFactor = oldContract ? Math.max(0.65, Math.min(1.12, 0.65 + remaining / (46 * 5))) : 0.82;
+    const variance = 0.98 + (Number.parseInt(checksum(`${seed}:${String(player.id)}`), 16) % 401) / 10_000;
+    const value = Math.max(1_000, Math.round(visible * visible * (220 + reputation * 4)
+      * (tier === 1 ? 1.15 : 0.9) * ageFactor * potentialFactor * formFactor * contractFactor * variance));
+    const contract = oldContract ? {
+      wageWeekly: Number(oldContract.wageWeekly) || 0,
+      until: { season: Number(oldContract.expiresSeason) || season + 1, week: 46 },
+    } : null;
+    return { ...player,
+      attributes: ArrayBuffer.isView(player.attributes)
+        ? Array.from(player.attributes as unknown as ArrayLike<number>) : player.attributes,
+      hiddenTraits: ArrayBuffer.isView(player.hiddenTraits)
+        ? Array.from(player.hiddenTraits as unknown as ArrayLike<number>) : player.hiddenTraits,
+      potentialRange: ArrayBuffer.isView(player.potentialRange)
+        ? Array.from(player.potentialRange as unknown as ArrayLike<number>) : player.potentialRange,
+      formHistory: ArrayBuffer.isView(player.formHistory)
+        ? Array.from(player.formHistory as unknown as ArrayLike<number>) : player.formHistory,
+      marketValue: value, contract, loan: null };
+  });
+  const career = payload.career ? { ...payload.career,
+    transferOffers: [], transferHistory: [], negotiations: [], lastTransferTickWeek: -1,
+  } : payload.career;
+  return { ...payload, players, ...(career ? { career } : {}) };
+}
+
+function migrateTransferCommands(payload: LegacyPayload): LegacyPayload {
+  if (!payload.career) return payload;
+  return { ...payload, career: { ...payload.career, transferListings: [], transferCommandIds: [] } };
+}
 
 function migrateFixtureIds(payload: LegacyPayload): LegacyPayload {
   if (!payload.fixtures || !payload.world?.leagues) return payload;
@@ -97,7 +176,9 @@ function migrateCupFields(payload: LegacyPayload): LegacyPayload {
   } };
 }
 export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
-  if (!Number.isInteger(record.schemaVersion) || record.schemaVersion < 1) throw new Error('Kayıt şema sürümü geçersiz.');
+  if (!Number.isInteger(record.schemaVersion) || record.schemaVersion < 1) {
+    throw new Error('Kayıt şema sürümü geçersiz.');
+  }
   if (record.schemaVersion > SCHEMA_VERSION) throw new Error('Kayıt bu sürümden daha yeni.');
   let current = record;
   while (current.schemaVersion < SCHEMA_VERSION) {
@@ -117,7 +198,9 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
       if (!Array.isArray(world?.clubs)) throw new Error('Şema 2 kulüp listesi geçersiz.');
       const migrated = {
         ...legacy,
-        tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)])),
+        tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map(
+          (club) => [club.id, createDefaultTacticPackage(club.id)],
+        )),
         career: legacy.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] },
         fixtureStatus: legacy.fixtureStatus,
       };
@@ -145,19 +228,34 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
         results: {}, archive: [] }), liveMatch: null } };
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 7, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 7) {
+      const migrated = migrateTransferFields(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 8, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 8) {
+      const migrated = migrateTransferCommands(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 9, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
 }
 
-export function migrateExportPayload(payload: unknown, fromVersion: number): { payload: unknown; schemaVersion: number } {
-  if (fromVersion > SCHEMA_VERSION || fromVersion < 1 || !Number.isInteger(fromVersion)) throw new Error('Dosya şema sürümü desteklenmiyor.');
+export function migrateExportPayload(
+  payload: unknown,
+  fromVersion: number,
+): { payload: unknown; schemaVersion: number } {
+  if (fromVersion > SCHEMA_VERSION || fromVersion < 1 || !Number.isInteger(fromVersion)) {
+    throw new Error('Dosya şema sürümü desteklenmiyor.');
+  }
   let version = fromVersion;
   let current = payload;
   while (version < SCHEMA_VERSION) {
     if (!current || typeof current !== 'object') throw new Error('Kayıt verisi geçersiz.');
     if (version === 1) {
-      if (!Array.isArray((current as { players?: unknown }).players)) throw new Error('Şema 1 oyuncu listesi geçersiz.');
+      if (!Array.isArray((current as { players?: unknown }).players)) {
+        throw new Error('Şema 1 oyuncu listesi geçersiz.');
+      }
       const legacy = current as { players: Array<Record<string, unknown>> };
       current = { ...legacy, players: legacy.players.map((player) => {
         const nation = countries.find((country) => country.cultureId === player.cultureId);
@@ -170,7 +268,9 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
       const world = legacy.world as { clubs?: Array<{ id: string }> } | undefined;
       if (!Array.isArray(world?.clubs)) throw new Error('Şema 2 kulüp listesi geçersiz.');
       current = { ...legacy,
-        tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map((club) => [club.id, createDefaultTacticPackage(club.id)])),
+        tacticalPackages: legacy.tacticalPackages ?? Object.fromEntries(world.clubs.map(
+          (club) => [club.id, createDefaultTacticPackage(club.id)],
+        )),
         career: legacy.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] },
         fixtureStatus: legacy.fixtureStatus,
       };
@@ -193,6 +293,12 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
       current = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
         results: {}, archive: [] }), liveMatch: null } };
       version = 7;
+    } else if (version === 7) {
+      current = migrateTransferFields(current as LegacyPayload);
+      version = 8;
+    } else if (version === 8) {
+      current = migrateTransferCommands(current as LegacyPayload);
+      version = 9;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

@@ -3,6 +3,7 @@ import { generateLeagueFixtures } from '../competitions/league';
 import type { MatchDayWorld, StoredResult } from './types';
 import { MATCH_DAY_ERRORS } from './errors';
 import { initialCupByes, initialCupRound } from '../competitions/cup';
+import { returnSeasonLoans } from '../transfer';
 
 export type RolloverResult =
   | { ok: true; data: MatchDayWorld }
@@ -46,6 +47,9 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
     ...club,
     leagueId: leagues.find((league) => league.clubIds.includes(club.id))?.id ?? club.leagueId,
   }));
+  const returned = returnSeasonLoans({ ...data, world: { ...data.world,
+    leagues: leagues as typeof data.world.leagues, clubs },
+    career: { ...career, calendarWeek: 0 } }, career.season);
   const name = (id: string) => clubs.find((club) => club.id === id)?.name ?? 'Kulüp';
   const promotedNames = promoted.topTier.slice(0, 2).map(name).join(', ');
   const relegatedNames = promoted.secondTier.slice(-2).map(name).join(', ');
@@ -54,6 +58,8 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
     data: {
       ...data,
       world: { ...data.world, leagues: leagues as typeof data.world.leagues, clubs },
+      players: returned.players,
+      ...(returned.squadSelections ? { squadSelections: returned.squadSelections } : {}),
       fixtures,
       fixtureStatus,
       career: {
@@ -62,6 +68,12 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
         currentWeek: 0,
         results: {},
         archive: career.archive,
+        transferOffers: career.transferOffers ?? [],
+        transferHistory: returned.career?.transferHistory ?? career.transferHistory ?? [],
+        negotiations: career.negotiations ?? [],
+        transferListings: career.transferListings ?? [],
+        transferCommandIds: career.transferCommandIds ?? [],
+        lastTransferTickWeek: -1,
         cupFixtures: initialCupRound(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
         cupByes: initialCupByes(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
         cupResults: [],

@@ -7,6 +7,7 @@ import type { TacticPackage } from '../../sim/world/squad/tactics';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import type { CupFixture, CupTieResult } from '../../sim/world/competitions/cup';
 import type { LiveMatchState } from '../../sim/world/match-day/live';
+import type { Negotiation, TransferHistoryEntry, TransferListing, TransferOffer } from '../../sim/world/transfer';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 export interface PersistedWorld {
   world: World;
@@ -19,7 +20,10 @@ export interface PersistedWorld {
     userClubId?: string; seasonMessage?: string; cupFixtures?: CupFixture[]; cupByes?: string[];
     cupResults?: CupTieResult[]; cupChampion?: { season: number; clubId: string };
     cupChampions?: Array<{ season: number; clubId: string }>;
-    rolloverAppliedForSeason?: number; liveMatch?: LiveMatchState | null };
+    rolloverAppliedForSeason?: number; liveMatch?: LiveMatchState | null;
+    transferOffers?: TransferOffer[]; transferHistory?: TransferHistoryEntry[];
+    negotiations?: Negotiation[]; lastTransferTickWeek?: number;
+    transferListings?: TransferListing[]; transferCommandIds?: string[] };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -51,6 +55,12 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
     cupResults: baseCareer.cupResults ?? [],
     cupChampions: baseCareer.cupChampions ?? (baseCareer.cupChampion ? [baseCareer.cupChampion] : []),
     liveMatch: baseCareer.liveMatch ?? null,
+    transferOffers: baseCareer.transferOffers ?? [],
+    transferHistory: baseCareer.transferHistory ?? [],
+    negotiations: baseCareer.negotiations ?? [],
+    lastTransferTickWeek: baseCareer.lastTransferTickWeek ?? -1,
+    transferListings: baseCareer.transferListings ?? [],
+    transferCommandIds: baseCareer.transferCommandIds ?? [],
     archive: baseCareer.archive.slice(-MATCH_ARCHIVE_LIMIT),
   };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(

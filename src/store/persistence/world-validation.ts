@@ -5,6 +5,7 @@ import { isLocalPlayer } from '../../shared/nationality';
 import { validateTacticPackage } from '../../sim/world/squad/tactics';
 import { liveInputIdentity } from '../../sim/world/match-day/live';
 import { validatePlayer } from './player-validation';
+import { validateTransferState } from './transfer-validation';
 import type { PersistedWorld } from './serialization';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -253,6 +254,9 @@ export function validatePayload(raw: unknown, config: WorldConfig): asserts raw 
   const seenPlayers = new Set<string>();
   for (const player of raw.players) {
     validatePlayer(player, seenPlayers, clubIds);
+  }
+  if (isRecord(raw.career) && !validateTransferState(raw.career, clubIds, seenPlayers)) {
+    throw new Error('Transfer pazarı kariyer verisi geçersiz.');
   }
   const freeAgentCount = raw.players.filter((player) => isRecord(player) && player.clubId === null).length;
   if (freeAgentCount !== config.freeAgentCount) throw new Error('Serbest oyuncu havuzu boyutu geçersiz.');

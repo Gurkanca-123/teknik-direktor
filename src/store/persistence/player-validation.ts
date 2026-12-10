@@ -70,9 +70,16 @@ function validateStatus(player: Record<string, unknown>, clubIds: Set<string>): 
   if (player.contractId !== null && typeof player.contractId !== 'string') {
     throw new Error('Oyuncu sözleşmesi geçersiz.');
   }
+  if (!integer(player.marketValue, 0, 9_000_000_000_000_000)) throw new Error('Oyuncu piyasa değeri geçersiz.');
   if (player.contract !== null && (!isRecord(player.contract)
-    || !number(player.contract.wageWeekly) || !integer(player.contract.expiresSeason))) {
+    || !number(player.contract.wageWeekly) || !isRecord(player.contract.until)
+    || !integer(player.contract.until.season, 1) || !integer(player.contract.until.week, 1, 46))) {
     throw new Error('Oyuncu sözleşme alanları geçersiz.');
+  }
+  if (player.loan !== null && (!isRecord(player.loan) || typeof player.loan.fromClubId !== 'string'
+    || !clubIds.has(player.loan.fromClubId) || player.loan.fromClubId === player.clubId
+    || player.clubId === null || !integer(player.loan.untilWeek, 1, 46))) {
+    throw new Error('Oyuncu kiralık bilgisi geçersiz.');
   }
 }
 
