@@ -57,7 +57,9 @@ try {
     };
     await click(page.locator('#start'));
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
-    await click(page.getByRole('button', { name: 'Kulübü seç ve devam et' }));
+    await assertNoHorizontalOverflow(page, 'Kulüp seçimi', viewport.width);
+    await click(page.locator('[data-club-pick]').first());
+    await click(page.getByRole('button', { name: 'Bu kulüple başla' }));
     await page.locator('.home-screen').waitFor();
     await page.locator('[data-next-match] .club-crest').first().waitFor();
     await assertNoHorizontalOverflow(page, 'Ana sayfa kartları', viewport.width);

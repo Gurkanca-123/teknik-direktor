@@ -6,7 +6,7 @@ import { managementSnapshot } from './management-view';
 import { contractWeeksLeft } from './contract-view';
 import { focusLabels } from './training';
 
-const compactMoney = (amount: number): string => {
+export const compactMoney = (amount: number): string => {
   const abs = Math.abs(amount);
   const sign = amount < 0 ? '−' : '';
   if (abs >= 1_000_000) {

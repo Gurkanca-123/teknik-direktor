@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { startCareer } from './lib/start.mjs';
+import { pickClub, startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { openScreen } from './lib/nav.mjs';
 import { mkdir } from 'node:fs/promises';
@@ -35,7 +35,7 @@ try {
       const page = await browser.newPage({ viewport });
       await page.goto('http://127.0.0.1:4174');
       await startCareer(page, 'stage3-ui');
-      await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+      await pickClub(page);
       if (viewport.width < 1000) await page.getByRole('button', { name: 'Menü' }).click();
       await openScreen(page, 'Kulüpler');
       await page.locator('.club-row').first().click();

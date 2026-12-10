@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { startCareer } from './lib/start.mjs';
+import { pickClub, startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { advanceDay, openScreen } from './lib/nav.mjs';
 import { mkdir } from 'node:fs/promises';
@@ -31,7 +31,7 @@ try {
       await page.goto('http://127.0.0.1:4174');
       await startCareer(page, 'stage4-ui');
       await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
-      await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+      await pickClub(page);
       await page.screenshot({
         path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });

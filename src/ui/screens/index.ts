@@ -6,6 +6,7 @@ import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cu
 import type { PersistedWorld } from '../../store/persistence';
 import { bindSaveActions } from './save-actions';
 import { hydrateTitleSlots } from './title-screen';
+import { clubCardInfo, clubConfirmMarkup } from './club-select';
 import { formations } from '../../sim/world/squad/formations';
 import { autoSelect, selectFormation } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
@@ -34,6 +35,7 @@ import './live-match.css';
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
   let selectedClub = '';
+  let pendingClub = '';
   let page = 'new';
   const history: string[] = [];
   let squadSort: { key: SquadSortKey; direction: SortDirection } | null = null;
@@ -86,9 +88,22 @@ export function renderApp(root: HTMLElement): void {
       page = 'club-select';
       render();
     });
-    root.querySelector('#confirm-club')?.addEventListener('click', () => {
-      if (!data) return;
-      selectedClub = root.querySelector<HTMLSelectElement>('#user-club')?.value ?? data.world.clubs[0]!.id;
+    root.querySelectorAll<HTMLButtonElement>('[data-club-pick]').forEach((card) => {
+      card.onclick = () => {
+        const club = data?.world.clubs.find((item) => item.id === card.dataset.clubPick);
+        const panel = root.querySelector<HTMLElement>('[data-club-confirm]');
+        if (!data || !club || !panel) return;
+        pendingClub = club.id;
+        root.querySelectorAll('[data-club-pick]').forEach((other) =>
+          other.setAttribute('aria-pressed', String(other === card)));
+        panel.innerHTML = clubConfirmMarkup(clubCardInfo(data, club));
+        panel.hidden = false;
+        panel.querySelector('#confirm-club')?.addEventListener('click', confirmClub);
+      };
+    });
+    const confirmClub = (): void => {
+      if (!data || !pendingClub) return;
+      selectedClub = pendingClub;
       data.career = { ...data.career!, userClubId: selectedClub };
       data = withManagedCareer(data, selectedClub);
       const roster = data.players.filter((player) => player.clubId === selectedClub);
@@ -98,7 +113,7 @@ export function renderApp(root: HTMLElement): void {
       currentLeague = data.world.clubs.find((club) => club.id === selectedClub)?.leagueId ?? data.world.leagues[0]!.id;
       page = 'home';
       render();
-    });
+    };
     if (data?.career?.userClubId && data.career.management?.status !== 'dismissed') {
       wrapInShell({ root, data, page, nav, history, setData: (next) => { data = next; },
         goTo: (target, remember = true) => {

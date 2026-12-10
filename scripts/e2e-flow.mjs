@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { startCareer } from './lib/start.mjs';
+import { pickClub, startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { advanceDay, openScreen } from './lib/nav.mjs';
 import { assertMatchDayStops } from './lib/matchday-flow.mjs';
@@ -49,14 +49,7 @@ async function runFlow(viewport) {
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto(previewUrl, { waitUntil: 'networkidle' });
     await startCareer(page, 'e2e-flow');
-    await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
-    const transferClub = await page.locator('#user-club option').evaluateAll((options) => {
-      const eligible = options.find((option) => Number(option.dataset.rosterSize) > 20
-        && Number(option.dataset.rosterSize) < 24);
-      return eligible?.value ?? options[0].value;
-    });
-    await page.getByLabel('Yöneteceğin kulüp').selectOption(transferClub);
-    await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
+    await pickClub(page, (size) => size > 20 && size < 24);
     await page.locator('.home-screen').waitFor();
     if (!await page.locator('[data-home-pulse] [data-chemistry]').count()) throw new Error('Takım kimyası çubuğu yok.');
     await exerciseQuickActions(page);

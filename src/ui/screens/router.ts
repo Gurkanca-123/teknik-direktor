@@ -3,6 +3,7 @@ import type { PersistedWorld } from '../../store/persistence';
 import type { SquadSelection } from '../../sim/world/squad';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { newCareerScreen } from './new-career';
+import { clubSelectScreen } from './club-select';
 import { standingsScreen } from './standings';
 import { clubsScreen } from './clubs';
 import { clubDetailScreen } from './club-detail';
@@ -50,11 +51,7 @@ export function renderScreen(state: ScreenRouterState): void {
   }
   if (page === 'new') root.innerHTML = newCareerScreen(randomSeed().toString());
   else if (data && page === 'club-select') {
-    root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
-      <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>
-        `<option value="${club.id}" data-roster-size="${data.players.filter((player) =>
-          player.clubId === club.id).length}">${club.name}</option>`).join('')}</select>
-      <button id="confirm-club" class="primary">Kulübü seç ve devam et</button></section>${slots}`;
+    root.innerHTML = clubSelectScreen(data);
   } else if (data && page === 'home') root.innerHTML = homeScreen(data);
   else if (data && page === 'table') {
     root.innerHTML = standingsScreen(data, state.currentLeague, slots);
