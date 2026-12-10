@@ -16,6 +16,7 @@ import { saveTactic } from '../../store/commands/tactics';
 import { startLiveMatch } from '../../store/commands/match-day';
 import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
 import { bindQuickPlay, wrapInShell } from './shell-actions';
+import { bindSettings } from './settings';
 import { bindLiveMatchActions } from './live-match-actions';
 import { bindTransferActions } from './transfer-actions';
 import { defaultTransferUiState } from './transfer-market';
@@ -228,6 +229,7 @@ export function renderApp(root: HTMLElement): void {
         alert(message);
       },
     });
+    bindSettings(root);
     bindQuickPlay(root, () => data, (next) => { data = next; },
       () => { if (page !== 'match-day') history.push(page); page = 'match-day'; render(); },
       (message) => alert(message));

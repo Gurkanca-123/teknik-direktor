@@ -251,3 +251,12 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   üst çubukta "Maç günü" düğmesi (`shell-actions.ts`). Testler: `tests/world/day-advance.test.ts` (6),
   `tests/ui/home.test.ts` maç günü senaryosu; E2E `scripts/lib/matchday-flow.mjs` (takvim maçsız ilerlemiyor),
   `advanceDay` yardımcı. Görüntü: `screenshots-out/mac-gunu-{360x800,1366x768}.png`.
+- [x] Adım 2 — ana sayfa hiyerarşisi + menü: en üstte 4 büyük karo (Sıradaki maç geri sayımı, Yönetim güveni,
+  Kasa + son hafta net, Sakat/cezalı) `home-kpis.ts`; birincil satır sıradaki maç + kısa yönetim kartı
+  ("Hedef: … · Kupa: …", güven, risk, sıra/son maç; uzun "Son etken…" metni kalktı); ikincil kartlar ayrı,
+  kompakt bölümde. Yeni ekranlar: Yönetim (`management-screen.ts`: hedef, güven kuralı, biten sözleşmeler,
+  bütçe) ve Ayarlar (`settings.ts`: kayıt yuvaları, gol sesi [varsayılan kapalı] / titreşim tercihleri,
+  `src/ui/preferences.ts`, localStorage). Alt menü: 5 sekme + "Menü" hepsi ikon + metin; "Daha" yerine
+  Kulüp (Transfer, Antrenman, Finans, Yönetim) / Rekabet / Oyun (Ayarlar) başlıklı ikonlu ızgara; masaüstü
+  yan menü ikonlu. Testler: `tests/ui/home-hierarchy.test.ts`, `tests/ui/shell.test.ts`; ui-check Yönetim/
+  Ayarlar taşma + menü etiketleri. Görüntü: `screenshots-out/{ana-sayfa,menu}-*.png`.

@@ -21,6 +21,8 @@ import type { TransferUiState } from './transfer-market';
 import type { SquadSortKey, SortDirection } from './squad-sort';
 import { financeScreen, type FinancePeriod } from './finance';
 import { gameOverScreen } from './game-over';
+import { managementScreen } from './management-screen';
+import { settingsScreen } from './settings';
 
 export interface ScreenRouterState {
   root: HTMLElement;
@@ -99,5 +101,9 @@ export function renderScreen(state: ScreenRouterState): void {
     root.innerHTML = trainingScreen(data, nav);
   } else if (data && page === 'finance') {
     root.innerHTML = financeScreen(data, state.financePeriod);
+  } else if (data && page === 'management') {
+    root.innerHTML = managementScreen(data);
+  } else if (data && page === 'settings') {
+    root.innerHTML = settingsScreen(data);
   } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
 }

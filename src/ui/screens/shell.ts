@@ -3,18 +3,67 @@ function icon(path: string): string {
     + `<path d="${path}" /></svg>`;
 }
 
-const destinations = [
-  ['home', 'Ana sayfa'], ['squad', 'Kadro'], ['lineup', 'İlk 11'],
-  ['tactics', 'Taktik'], ['match-day', 'Maç günü'], ['fixtures', 'Fikstür'],
-  ['table', 'Lig tablosu'], ['cup', 'Kupa'], ['clubs', 'Kulüpler'], ['transfer', 'Transfer'],
-  ['training', 'Antrenman'], ['finance', 'Finans'],
-] as const;
+/** Basit çizgi ikonları (kendi çizimimiz; dış varlık yok). */
+const icons = {
+  home: 'M3 10.5L12 3l9 7.5M5 9v12h14V9',
+  squad: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8m6 2a4 4 0 014 4v2m-2-10a4 4 0 100-8',
+  tactics: 'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4',
+  match: 'M12 3a9 9 0 100 18 9 9 0 000-18m0 4l3 2.5-1 3.5h-4l-1-3.5zM3.5 10l5.5 0M15 10h5.5M10 15l-2 5m6-5l2 5',
+  fixtures: 'M4 4h16v17H4zM8 2v4m8-4v4M4 9h16',
+  table: 'M3 20h18M5 16V9m7 7V4m7 12v-5',
+  lineup: 'M5 3h14v18H5zM5 12h14M12 3v4m0 10v4',
+  cup: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4m10-4h3a3 3 0 01-3 4M12 14v4m-4 3h8',
+  clubs: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  transfer: 'M4 8h13l-3-3m6 11H7l3 3',
+  training: 'M6 7v10M18 7v10M3 10v4m18-4v4M6 12h12',
+  finance: 'M12 2v20m5-16H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
+  management: 'M4 21V5l8-3 8 3v16M9 21v-6h6v6M9 9h.01M15 9h.01',
+  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6m7.4-3a7.4 7.4 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14.5 3h-5'
+    + 'l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2l.4 2.6h5l.4-2.6'
+    + 'a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2',
+  menu: 'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+} as const;
+
+type Destination = readonly [page: string, label: string, iconKey: keyof typeof icons];
+
+const destinations: readonly Destination[] = [
+  ['home', 'Ana sayfa', 'home'], ['squad', 'Kadro', 'squad'], ['lineup', 'İlk 11', 'lineup'],
+  ['tactics', 'Taktik', 'tactics'], ['match-day', 'Maç günü', 'match'], ['fixtures', 'Fikstür', 'fixtures'],
+  ['table', 'Lig tablosu', 'table'], ['cup', 'Kupa', 'cup'], ['clubs', 'Kulüpler', 'clubs'],
+  ['transfer', 'Transfer', 'transfer'], ['training', 'Antrenman', 'training'], ['finance', 'Finans', 'finance'],
+  ['management', 'Yönetim', 'management'], ['settings', 'Ayarlar', 'settings'],
+];
+
+/** Mobil menü grupları: "Daha" yerine ne olduğu belli başlıklar. */
+const menuGroups: ReadonlyArray<readonly [title: string, pages: readonly string[]]> = [
+  ['Kulüp', ['transfer', 'training', 'finance', 'management']],
+  ['Rekabet', ['match-day', 'lineup', 'fixtures', 'cup', 'clubs']],
+  ['Oyun', ['settings']],
+];
+
+function navButton([page, label, iconKey]: Destination, extra = ''): string {
+  return `<button data-page="${page}" ${extra}aria-label="${label}">${icon(icons[iconKey])}`
+    + `<span>${label}</span></button>`;
+}
 
 function desktopNavigation(): string {
-  return `<nav class="desktop-nav" aria-label="Sayfalar">${destinations.map(([page, label]) =>
-    `<button data-page="${page}" ${page === 'transfer' ? 'data-testid="nav-transfer-desktop"' : ''} `
-    + `aria-label="${label}">${label}</button>`).join('')}</nav>`;
+  return `<nav class="desktop-nav" aria-label="Sayfalar">${destinations.map((item) =>
+    navButton(item, item[0] === 'transfer' ? 'data-testid="nav-transfer-desktop" ' : '')).join('')}</nav>`;
 }
+
+function mobileMenu(): string {
+  return '<nav class="extra-nav" aria-label="Diğer ekranlar" hidden>'
+    + menuGroups.map(([title, pages]) => `<div class="menu-group"><p>${title}</p><div>${pages.map((page) => {
+      const item = destinations.find((entry) => entry[0] === page)!;
+      return navButton(item, page === 'transfer' ? 'data-testid="nav-transfer-extra" ' : '');
+    }).join('')}</div></div>`).join('')
+    + '</nav>';
+}
+
+const mobileTabs: readonly Destination[] = [
+  ['home', 'Ana sayfa', 'home'], ['squad', 'Kadro', 'squad'], ['tactics', 'Taktik', 'tactics'],
+  ['fixtures', 'Fikstür', 'fixtures'], ['table', 'Lig tablosu', 'table'],
+];
 
 export function appShell(
   clubName: string,
@@ -36,19 +85,10 @@ export function appShell(
     + `<aside class="side-nav">${desktopNavigation()}</aside>`
     + `<main class="screen-content">${content}</main>`
     + '<nav class="mobile-nav" aria-label="Ana gezinme">'
-    + `<button data-page="home" aria-label="Ana sayfa">${icon('M3 10.5L12 3l9 7.5M5 9v12h14V9')}<span>Ana sayfa</span></button>`
-    + `<button data-page="squad" aria-label="Kadro">${icon('M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8m6 2a4 4 0 014 4v2m-2-10a4 4 0 100-8')}<span>Kadro</span></button>`
-    + `<button data-page="tactics" aria-label="Taktik">${icon('M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-5 2v4')}<span>Taktik</span></button>`
-    + `<button data-page="fixtures" aria-label="Fikstür">${icon('M4 4h16v17H4zM8 2v4m8-4v4M4 9h16')}<span>Fikstür</span></button>`
-    + `<button data-page="table" aria-label="Lig tablosu">${icon('M3 20h18M5 16V9m7 7V4m7 12v-5')}<span>Lig</span></button>`
-    + '<button data-page="more" aria-expanded="false">Daha</button></nav>'
-    + '<nav class="extra-nav" aria-label="Diğer ekranlar" hidden>'
-    + '<button data-page="lineup" aria-label="İlk 11">İlk 11</button>'
-    + '<button data-page="match-day" aria-label="Maç günü">Maç günü</button>'
-    + '<button data-page="cup" aria-label="Kupa">Kupa</button>'
-    + '<button data-page="clubs" aria-label="Kulüpler">Kulüpler</button>'
-    + '<button data-page="transfer" data-testid="nav-transfer-extra" aria-label="Transfer">Transfer</button>'
-    + '<button data-page="training" aria-label="Antrenman">Antrenman</button>'
-    + '<button data-page="finance" aria-label="Finans">Finans</button>'
-    + '</nav></div>';
+    + mobileTabs.map(([page, label, iconKey]) => `<button data-page="${page}" aria-label="${label}">`
+      + `${icon(icons[iconKey])}<span>${label === 'Lig tablosu' ? 'Lig' : label}</span></button>`).join('')
+    + '<button data-page="more" aria-expanded="false" aria-label="Menü" '
+    + 'title="Transfer, Antrenman, Finans, Yönetim, Ayarlar">'
+    + `${icon(icons.menu)}<span>Menü</span></button></nav>`
+    + mobileMenu() + '</div>';
 }

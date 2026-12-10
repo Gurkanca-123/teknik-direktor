@@ -59,6 +59,22 @@ try {
     await page.locator('.home-screen').waitFor();
     await page.locator('[data-next-match] .club-crest').first().waitFor();
     await assertNoHorizontalOverflow(page, 'Ana sayfa kartları', viewport.width);
+    if (await page.locator('.home-kpis .kpi-tile').count() !== 4) throw new Error('Ana sayfada 4 önemli karo yok.');
+    for (const [screen, heading] of [['Yönetim', 'Yönetim'], ['Ayarlar', 'Ayarlar']]) {
+      await openScreen(page, screen);
+      await page.getByRole('heading', { name: heading, exact: true }).waitFor();
+      await assertNoHorizontalOverflow(page, screen, viewport.width);
+    }
+    if (viewport.width < 1000) {
+      await page.getByRole('button', { name: 'Menü', exact: true }).click();
+      const menuText = await page.locator('.extra-nav').innerText();
+      for (const label of ['Transfer', 'Antrenman', 'Yönetim', 'Ayarlar']) {
+        if (!menuText.includes(label)) throw new Error(`Menüde "${label}" etiketi yok.`);
+      }
+      await page.screenshot({ path: `screenshots-out/menu-${viewport.width}x${viewport.height}.png` });
+      await page.getByRole('button', { name: 'Menü', exact: true }).click();
+    }
+    await page.locator('[data-shell-home]').click();
     await openScreen(page, 'Lig tablosu');
     await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
     await page.locator('[data-shell-home]').waitFor();

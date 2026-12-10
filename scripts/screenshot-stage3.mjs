@@ -36,7 +36,7 @@ try {
       await page.getByLabel('Kariyer tohumu').fill('stage3-ui');
       await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
       await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
-      if (viewport.width < 1000) await page.getByRole('button', { name: 'Daha' }).click();
+      if (viewport.width < 1000) await page.getByRole('button', { name: 'Menü' }).click();
       await openScreen(page, 'Kulüpler');
       await page.locator('.club-row').first().click();
       await page.getByRole('button', { name: 'Kadroya git' }).click();

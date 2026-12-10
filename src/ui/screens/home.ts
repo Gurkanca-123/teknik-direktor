@@ -4,6 +4,7 @@ import { incomingTransferOffers } from '../../store/projections/transfer-market'
 import { transferWindowText } from './transfer-market';
 import { careerNewsMarkup } from './news-view';
 import { managementPanel } from './management-view';
+import { homeKpis } from './home-kpis';
 import { availabilityCard, facilitiesCard, financeSummaryCard, inboxCard, leagueSummaryCard, newsTicker,
   matchDayBanner, nextMatchCard, spotlightCard, transfersCard, type NextMatchInfo } from './home-cards';
 
@@ -20,19 +21,21 @@ export function homeScreen(data: PersistedWorld): string {
   const live = data.career?.liveMatch ? '<article class="card home-live"><h2>Canlı maç</h2>'
     + '<p>Maç kaldığı yerden devam ediyor.</p>'
     + '<button data-page="live-match">Canlı maça dön</button></article>' : '';
-  return `<section class="home-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
-    + `<h1>${club.name}</h1><p>Sezon ${data.career?.season ?? 1} · `
-    + `Hafta ${Math.max(1, calendarWeek)} · ${days[data.career?.dayOfWeek ?? 0]}</p></div></header>`
+  return `<section class="home-screen"><header class="home-head"><h1>${club.name}</h1>`
+    + `<p>Sezon ${data.career?.season ?? 1} · Hafta ${Math.max(1, calendarWeek)} · `
+    + `${days[data.career?.dayOfWeek ?? 0]}</p></header>`
     + matchDayBanner(data, club, info)
+    + homeKpis(data, club, info, roster)
     + newsTicker(data)
-    + `<div class="home-grid home-cards">${live}`
+    + `<div class="home-grid home-cards home-primary">${live}`
     + nextMatchCard(data, club, info)
-    + spotlightCard(roster)
-    + inboxCard(careerNewsMarkup(data), unread)
     + managementPanel(data)
+    + '</div><div class="home-grid home-cards home-secondary">'
+    + inboxCard(careerNewsMarkup(data), unread)
     + leagueSummaryCard(data, club)
-    + transfersCard(data, incomingTransferOffers(data).length, transferWindowText(calendarWeek))
     + availabilityCard(roster)
+    + spotlightCard(roster)
+    + transfersCard(data, incomingTransferOffers(data).length, transferWindowText(calendarWeek))
     + financeSummaryCard(data, club)
     + facilitiesCard(data, club, roster)
     + '</div></section>';

@@ -5,7 +5,7 @@ export async function openScreen(page, name) {
       await desktopTransfer.click();
       return;
     }
-    const more = page.getByRole('button', { name: 'Daha', exact: true });
+    const more = page.getByRole('button', { name: 'Menü', exact: true });
     if (await more.isVisible()) await more.click();
     const extraTransfer = page.getByTestId('nav-transfer-extra');
     await extraTransfer.waitFor({ state: 'visible' });
@@ -27,7 +27,7 @@ export async function openScreen(page, name) {
     await extra.click();
     return;
   }
-  const more = page.getByRole('button', { name: 'Daha', exact: true });
+  const more = page.getByRole('button', { name: 'Menü', exact: true });
   if (await more.count() !== 1 || !await more.isVisible()) {
     throw new Error(`"${name}" ekranı için görünür gezinme düğmesi bulunamadı.`);
   }

@@ -71,3 +71,38 @@
   .matchday-actions button:last-child { grid-column: 1 / -1; }
 }
 .matchday-banner { scroll-margin-top: 84px; }
+/* Hiyerarşi: önemli dört bilgi büyük karolarda; ikincil kartlar kompakt. */
+.home-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
+.home-head h1 { margin: 0; font-size: 20px; }
+.home-head p { margin: 0; color: var(--muted); font-size: 13px; }
+.home-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 10px; }
+.kpi-tile { display: grid; gap: 2px; min-width: 0; padding: 10px 12px; text-align: left; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #64748b; border-radius: 10px; }
+.kpi-tile small { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; }
+.kpi-tile strong { font-size: 26px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-tile span { overflow: hidden; color: var(--muted); font-size: 13px; white-space: nowrap;
+  text-overflow: ellipsis; }
+.kpi-tile.tone-good { border-left-color: #22c55e; }
+.kpi-tile.tone-warn { border-left-color: #f59e0b; }
+.kpi-tile.tone-bad { border-left-color: #ef4444; }
+.kpi-tile.tone-bad strong { color: #fca5a5; }
+.kpi-tile.tone-alert { border-left-color: #f59e0b; background: #3b2610; }
+.home-primary { margin-bottom: 10px; }
+.home-primary .management-card { grid-column: span 1; }
+.home-secondary > .card { padding: 10px; gap: 4px; }
+.home-secondary h2 { font-size: 14px; }
+.home-secondary .compact-list, .home-secondary .facts, .home-secondary .mini-table { font-size: 12px; }
+.home-secondary .inbox-list { max-height: 170px; }
+.home-secondary > .card > button:last-child { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+.objective-short { font-weight: 600; }
+.management-card .trust-heading b { font-size: 22px; }
+@media (max-width: 620px) {
+  .home-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi-tile { padding: 8px 10px; }
+  .kpi-tile strong { font-size: 22px; }
+  .home-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-secondary .home-inbox, .home-secondary .home-league,
+  .home-secondary .home-transfers { grid-column: 1 / -1; }
+}
+.home-grid.home-secondary { align-items: start; }
