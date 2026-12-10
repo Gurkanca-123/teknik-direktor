@@ -156,3 +156,12 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - Doğrulama (koordinatör, 10 Ara 2026): 217 test, `tsc` + `build` temiz, `ui:check` ve `e2e` (Chromium, 360×800 ve 1366×768: al, AI teklifi/sat, kirala, pencere kapalıyken pasif) geçti. Şema v8.
 - Ekran görüntüleri: `screenshots-out/{transfer-pazar,transfer-teklifler}-{360x800,1366x768}.png`.
 - **Madde 2 (transfer pazarı) tamamlandı.** Açık: kadrodan ayrılan oyuncu haberi ana sayfa/maç gününde kalıcı duruyor (kapatma yok); sözleşme yenileme ve maaş madde 4'te.
+
+## MUH-10 — M3-A (antrenman ve gelişim backend)
+
+- [x] Şema v10: oyuncu başına son dört takvim haftasının görünür nitelik değişim geçmişi; kariyer takım/bireysel odağı, yoğunluğu, son sezon+hafta tick'i ve `read`/`dismissed` haberleri. v1–v9 kayıt ve export göçleri girdiyi değiştirmeden v10'a yükseltir.
+- [x] Deterministik saf haftalık tick: gelişim 1–38. haftalarda, sakatlık toparlanması 1–46. haftalarda; yaş/potansiyel/kişilik/odak/yoğunluk profilleri; PA ve nitelik sınırları; idempotans. Gün ilerletme ve `playWeek` aynı tick işaretini kullanır.
+- [x] Sakatlanan seçili oyuncu maç girdisine alınmaz; uygun kadro deterministik yenilenir. Transfer ayrılış haberi tekil; sezon sonunda 24 kişilik sınırı aşmadan kulüp başına 1–2 deterministik altyapı oyuncusu eklenir, kullanıcı kulübü için haber oluşturulur.
+- [x] Store komutları takım/bireysel antrenman ayarlarını ve haber okundu/kapatıldı durumunu doğrular; kullanıcıya yönelik haber metni dışında CA/PA/gizli nitelik projeksiyonu eklenmedi.
+- [ ] Antrenman ve haber arayüzü ile Chromium betikleri sonraki run'da.
+- Doğrulama: `npx tsc --noEmit` temiz; 9 hedefli dosyada 40 test geçti (antrenman, komutlar, v1–v9 göçleri, sezon/kupa/gün döngüsü, transfer haberi, projeksiyon sınırı ve golden hash). Tam Vitest paketi ve UI/Chromium akışı koordinatörde.

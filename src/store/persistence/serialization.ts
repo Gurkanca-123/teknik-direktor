@@ -9,6 +9,7 @@ import type { CupFixture, CupTieResult } from '../../sim/world/competitions/cup'
 import type { LiveMatchState } from '../../sim/world/match-day/live';
 import type { Negotiation, TransferHistoryEntry, TransferListing, TransferOffer } from '../../sim/world/transfer';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
+import type { CareerNews, TrainingSettings, TrainingTick } from '../../sim/world/training/types';
 export interface PersistedWorld {
   world: World;
   players: Player[];
@@ -23,7 +24,8 @@ export interface PersistedWorld {
     rolloverAppliedForSeason?: number; liveMatch?: LiveMatchState | null;
     transferOffers?: TransferOffer[]; transferHistory?: TransferHistoryEntry[];
     negotiations?: Negotiation[]; lastTransferTickWeek?: number;
-    transferListings?: TransferListing[]; transferCommandIds?: string[] };
+    transferListings?: TransferListing[]; transferCommandIds?: string[];
+    training?: TrainingSettings; lastTrainingTick?: TrainingTick | null; news?: CareerNews[] };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -61,6 +63,9 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
     lastTransferTickWeek: baseCareer.lastTransferTickWeek ?? -1,
     transferListings: baseCareer.transferListings ?? [],
     transferCommandIds: baseCareer.transferCommandIds ?? [],
+    training: baseCareer.training ?? { focus: 'balanced', intensity: 'normal', individual: {} },
+    lastTrainingTick: baseCareer.lastTrainingTick ?? null,
+    news: baseCareer.news ?? [],
     archive: baseCareer.archive.slice(-MATCH_ARCHIVE_LIMIT),
   };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(

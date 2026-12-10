@@ -1,6 +1,7 @@
 import type { Player } from '../../../data/generators/player';
 import type { World } from '../../../data/generators/world';
 import type { SquadSelection } from '../squad';
+import type { CareerNews, TrainingSettings, TrainingTick } from '../training/types';
 
 export type TransferKind = 'permanent' | 'loan';
 export type OfferStatus = 'pending' | 'countered' | 'accepted' | 'rejected' | 'completed';
@@ -60,5 +61,6 @@ export interface TransferWorld {
     liveMatch?: unknown | null; seasonMessage?: string;
     transferOffers?: TransferOffer[]; transferHistory?: TransferHistoryEntry[];
     negotiations?: Negotiation[]; lastTransferTickWeek?: number;
-    transferListings?: TransferListing[]; transferCommandIds?: string[] };
+    transferListings?: TransferListing[]; transferCommandIds?: string[];
+    training?: TrainingSettings; lastTrainingTick?: TrainingTick | null; news?: CareerNews[] };
 }

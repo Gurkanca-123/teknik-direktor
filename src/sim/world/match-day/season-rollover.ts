@@ -4,14 +4,20 @@ import type { MatchDayWorld, StoredResult } from './types';
 import { MATCH_DAY_ERRORS } from './errors';
 import { initialCupByes, initialCupRound } from '../competitions/cup';
 import { returnSeasonLoans } from '../transfer';
+import { addAcademyPlayers } from '../training/academy';
+import { tickTrainingThrough } from '../training/tick';
 
 export type RolloverResult =
   | { ok: true; data: MatchDayWorld }
   | { ok: false; code: string; message: string };
 
 export function rollOverSeason(data: MatchDayWorld): RolloverResult {
+  const sourceCareer = data.career!;
+  if (sourceCareer.rolloverAppliedForSeason === sourceCareer.season) return { ok: true, data };
+  const fromWeek = sourceCareer.lastTrainingTick?.season === sourceCareer.season
+    ? sourceCareer.lastTrainingTick.week + 1 : 1;
+  data = tickTrainingThrough(data, sourceCareer.season, fromWeek, 46);
   const career = data.career!;
-  if (career.rolloverAppliedForSeason === career.season) return { ok: true, data };
   const topLeague = data.world.leagues.find((league) => league.tier === 1);
   const secondLeague = data.world.leagues.find((league) => league.tier === 2);
   if (!topLeague || !secondLeague) {
@@ -50,6 +56,9 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
   const returned = returnSeasonLoans({ ...data, world: { ...data.world,
     leagues: leagues as typeof data.world.leagues, clubs },
     career: { ...career, calendarWeek: 0 } }, career.season);
+  const academy = addAcademyPlayers(returned.players, clubs, data.world.seed, season,
+    career.userClubId);
+  const news = [...(career.news ?? []), ...academy.news];
   const name = (id: string) => clubs.find((club) => club.id === id)?.name ?? 'Kulüp';
   const promotedNames = promoted.topTier.slice(0, 2).map(name).join(', ');
   const relegatedNames = promoted.secondTier.slice(-2).map(name).join(', ');
@@ -58,7 +67,7 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
     data: {
       ...data,
       world: { ...data.world, leagues: leagues as typeof data.world.leagues, clubs },
-      players: returned.players,
+      players: academy.players,
       ...(returned.squadSelections ? { squadSelections: returned.squadSelections } : {}),
       fixtures,
       fixtureStatus,
@@ -74,6 +83,9 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
         transferListings: career.transferListings ?? [],
         transferCommandIds: career.transferCommandIds ?? [],
         lastTransferTickWeek: -1,
+        training: career.training ?? { focus: 'balanced', intensity: 'normal', individual: {} },
+        lastTrainingTick: null,
+        news,
         cupFixtures: initialCupRound(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
         cupByes: initialCupByes(leagues.flatMap((league) => league.clubIds), data.world.seed, season),
         cupResults: [],

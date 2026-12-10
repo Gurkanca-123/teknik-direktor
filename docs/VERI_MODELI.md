@@ -231,6 +231,7 @@ Yerli tanımı tek `isLocalPlayer` kuralıdır: oyuncunun birincil veya ikincil 
 | `careerHistoryRef` | EntityId | tarihçe ID | Kulüp/lig/transfer kronolojisi. |
 | `retiredDay` | WorldDay/null | dünya günü | Emeklilik kaydı; aktif oyuncuda null. |
 | `generationId` | uint16 | 0–65535 | Nesil kohortu; yeni üretim dalgası takibi. |
+| `developmentHistory` | DevelopmentChange[] | son 4 hafta | Değişen görünür nitelik için sezon, hafta, AttributeKey ve −1/+1 değişim. Gizli alan içermez. |
 
 ### 9.2.1 Şema v8–v9 transfer alanları
 
@@ -250,7 +251,19 @@ Kayıt şeması v8'de oyuncu ve kariyer transfer alanları eklenmiştir. v7→v8
 | `career.transferListings` | TransferListing[] | ≤10.000 | Kullanıcı kulübündeki satış/kiralama ilanları; durum ve tür. |
 | `career.transferCommandIds` | string[] | ≤100.000 | Tamamlanmış komutların tekrar çalışmasını engelleyen kimlikler. |
 
-v1–v7 kayıtları v8'e, ardından v9'a; v8 kayıtları v9'a yükseltilir. Dışa aktarma göçü aynı zinciri uygular. Bütçeler korunur.
+v1–v7 kayıtları v8'e, ardından v9 ve v10'a; v8 kayıtları v9 ve v10'a; v9 kayıtları v10'a yükseltilir. Dışa aktarma göçü aynı zinciri uygular. Bütçeler korunur.
+
+### 9.2.2 Şema v10 antrenman ve haber alanları
+
+| Alan | Tip | Aralık | Açıklama |
+|---|---|---:|---|
+| `career.training.focus` | enum | attack/defense/physical/tactical/set-piece/balanced | Takım haftalık antrenman odağı. |
+| `career.training.intensity` | enum | low/normal/high | Gelişim, kondisyon yükü ve sakatlık riskini birlikte etkiler. |
+| `career.training.individual` | Record<PlayerId, IndividualFocus> | oyuncu başına 0–1 | Oyuncu için nitelik grubu veya saha/kaleci rolü odağı. |
+| `career.lastTrainingTick` | SeasonWeek/null | hafta 1–46 | Aynı kariyer haftasının ikinci kez uygulanmasını engeller; sezonla birlikte anahtarlanır. |
+| `career.news` | CareerNews[] | ≤10.000 | Kararlı id, kısa Türkçe metin, sezon/hafta, `read` ve `dismissed`; kapatılan haber kayıtlı kalır. |
+
+Antrenman gelişimi 1–38. haftalarda işler; 39–46. haftalarda yalnız sakatlık iyileşme süresi güncellenir. Gelişim geçmişi değişen nitelikler içindir; son dört takvim haftası dışındaki kayıtlar tick sırasında temizlenir. `ca`, `pa` ve `hiddenTraits` kullanıcı projeksiyonlarına taşınmaz.
 
 ### 9.3 Oyuncu özellik kümeleri (özet)
 

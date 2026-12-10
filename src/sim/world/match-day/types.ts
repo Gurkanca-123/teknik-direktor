@@ -7,6 +7,7 @@ import type { TacticPackage } from '../squad/tactics';
 import type { CupFixture, CupTieResult } from '../competitions/cup';
 import type { LiveMatchState } from './live';
 import type { Negotiation, TransferHistoryEntry, TransferListing, TransferOffer } from '../transfer';
+import type { CareerNews, TrainingSettings, TrainingTick } from '../training/types';
 
 export type { Fixture };
 export interface StoredResult extends Pick<Fixture, 'homeClubId' | 'awayClubId'> {
@@ -60,5 +61,8 @@ export interface MatchDayWorld {
     lastTransferTickWeek?: number;
     transferListings?: TransferListing[];
     transferCommandIds?: string[];
+    training?: TrainingSettings;
+    lastTrainingTick?: TrainingTick | null;
+    news?: CareerNews[];
   };
 }

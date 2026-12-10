@@ -1,4 +1,5 @@
 import { countries } from '../../data/cultures';
+import { attributeKeys } from '../../data/generators/player';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -52,6 +53,13 @@ function validateAttributes(player: Record<string, unknown>): void {
   if (!Array.isArray(player.formHistory) || player.formHistory.length !== 10
     || !player.formHistory.every((value) => integer(value, -100, 100))) {
     throw new Error('Oyuncu form geçmişi geçersiz.');
+  }
+  const development = player.developmentHistory;
+  if (development !== undefined && (!Array.isArray(development) || development.length > 196
+    || development.some((entry) => !isRecord(entry) || !integer(entry.season, 1)
+      || !integer(entry.week, 1, 38) || !attributeKeys.includes(String(entry.attribute) as never)
+      || !integer(entry.change, -1, 1) || entry.change === 0))) {
+    throw new Error('Oyuncu gelişim geçmişi geçersiz.');
   }
 }
 

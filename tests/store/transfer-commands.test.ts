@@ -67,6 +67,9 @@ describe('komutlar: transfer pazarı', () => {
     if (!result.ok) return;
     expect(result.data.players.find((item) => item.id === player.id)?.clubId).toBe(buyer.id);
     expect(Object.keys(result.data.squadSelections![userId]!.lineup)).toHaveLength(11);
+    expect(result.data.career?.news).toHaveLength(1);
+    expect(result.data.career?.news?.[0]?.text).toContain(`${player.givenName} ${player.familyName}`);
+    expect(JSON.stringify(result.data.career?.news)).not.toMatch(/hiddenTraits|\bca\b|\bpa\b/);
   });
 
   it('kiralık verir, sezon sonunda döndürür ve kiralık alır', () => {

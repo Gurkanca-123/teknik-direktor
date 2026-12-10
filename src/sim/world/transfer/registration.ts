@@ -78,12 +78,19 @@ export function registerTransfer(
     ? [oldMessage, `${player.givenName} ${player.familyName} kadrodan ayrıldı; ilk 11 otomatik yenilendi.`]
       .filter(Boolean).join(' ')
     : oldMessage;
+  const news = data.career?.news ?? [];
+  const newsId = `news_${entryId}`;
+  const careerNews = movedFromUser && !news.some((item) => item.id === newsId)
+    ? [...news, { id: newsId, text: `${player.givenName} ${player.familyName} kulüpten ayrıldı.`,
+      season, week, read: false, dismissed: false }]
+    : news;
   const transferListings = (data.career?.transferListings ?? []).map((listing) =>
     listing.playerId === player.id && listing.status === 'listed'
       ? { ...listing, status: 'completed' as const } : listing);
   return { ok: true, data: { ...data, players, world,
     ...(squadSelections ? { squadSelections } : {}),
     career: { ...data.career!, transferHistory,
+      news: careerNews,
       transferListings,
       ...(seasonMessage ? { seasonMessage } : {}) } } };
 }

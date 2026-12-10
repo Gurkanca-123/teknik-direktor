@@ -18,4 +18,5 @@ export interface Player {
   marketValue: number;
   contract: { until: { season: number; week: number }; wageWeekly: number }|null;
   loan: { fromClubId: string; untilWeek: number }|null;
+  developmentHistory?: Array<{ season: number; week: number; attribute: AttributeKey; change: number }>;
 }

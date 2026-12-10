@@ -7,6 +7,7 @@ import { liveInputIdentity } from '../../sim/world/match-day/live';
 import { validatePlayer } from './player-validation';
 import { validateTransferState } from './transfer-validation';
 import type { PersistedWorld } from './serialization';
+import { validateTrainingState } from './training-validation';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -220,6 +221,8 @@ export function validatePayload(raw: unknown, config: WorldConfig): asserts raw 
     throw new Error('Kariyer sezon durumu geçersiz.');
   }
   if (isRecord(raw.career)) {
+    const playerIds = new Set(raw.players.filter(isRecord).map((player) => String(player.id)));
+    validateTrainingState(raw.career, playerIds);
     const fixtures = Array.isArray(raw.career.cupFixtures) ? raw.career.cupFixtures : [];
     const results = Array.isArray(raw.career.cupResults) ? raw.career.cupResults : [];
     const fixtureIds = fixtures.map((item) => (item as unknown as { id: unknown }).id);

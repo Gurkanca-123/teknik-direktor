@@ -121,6 +121,7 @@ export function generatePlayer(seed: Seed, countryId: string, club: Club|null = 
     contract: club ? { wageWeekly: Math.max(100, Math.round(currentCA * 65)),
       until: { season: 2, week: 46 } } : null,
     marketValue: 1_000, loan: null,
+    developmentHistory: [],
   } satisfies Player;
   player.marketValue = visibleMarketValue(player);
   return player;

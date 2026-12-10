@@ -12,6 +12,10 @@ import { Random } from '../../../shared/random';
 import { generateCalendar } from '../calendar';
 import { advanceRestWeek } from '../squad/condition';
 import { isWindowOpen, tickTransferMarket } from '../transfer';
+import { tickTrainingThrough } from '../training/tick';
+import { chooseValidLineup } from '../squad/selection';
+import { isUnavailable } from '../squad/eligibility';
+import { createDefaultTacticPackage } from '../squad/tactics';
 
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
@@ -32,6 +36,32 @@ function errorResult(error: unknown): WeekLoopResult {
   return { ok: false, ...matchDayError(code) };
 }
 
+function refreshUnavailableSelections(data: MatchDayWorld): MatchDayWorld {
+  if (!data.squadSelections) return data;
+  const selections = { ...data.squadSelections };
+  const tacticalPackages = { ...(data.tacticalPackages ?? {}) };
+  for (const [clubId, selection] of Object.entries(selections)) {
+    // Boş yuva kullanıcı hatasıdır (maç günü reddeder); yalnız sakat/cezalı/ayrılmış oyuncu yenilemeyi tetikler.
+    const selectedIds = [...Object.values(selection.lineup), ...selection.substitutes]
+      .filter((id): id is string => typeof id === 'string' && id.length > 0);
+    const hasUnavailable = selectedIds.some((id) => {
+      const player = data.players.find((item) => item.id === id);
+      return !player || isUnavailable(player);
+    });
+    if (hasUnavailable) {
+      selections[clubId] = chooseValidLineup(data.players.filter((player) => player.clubId === clubId),
+        selection.formation);
+      const existing = tacticalPackages[clubId];
+      if (existing) {
+        const formation = selections[clubId]!.formation;
+        const defaults = createDefaultTacticPackage(clubId, formation);
+        tacticalPackages[clubId] = { ...existing, formation, roles: defaults.roles };
+      }
+    }
+  }
+  return { ...data, squadSelections: selections, tacticalPackages };
+}
+
 export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
   suppliedUserOutput?: ReturnType<typeof simulateFixture>): WeekLoopResult {
   if (requestedFixtureId && data.career?.results[requestedFixtureId]) {
@@ -49,6 +79,8 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
       : rollover;
   }
   data = restWeeks(data, currentWeek + 1, week - 1);
+  data = refreshUnavailableSelections(tickTrainingThrough(data,
+    data.career?.season ?? 1, currentWeek + 1, week));
   const calendarEvent = generateCalendar().find((event) => event.week === week && event.type === 'league');
   const leagueRound = calendarEvent ? Number(calendarEvent.label.replace('Lig haftası ', '')) : 0;
   const fixtures = fixturesForWeek(data, leagueRound);
