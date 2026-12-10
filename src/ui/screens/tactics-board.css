@@ -144,3 +144,14 @@
 .listing-row .price-box { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
 .listing-row .price-box input { width: 120px; }
 .listing-list h2 { font-size: 1rem; }
+
+/* Transfer: her sekmede görünen kadro durumu ve engel açıklamaları. */
+.squad-status { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.status-chip { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--panel); }
+.status-chip.ok { border-color: #22c55e; color: #bbf7d0; }
+.status-chip.warn { border-color: #eab308; color: #fde68a; }
+.status-chip.bad { border-color: #f87171; color: #fecaca; background: rgb(127 29 29 / 35%); }
+.transfer-blockers { margin: 8px 0; padding: 8px 10px 8px 26px; border-radius: 10px; font-size: 13px;
+  border: 1px solid #f87171; background: rgb(127 29 29 / 25%); }
+.transfer-blockers.warn { border-color: #eab308; background: rgb(113 63 18 / 25%); }

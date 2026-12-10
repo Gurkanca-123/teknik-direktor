@@ -2,6 +2,7 @@ import type { PersistedWorld } from '../../store/persistence';
 import { incomingTransferOffers, openTransferNegotiations } from
   '../../store/projections/transfer-market';
 import { sellTab } from './transfer-sell';
+import { squadStatus, squadStatusLine } from './transfer-status';
 import { transferHeader, transferMarketTab, type TransferUiState } from './transfer-market';
 
 function money(value: number): string { return `${value.toLocaleString('tr-TR')} kr`; }
@@ -58,7 +59,7 @@ export function transferScreen(data: PersistedWorld, state: TransferUiState): st
   const tabButtons = tabs.map(([key, label]) => `<button data-transfer-tab="${key}" `
     + `aria-pressed="${state.tab === key}" data-testid="transfer-tab-${key}">${label}</button>`).join('');
   return `<section class="transfer-screen" data-testid="transfer-screen"><header><div><p class="eyebrow">`
-    + `KULÜP MERKEZİ</p><h1>Transfer</h1></div></header>${transferHeader(data)}`
+    + `KULÜP MERKEZİ</p><h1>Transfer</h1></div></header>${transferHeader(data)}${squadStatusLine(squadStatus(data))}`
     + `<nav class="tabs" aria-label="Transfer bölümleri">${tabButtons}</nav><div class="transfer-content">`
     + body + '</div></section>';
 }

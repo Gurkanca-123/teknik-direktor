@@ -1,3 +1,4 @@
+import { blockerList, sellBlockers, squadStatus } from './transfer-status';
 import type { PersistedWorld } from '../../store/persistence';
 import type { Player } from '../../data/generators/player';
 import { visibleOverall } from '../../sim/world/squad/visibleRating';
@@ -21,7 +22,9 @@ function listButtons(player: Player, disabled: string, listed: boolean): string 
 export function sellTab(data: PersistedWorld, state: TransferUiState, windowClosed: boolean): string {
   const clubId = data.career?.userClubId;
   const players = data.players.filter((player) => player.clubId === clubId);
-  const disabled = windowClosed ? 'disabled title="Transfer dönemi kapalı"' : '';
+  const status = squadStatus(data);
+  const sellIssues = sellBlockers({ ...status, windowOpen: !windowClosed });
+  const disabled = sellIssues.length ? `disabled title="${sellIssues[0]}"` : '';
   const listings = (data.career?.transferListings ?? []).filter((item) => item.status === 'listed');
   const listedIds = new Set(listings.map((item) => item.playerId));
   const selection = clubId ? data.squadSelections?.[clubId] : undefined;
@@ -51,7 +54,7 @@ export function sellTab(data: PersistedWorld, state: TransferUiState, windowClos
     + `${money(player.marketValue)}${listedIds.has(player.id) ? ' · İlanda' : ''}</small></div>`
     + `<div class="transfer-actions">${listButtons(player, disabled, listedIds.has(player.id))}</div></article>`)
     .join('');
-  return `<section class="sell-pitch">${pitch}${bar}</section>`
+  return blockerList(sellIssues) + `<section class="sell-pitch">${pitch}${bar}</section>`
     + `<section class="listing-list" data-listing-list><h2>İlan listem <small>${listings.length}</small></h2>`
     + `${listRows || '<p>Listede oyuncu yok. Bir oyuncuyu tek dokunuşla ekle.</p>'}</section>`
     + `<section><h2>Tüm kadro</h2><div class="transfer-player-list">${rows}</div></section>`;

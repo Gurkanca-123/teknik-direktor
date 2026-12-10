@@ -1,3 +1,4 @@
+import { blockerList, buyBlockers, squadStatus } from './transfer-status';
 import type { PersistedWorld } from '../../store/persistence';
 import { transferMarket, userTransferBudget } from '../../store/projections/transfer-market';
 import { visibleOverall } from '../../sim/world/squad/visibleRating';
@@ -82,7 +83,8 @@ function selectedPlayer(data: PersistedWorld, playerId: string): string {
   const until = player.contract
     ? `${player.contract.until.season}. sezon, ${player.contract.until.week}. hafta`
     : 'Sözleşmesi yok';
-  const closed = !transferWindowText(data.career?.calendarWeek ?? 1).includes('açık');
+  const { blocking, warnings } = buyBlockers(squadStatus(data), player);
+  const closed = blocking.length > 0;
   return `<article class="card transfer-player-detail" data-testid="transfer-selected-player">`
     + `<h2>${player.givenName} ${player.familyName}</h2><p>${clubName} · `
     + `${Math.floor(40 - player.birthDay / 52)} yaş · Görünür güç `
@@ -95,7 +97,7 @@ function selectedPlayer(data: PersistedWorld, playerId: string): string {
     + `<label>Haftalık maaş (kr)<input name="wage" type="number" min="0" step="1" `
     + `value="${player.contract?.wageWeekly ?? 0}" required></label>`
     + `<button class="primary" data-testid="make-transfer-offer" ${closed ? 'disabled' : ''}>Teklif yap</button>`
-    + (closed ? '<small>Transfer dönemi kapalı olduğu için teklif verilemez.</small>' : '') + '</form></article>';
+    + blockerList(blocking) + blockerList(warnings, 'warn') + '</form></article>';
 }
 
 export function transferMarketTab(data: PersistedWorld, state: TransferUiState): string {
