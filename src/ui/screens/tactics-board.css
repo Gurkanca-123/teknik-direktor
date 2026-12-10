@@ -110,3 +110,6 @@
 .rec-row.fit-bad { border-left-color: #ef4444; } .rec-row.fit-bad b { color: #fff; background: #ef4444; }
 .rec-row.picked { outline: 3px solid #facc15; }
 @media (prefers-reduced-motion: reduce) { .board-enter, .board-recalc.busy { animation: none; } }
+.effect-preview { display: block; padding: 4px 6px; color: #bae6fd; background: rgb(56 189 248 / 10%);
+  border-left: 3px solid #38bdf8; border-radius: 5px; font-size: 12px; line-height: 1.3; }
+.instruction-value { float: right; min-width: 28px; text-align: right; color: #5eead4; }

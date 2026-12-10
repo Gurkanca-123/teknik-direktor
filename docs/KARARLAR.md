@@ -158,3 +158,12 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Kullanıcının maçı olmayan hafta (ör. elendikten sonraki kupa turu) gün geçerken otomatik oynatılır.
 - Maç erken oynanırsa (Maç günü ekranındaki "Haftayı oyna") takvim o haftanın cumartesisine sıçrar;
   geç oynanırsa takvim geri gitmez. Kayıt şeması değişmedi (v11); `calendarWeek`/`dayOfWeek` zaten kayıtlı.
+
+## K18. Talimat etki önizlemesi (Gurkan oyun testi, 10 Ara 2026)
+
+- `src/sim/world/squad/tactics/effects.ts` sayıları uydurmaz; motorun `FATIGUE`, `TACTIC_EFFECTS`, `POSSESSION`
+  katsayılarından, 50 (dengeli) değerine göre değişim olarak hesaplar. Gol etkileri ln λ ofsetinin
+  `exp(ofset) − 1` yüzdesi; yorgunluk saha oyuncusunun 10 dakikalık kondisyon kaybının (ortalama koşu yükü)
+  yüzde değişimi; topa sahip olma yüzde puan. Rakip varsayılan (50) kabul edilir; rakibe bağlı terimler
+  ("pres yapan rakibe", "önde oynayan rakibe") en uç rakip değeriyle etiketlenir. Pres kazancı maçta
+  yorgunlukla sönümlenir; etiket "dinçken" der. Örnek: pres 100 → yorgunluk +%25,6, gol beklentimiz +%5,1.

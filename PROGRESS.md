@@ -277,3 +277,6 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   takım odağı seçimine odaklanır), Sözleşme uzat (sözleşmesi en yakın biten oyuncunun kartı, yenileme penceresi
   açık gelir), Transfer teklifi (Transfer ekranı pazar sekmesi). `index.ts` 300 satır altına indirildi
   (`save-actions.ts`). Test: `tests/ui/home-hierarchy.test.ts`; E2E `scripts/lib/quick-actions-flow.mjs`.
+- [x] Adım 5b — Talimatlar sekmesinde her kaydırıcının yanında canlı etki önizlemesi (K18; `effects.ts`,
+  sürüklerken güncellenir, değer rozeti). Testler `tests/world/tactic-effects.test.ts` (katsayılarla birebir);
+  E2E pres 100 → "Yorgunluk +%…" görünür. Görüntü: `screenshots-out/taktik-etki-{360x800,1366x768}.png`.

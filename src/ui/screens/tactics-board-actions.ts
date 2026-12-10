@@ -3,6 +3,8 @@ import type { SquadSelection } from '../../sim/world/squad';
 import type { CommandResult } from '../../store/commands/squad';
 import { benchPlayer, exchangeSubstitute, placePlayerInSlot, releaseFromMatchSquad, swapLineupSlots }
   from '../../store/commands/squad-board';
+import type { TeamInstructionKey } from '../../sim/world/squad/tactics/types';
+import { effectText, instructionEffects } from '../../sim/world/squad/tactics/effects';
 import { formationChangeText, type BoardPick, type BoardTab, type TacticBoardUi } from './tactics-board';
 
 export interface BoardTarget { slot?: string; player?: string; zone?: 'bench' | 'reserve' }
@@ -126,9 +128,26 @@ function animateFormationChange(root: HTMLElement, ui: TacticBoardUi): void {
   });
 }
 
+/** Talimat kaydırıcıları sürüklenirken etki önizlemesini canlı günceller (motor katsayılarından). */
+function bindEffectPreview(root: HTMLElement): void {
+  const sliders = [...root.querySelectorAll<HTMLInputElement>('[data-instruction]')];
+  const refresh = (): void => {
+    const raws = Object.fromEntries(sliders.map((input) => [input.dataset.instruction, Number(input.value)]));
+    for (const input of sliders) {
+      const key = input.dataset.instruction as TeamInstructionKey;
+      const preview = root.querySelector<HTMLElement>(`[data-effect-preview="${key}"]`);
+      if (preview) preview.textContent = effectText(instructionEffects(key, raws));
+      const value = root.querySelector<HTMLElement>(`[data-instruction-value="${key}"]`);
+      if (value) value.textContent = input.value;
+    }
+  };
+  sliders.forEach((input) => input.addEventListener('input', refresh));
+}
+
 export function bindTacticBoardActions(context: BoardActionContext): void {
   const { root, ui, render } = context;
   animateFormationChange(root, ui);
+  bindEffectPreview(root);
   root.querySelectorAll<HTMLButtonElement>('[data-recommend-player]').forEach((button) => {
     button.onclick = () => {
       const id = button.dataset.recommendPlayer ?? '';

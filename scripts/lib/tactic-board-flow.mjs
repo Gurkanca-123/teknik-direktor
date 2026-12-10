@@ -59,4 +59,16 @@ export async function exerciseTacticBoard(page, viewport) {
   await page.screenshot({ path: `screenshots-out/taktik-dizilis-${viewport.width}x${viewport.height}.png` });
   await page.locator(`[data-formation-pick="${original}"]`).click();
   await page.locator('[data-board-tab="squad"]').click();
+  await page.locator('[data-board-tab="instructions"]').click();
+  const press = page.locator('[data-instruction="press_intensity"]');
+  const originalPress = await press.inputValue();
+  await press.evaluate((input) => { input.value = '100'; input.dispatchEvent(new Event('input', { bubbles: true })); });
+  const preview = await page.locator('[data-effect-preview="press_intensity"]').innerText();
+  if (!/Yorgunluk \+%\d/.test(preview)) throw new Error(`Pres etki önizlemesi yok: ${preview}`);
+  await page.locator('[data-effect-preview="press_intensity"]').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `screenshots-out/taktik-etki-${viewport.width}x${viewport.height}.png` });
+  await press.evaluate((input, value) => {
+    input.value = value; input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, originalPress);
+  await page.locator('[data-board-tab="squad"]').click();
 }

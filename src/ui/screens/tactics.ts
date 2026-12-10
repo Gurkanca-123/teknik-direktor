@@ -1,4 +1,6 @@
 import type { TacticPackage } from '../../sim/world/squad/tactics';
+import type { TeamInstructionKey } from '../../sim/world/squad/tactics/types';
+import { effectText, instructionEffects, type InstructionRaws } from '../../sim/world/squad/tactics/effects';
 import { ROLE_CATALOG, rolesForPosition } from '../../sim/world/squad/tactics';
 import { formations } from '../../sim/world/squad/formations';
 import type { PersistedWorld } from '../../store/persistence';
@@ -58,9 +60,15 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
     const player = squad.find((item) => item.id === selection.lineup[slot.id]);
     return player ? [{ player, position: slot.position }] : [];
   }), tactic) : 0;
+  const raws = Object.fromEntries(Object.entries(tactic.instructions)
+    .map(([key, setting]) => [key, setting.raw])) as InstructionRaws;
   const instructions = Object.entries(tactic.instructions).map(([key, setting]) => `<label class="instruction">
-    <span>${instructionLabel(key)}</span><small>${instructionDescription(key)}</small>
+    <span>${instructionLabel(key)}
+      <b class="instruction-value" data-instruction-value="${key}">${setting.raw}</b></span>
+    <small>${instructionDescription(key)}</small>
     <input type="range" min="0" max="100" value="${setting.raw}" data-instruction="${key}">
+    <small class="effect-preview" data-effect-preview="${key}">${effectText(instructionEffects(
+      key as TeamInstructionKey, raws))}</small>
   </label>`).join('');
   const tabs = (Object.keys(tabNames) as BoardTab[]).map((tab) => `<button type="button" role="tab" `
     + `data-board-tab="${tab}" aria-selected="${ui.tab === tab}">${tabNames[tab]}</button>`).join('');
@@ -68,7 +76,8 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
     + `data-board-panel="${tab}"${ui.tab === tab ? '' : ' hidden'}>${body}</div>`;
   const score = selection ? teamScore(selection, squad) : 0;
   return `<header><h1>Taktik</h1>${nav}</header><main class="tactics-page tactics-board">
-    <section class="board-left"><p class="board-recalc" data-recalc aria-live="polite" hidden></p>${selection ? pitchMarkup(selection, squad, ui, interactive)
+    <section class="board-left"><p class="board-recalc" data-recalc aria-live="polite" hidden></p>
+      ${selection ? pitchMarkup(selection, squad, ui, interactive)
       : '<p>İlk 11 henüz kurulmadı.</p>'}
       <div class="board-footer"><span>Takım puanı <b class="team-score" data-team-score>${score}</b></span>
         <span>Taktik uyumu <b data-fit-value id="fit-value">${Math.round(fit)}</b>/100</span>
@@ -81,7 +90,8 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
       ${panel('instructions', `<p class="tactic-overview">${tacticSummary(tactic)}</p><div class="tactic-plans">
         <label>Hücum planı<select id="attack-plan">${optionList(attacks, tactic.attackPlan)}</select></label>
         <label>Savunma planı<select id="defence-plan">${optionList(defences, tactic.defencePlan)}</select></label>
-        </div><div class="instruction-grid">${instructions}</div>`)}
+        </div><p class="board-hint">Etki önizlemesi maç motorunun katsayılarından hesaplanır (50 = dengeli; rakip
+        varsayılan).</p><div class="instruction-grid">${instructions}</div>`)}
       ${panel('roles', `<div class="role-grid">${rolesMarkup(tactic, squad, selection)}</div>`)}
       <p class="fit-summary">${fitText(Math.round(fit))}</p>
       <div class="board-actions"><button id="save-tactic" class="primary">Taktiği kaydet</button>
