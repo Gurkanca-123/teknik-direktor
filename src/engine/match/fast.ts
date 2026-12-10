@@ -122,7 +122,18 @@ function outfieldFatigue(team: TeamRuntime): number {
   return n ? sum / n : 1;
 }
 
-export function simulateFast(input: MatchInput): MatchOutput {
+export interface FastPausePoint {
+  minute: number;
+  score: { home: number; away: number };
+  halfTime: boolean;
+  windowId: string | null;
+  onPitch: [number[], number[]];
+  substitutionsLeft: [number, number];
+  cards: [number[], number[]];
+  injured: [number[], number[]];
+}
+
+export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, MatchOutput, void> {
   validateTeam(input.homeTeam, 'homeTeam');
   validateTeam(input.awayTeam, 'awayTeam');
   const root = new Random(input.seed);
@@ -559,6 +570,7 @@ export function simulateFast(input: MatchInput): MatchOutput {
   // --- ana döngü -------------------------------------------------------
   let owner: TeamSide = rngChain.next() < 0.5 ? 0 : 1;
   let halfTimeDone = false;
+  let halfTimePauseEmitted = false;
   let pendingCorner = -1; // korner chain sahibi
   let chainsPlayed = 0;
   while (chainsPlayed < totalChains || pendingCorner >= 0) {
@@ -574,6 +586,23 @@ export function simulateFast(input: MatchInput): MatchOutput {
       }
       continue;
     }
+    // Yield before any work for the next chain. Resuming without a command follows
+    // the exact same RNG and state path as the uninterrupted simulation.
+    const halftimeWindow = halfTimeDone && !halfTimePauseEmitted;
+    if (halftimeWindow) halfTimePauseEmitted = true;
+    yield {
+      minute: minuteNow(),
+      score: { home: teams[0].goals, away: teams[1].goals },
+      halfTime: halfTimeDone,
+      windowId: halftimeWindow ? 'devre-arasi' : null,
+      onPitch: [teams[0].slots.map((slot) => slot.player).filter((index) => index >= 0),
+        teams[1].slots.map((slot) => slot.player).filter((index) => index >= 0)],
+      substitutionsLeft: [teams[0].subsLeft, teams[1].subsLeft],
+      cards: [teams[0].runtime.flatMap((runtime, index) => runtime.red || runtime.yellows ? [index] : []),
+        teams[1].runtime.flatMap((runtime, index) => runtime.red || runtime.yellows ? [index] : [])],
+      injured: [teams[0].runtime.flatMap((runtime, index) => runtime.injured ? [index] : []),
+        teams[1].runtime.flatMap((runtime, index) => runtime.injured ? [index] : [])],
+    };
     const side = owner;
     const attacker = teams[side]; const defender = teams[1 - side]!;
     clock += chainDuration[side];
@@ -678,6 +707,13 @@ export function simulateFast(input: MatchInput): MatchOutput {
       homeAdvantage: hMatch,
     },
   };
+}
+
+export function simulateFast(input: MatchInput): MatchOutput {
+  const match = runFastMatch(input);
+  let step = match.next();
+  while (!step.done) step = match.next();
+  return step.value;
 }
 
 /** §7.11 faul olasılığı (tek fırsat). TackleIntensity = 0.6·challenge + 0.4·0.5 (challenge_risk varsayılanı). */

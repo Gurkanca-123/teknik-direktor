@@ -7,6 +7,8 @@ import type { MatchInput, MatchOutput } from './types';
 
 export * from './types';
 export { simulateFast } from './fast';
+export { createFastSession } from './session';
+export type { FastSession } from './session';
 export { modelOutcome, eloFromExpectedScore } from './eloModel';
 export { capMultiplier } from './math';
 export * as calibration from './calibration';
