@@ -6,6 +6,7 @@ import type { MatchTrace } from '../../sim/match-view';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import type { PersistedWorld } from '../../store/persistence';
 import { liveEventText } from './live-playback';
+import { drawHighlight, type Highlight } from './live-highlight';
 
 const palette = [['#16a085', '#e7b84b'], ['#b64d3b', '#f1d7a0'], ['#4669a8', '#f0e5ca'],
   ['#774f9f', '#d9c4e9'], ['#39805c', '#e3d98a'], ['#aa4779', '#f2cad9']];
@@ -52,14 +53,20 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
       value="${setting.raw}" data-live-instruction="${key}"></label>`).join('') : '';
   const atHalftime = state.playedMinute >= 45 && state.playedMinute < 46;
   return `<main class="live-match" data-testid="live-match">
-    <header class="live-score"><div><small>${home?.name ?? 'Ev sahibi'} · ${away?.name ?? 'Deplasman'}</small>
-      <h1 data-testid="live-score">${partial.score.home} – ${partial.score.away}</h1></div>
+    <header class="live-score"><span class="live-team home">${home?.shortName ?? home?.name ?? 'Ev'}</span>
+      <h1 data-testid="live-score">${partial.score.home} – ${partial.score.away}</h1>
+      <span class="live-team away">${away?.shortName ?? away?.name ?? 'Dep'}</span>
       <strong data-testid="live-minute">${Math.floor(state.playedMinute)}'</strong></header>
     <div class="live-controls"><button data-live-pause aria-pressed="${atHalftime}">
       ${atHalftime ? 'Devam et' : 'Duraklat'}</button>
       ${([1, 2, 4, 8] as const).map((speed) => `<button data-live-speed="${speed}" aria-pressed="${speed === 1}">
         ${speed}×</button>`).join('')}
       <button class="primary" data-live-skip>Sonuca atla</button></div>
+    <section class="card halftime-panel" data-halftime ${atHalftime ? '' : 'hidden'}><h2>Devre arası</h2>
+      <p data-halftime-score>${atHalftime
+        ? `Devre skoru ${partial.score.home}–${partial.score.away} · 45'` : ''}</p>
+      <p>İkinci yarı için taktik ve değişikliklerini seç.</p>
+      <button data-halftime-resume class="primary">İkinci yarıya başla</button></section>
     <canvas class="live-pitch" data-testid="live-pitch" width="440" height="680"
       aria-label="Canlı maç sahası" data-home="${clubColor(clubs[0], 0)}"
       data-away="${clubColor(clubs[1], 1)}"></canvas>
@@ -90,11 +97,6 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
       <button data-live-substitute class="primary">Değişikliği uygula</button>
       <p role="status" aria-live="polite" data-live-error></p>
     </details>
-    <section class="card halftime-panel" data-halftime ${atHalftime ? '' : 'hidden'}><h2>Devre arası</h2>
-      <p data-halftime-score>${atHalftime
-        ? `Devre skoru ${partial.score.home}–${partial.score.away} · 45'` : ''}</p>
-      <p>İkinci yarı için taktik ve değişikliklerini seç.</p>
-      <button data-halftime-resume class="primary">İkinci yarıya başla</button></section>
   </main>`;
 }
 
@@ -103,6 +105,8 @@ export function drawLivePitch(
   data: PersistedWorld,
   state: LiveMatchState,
   visualStep = Math.round(state.playedMinute * 600),
+  highlights: readonly Highlight[] = [],
+  now = 0,
 ): void {
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -140,6 +144,10 @@ export function drawLivePitch(
   const ballY = height - 12 - frame.ball.x / 105 * (height - 24);
   context.beginPath(); context.arc(ballX, ballY, 6, 0, Math.PI * 2);
   context.fillStyle = '#fff'; context.fill(); context.strokeStyle = '#17202c'; context.stroke();
+  for (const highlight of highlights) {
+    drawHighlight(context, width, height, highlight, now,
+      canvas.dataset[highlight.team === 0 ? 'home' : 'away'] ?? '#facc15');
+  }
 }
 
 function matchTrace(data: PersistedWorld, state: LiveMatchState) {
@@ -166,7 +174,7 @@ function eventLine(event: MatchEvent, state: LiveMatchState, data: PersistedWorl
     : undefined;
   const person = data.players.find((item) => item.id === player);
   const name = person ? ` · ${person.givenName} ${person.familyName}` : '';
-  return `<li>${event.minute}' · ${liveEventText(event.type)}${name}</li>`;
+  return `<li class="ev-${event.type}">${event.minute}' · ${liveEventText(event.type)}${name}</li>`;
 }
 
 function clubColor(club: PersistedWorld['world']['clubs'][number] | undefined, side: number): string {

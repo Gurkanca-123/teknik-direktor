@@ -266,3 +266,10 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   X (±Δ) · taktik uyumu Y" bildirimi. Kadro sekmesinde "Önerilen yedekler" (her hattan ilk 11 dışı en uygun,
   uyum ≥40, %'li; dokununca seçilir). Testler `tests/ui/tactics-board.test.ts`; E2E öneri seçimi + diziliş
   değişimi. Görüntü: `screenshots-out/taktik-dizilis-{360x800,1366x768}.png`, `taktik-*.png`.
+- [x] Adım 4 — maç izleme: şut/korner/penaltı/golde kanvasta kısa vurgu (topun kaleye/ceza sahasına kesik
+  çizgili hareketi, hedefte halka, etiket: "ŞUT · KURTARIŞ/BLOK/AUT/DİREK", "KORNER", "PENALTI", "GOL!"; golde
+  takım renginde saha flaşı). Süre gerçek zamanlı (gol 2,2 sn) — 8×'te de görünür (`live-highlight.ts`).
+  Skor + dakika büyük ve sabit (sticky) şerit; golde skor alanında renk flaşı, `navigator.vibrate` (Ayarlar'da
+  kapatılabilir), isteğe bağlı kısa ses (Web Audio, varsayılan kapalı). Devre arası paneli kontrollerin hemen
+  altında, sarı çerçeveli ve görünür alana kaydırılır. Testler `tests/ui/live-highlight.test.ts`; E2E sticky skor,
+  vurgu ve devre arası paneli görünürlüğü. Görüntü: `screenshots-out/{mac-vurgu,devre-arasi-panel}-*.png`.

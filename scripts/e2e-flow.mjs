@@ -197,7 +197,17 @@ async function runFlow(viewport) {
     await page.getByTestId('live-match').waitFor();
     await page.getByTestId('live-pitch').waitFor();
     await page.getByRole('button', { name: '8×' }).click();
+    if (await page.locator('.live-score').evaluate((element) => getComputedStyle(element).position) !== 'sticky') {
+      throw new Error('Skor ve dakika alanı sabit (sticky) değil.');
+    }
+    await page.locator('[data-testid="live-pitch"][data-highlight]').waitFor({ timeout: 30000 });
+    await page.screenshot({ path: `screenshots-out/mac-vurgu-${viewport.width}x${viewport.height}.png` });
     await page.locator('[data-halftime]:not([hidden])').waitFor({ timeout: 30000 });
+    const halftimeBox = await page.locator('[data-halftime]').boundingBox();
+    if (!halftimeBox || halftimeBox.y > viewport.height || halftimeBox.y + halftimeBox.height < 0) {
+      throw new Error('Devre arası paneli ekranda görünmüyor.');
+    }
+    await page.screenshot({ path: `screenshots-out/devre-arasi-panel-${viewport.width}x${viewport.height}.png` });
     await page.locator('[data-testid="live-tactics"] summary').click();
     await page.locator('[data-live-attack]').selectOption('wing_play');
     await page.getByRole('button', { name: 'Taktiği uygula' }).click();

@@ -5,6 +5,7 @@ import type { PersistedWorld } from '../../store/persistence';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { drawLivePitch } from './live-match';
 import { playbackTarget, substitutionError, type PlaybackSpeed } from './live-playback';
+import { celebrateGoal, HIGHLIGHT_MS, newHighlights, type Highlight } from './live-highlight';
 
 interface LiveActionContext {
   root: HTMLElement;
@@ -29,6 +30,17 @@ export function bindLiveMatchActions(context: LiveActionContext): void {
   let startMinute = initial.playedMinute;
   let lastMinute = initial.playedMinute;
   let lastDraw = 0;
+  let highlights: Highlight[] = [];
+  let seenEvents = sessionFor(initial).outputSoFar().events.length;
+  const showHighlights = (events: readonly unknown[] | undefined, now: number): void => {
+    if (!events) return;
+    const fresh = newHighlights(events as Parameters<typeof newHighlights>[0], seenEvents, now);
+    seenEvents = events.length;
+    if (!fresh.length) return;
+    highlights = [...highlights, ...fresh].slice(-3);
+    canvas.dataset.highlight = fresh[fresh.length - 1]!.kind;
+    if (fresh.some((item) => item.kind === 'goal')) celebrateGoal(root);
+  };
   const setStatus = (message: string): void => {
     const status = root.querySelector<HTMLElement>('[data-live-error]');
     if (status) status.textContent = message;
@@ -127,7 +139,8 @@ export function bindLiveMatchActions(context: LiveActionContext): void {
     const visualMinute = paused ? state.playedMinute
       : Math.min(90, startMinute + (time - startTime) * speed / 1000);
     if (time - lastDraw >= 16) {
-      drawLivePitch(canvas, data, state, visualMinute * 600);
+      highlights = highlights.filter((item) => time - item.started < HIGHLIGHT_MS[item.kind]);
+      drawLivePitch(canvas, data, state, visualMinute * 600, highlights, time);
       lastDraw = time;
     }
     if (!paused) {
@@ -141,11 +154,11 @@ export function bindLiveMatchActions(context: LiveActionContext): void {
           lastMinute = nextMinute;
           startMinute = nextMinute;
           startTime = time;
-          updateMatchDisplay(root, advanced.data);
+          showHighlights(updateMatchDisplay(root, advanced.data), time);
           if (nextMinute >= 45 && !halftime) {
             halftime = true; stop();
             const panel = root.querySelector<HTMLElement>('[data-halftime]');
-            if (panel) panel.hidden = false;
+            if (panel) { panel.hidden = false; panel.scrollIntoView?.({ block: 'nearest' }); }
             const text = root.querySelector<HTMLElement>('[data-halftime-score]');
             const match = advanced.data.career?.liveMatch;
             if (text && match) {
@@ -190,9 +203,9 @@ function sessionFor(
   return session;
 }
 
-function updateMatchDisplay(root: HTMLElement, data: PersistedWorld): void {
+function updateMatchDisplay(root: HTMLElement, data: PersistedWorld) {
   const state = data.career?.liveMatch;
-  if (!state) return;
+  if (!state) return undefined;
   const output = sessionFor(state).outputSoFar();
   updateSubstitutionStatus(root, state);
   const score = root.querySelector<HTMLElement>('[data-testid="live-score"]');
@@ -211,8 +224,9 @@ function updateMatchDisplay(root: HTMLElement, data: PersistedWorld): void {
       substitution: 'Oyuncu değişikliği', injury: 'Sakatlık', half_time: 'Devre arası',
       full_time: 'Maç sonu', corner: 'Korner', offside: 'Ofsayt', penalty_awarded: 'Penaltı',
     };
-    return `<li>${event.minute}' · ${label[event.type] ?? 'Maç olayı'}${name}</li>`;
+    return `<li class="ev-${event.type}">${event.minute}' · ${label[event.type] ?? 'Maç olayı'}${name}</li>`;
   }).join('');
+  return output.events;
 }
 
 function updateSubstitutionStatus(

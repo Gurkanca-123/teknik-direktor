@@ -29,6 +29,7 @@ import { bindTacticBoardActions } from './tactics-board-actions';
 import './style.css';
 import './tactics-board.css';
 import './home-cards.css';
+import './live-match.css';
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
   let selectedClub = '';
