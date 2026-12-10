@@ -1,0 +1,19 @@
+.player-insights { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 12px; }
+.insight-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.insight-card h2 { font-size: 1rem; margin: 0 0 8px; }
+.dev-chart svg { width: 100%; height: auto; display: block; }
+.dev-chart svg text { fill: var(--muted); font-size: 10px; }
+.dev-chart .axis { stroke: var(--line); }
+.dev-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .8rem; color: var(--muted); }
+.dev-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; }
+.dev-trend { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.rating-bars { display: flex; align-items: flex-end; gap: 10px; height: 120px; }
+.rating-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+  align-items: center; gap: 2px; }
+.rating-bar { width: 100%; max-width: 38px; border-radius: 6px 6px 2px 2px; }
+.rating-bar.good { background: var(--green); }
+.rating-bar.mid { background: #f5c542; }
+.rating-bar.bad { background: #ef4444; }
+.rating-col small { color: var(--muted); font-size: .7rem; }
+.trait-hints { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.board-detail { margin-left: 8px; }

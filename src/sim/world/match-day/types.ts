@@ -1,3 +1,4 @@
+import type { PlayerHistory } from '../player-history';
 import type { MatchOutput } from '../../../engine/match';
 import type { Fixture } from '../competitions/types';
 import type { World } from '../../../data/generators/world';
@@ -65,6 +66,7 @@ export interface MatchDayWorld {
     transferListings?: TransferListing[];
     transferCommandIds?: string[];
     training?: TrainingSettings;
+    playerHistory?: PlayerHistory;
     lastTrainingTick?: TrainingTick | null;
     news?: CareerNews[];
     finances?: CareerFinances;

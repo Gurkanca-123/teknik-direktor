@@ -18,7 +18,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     } as unknown as PersistedWorld;
     const json = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 1, json, hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     const restored = decodeWorld(migrated.json);
     expect(restored.players[0]!.nationality).toBe('VEY');
   });
@@ -37,7 +37,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 2, json: source,
       hash: checksum(source), updatedAt: 0 });
     expect(JSON.parse(source)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     const decoded = decodeWorld(migrated.json);
     expect(Object.keys(decoded.tacticalPackages ?? {})).toHaveLength(world.clubs.length);
     expect(decoded.career).toMatchObject({ season: 1, currentWeek: 0, results: {}, archive: [],
@@ -65,7 +65,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const source = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 3, json: source,
       hash: checksum(source), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     const restored = decodeWorld(migrated.json);
     const migratedFixture = (restored.fixtures[world.leagues[0]!.id] as Array<Array<{ id: string }>>)[0]![0]!;
     expect(migratedFixture.id).toBe(`${world.leagues[0]!.id}:1:1:${first.homeClubId}-${first.awayClubId}`);
@@ -122,7 +122,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 6, json,
       hash: checksum(json), updatedAt: 0 });
     expect(JSON.parse(json)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     expect(decodeWorld(migrated.json).career?.liveMatch).toBeNull();
     const imported = migrateExportPayload(payload, 6);
     expect((imported.payload as { career: Record<string, unknown> }).career.liveMatch).toBeNull();
@@ -145,7 +145,7 @@ describe('şema v1–v10 → v11 göçü', () => {
       const before = stableJson(payload);
       const migrated = migrateExportPayload(payload, version);
       expect(stableJson(payload)).toBe(before);
-      expect(migrated.schemaVersion).toBe(11);
+      expect(migrated.schemaVersion).toBe(12);
       const decoded = decodeWorld(JSON.stringify(migrated.payload));
       expect(decoded.players.every((player) => Number.isInteger(player.marketValue)
         && player.loan === null)).toBe(true);
@@ -168,7 +168,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const json = stableJson(payload);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 8, json,
       hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     expect(decodeWorld(migrated.json).career).toMatchObject({
       transferListings: [], transferCommandIds: [],
     });
@@ -194,7 +194,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 9, json,
       hash: checksum(json), updatedAt: 0 });
     expect(JSON.parse(json)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     const restored = decodeWorld(migrated.json);
     expect(restored.career).toMatchObject({
       training: { focus: 'balanced', intensity: 'normal', individual: {} },
@@ -217,7 +217,7 @@ describe('şema v1–v10 → v11 göçü', () => {
       const before = stableJson(payload);
       const migrated = migrateExportPayload(payload, version);
       expect(stableJson(payload)).toBe(before);
-      expect(migrated.schemaVersion).toBe(11);
+      expect(migrated.schemaVersion).toBe(12);
       let restored: PersistedWorld;
       try { restored = decodeWorld(stableJson(migrated.payload)); }
       catch (error) { throw new Error(`Dışa aktarma sürümü ${version}: ${String(error)}`); }
@@ -268,7 +268,7 @@ describe('şema v1–v10 → v11 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 10, json,
       hash: checksum(json), updatedAt: 0 });
     expect(JSON.parse(json)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(11);
+    expect(migrated.schemaVersion).toBe(12);
     const restored = decodeWorld(migrated.json);
     expect(restored.world.clubs[0]!.balance).toBe(beforeBalance);
     expect(restored.players.find((player) => player.id === existing.id)?.contract?.wageWeekly)

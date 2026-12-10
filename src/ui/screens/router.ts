@@ -68,7 +68,8 @@ export function renderScreen(state: ScreenRouterState): void {
     const player = data.players.find((item) => item.id === state.selectedPlayer);
     if (player) root.innerHTML = playerCardScreen(player, nav,
       data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0,
-      data.career?.contractOffers ?? [], data.career?.userClubId);
+      data.career?.contractOffers ?? [], data.career?.userClubId,
+      data.career?.playerHistory?.[player.id] ?? []);
   } else if (data && page === 'lineup') {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);

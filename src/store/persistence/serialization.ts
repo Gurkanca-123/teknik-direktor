@@ -13,6 +13,7 @@ import type { CareerNews, TrainingSettings, TrainingTick } from '../../sim/world
 import type { CareerFinances } from '../../sim/world/economy/types';
 import type { ContractOffer, ManagementState } from '../../sim/world/management/types';
 import { createManagementState } from '../../sim/world/management/objectives';
+import type { PlayerHistory } from '../../sim/world/player-history';
 export interface PersistedWorld {
   world: World;
   players: Player[];
@@ -30,7 +31,7 @@ export interface PersistedWorld {
     transferListings?: TransferListing[]; transferCommandIds?: string[];
     training?: TrainingSettings; lastTrainingTick?: TrainingTick | null; news?: CareerNews[];
     finances?: CareerFinances; management?: ManagementState; contractOffers?: ContractOffer[];
-    managementCommandIds?: string[] };
+    managementCommandIds?: string[]; playerHistory?: PlayerHistory };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -83,6 +84,7 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
     ...(defaultManagement ? { management: defaultManagement } : {}),
     contractOffers: baseCareer.contractOffers ?? [],
     managementCommandIds: baseCareer.managementCommandIds ?? [],
+    playerHistory: baseCareer.playerHistory ?? {},
     archive: baseCareer.archive.slice(-MATCH_ARCHIVE_LIMIT),
   };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(

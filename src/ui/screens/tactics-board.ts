@@ -230,3 +230,13 @@ export function formationChangeText(from: string, to: string, scoreBefore: numbe
   const sign = delta > 0 ? `+${delta}` : delta < 0 ? `−${Math.abs(delta)}` : '±0';
   return `${from} → ${to}: takım puanı ${scoreAfter} (${sign}) · taktik uyumu ${fit}`;
 }
+
+/** Seçili kart için oyuncu detayına geçiş düğmesi (kart dokunuşu yerleştirme için ayrıldığından). */
+export function pickDetailMarkup(selection: SquadSelection | undefined, players: readonly Player[],
+  ui: TacticBoardUi): string {
+  const id = ui.pick?.player ?? (ui.pick?.slot ? selection?.lineup[ui.pick.slot] : undefined);
+  const player = id ? players.find((item) => item.id === id) : undefined;
+  if (!player) return '';
+  return `<button type="button" class="ghost board-detail" data-player="${player.id}" data-board-detail>`
+    + `${player.familyName} · oyuncu detayı</button>`;
+}

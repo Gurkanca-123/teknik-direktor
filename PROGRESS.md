@@ -280,3 +280,7 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Adım 5b — Talimatlar sekmesinde her kaydırıcının yanında canlı etki önizlemesi (K18; `effects.ts`,
   sürüklerken güncellenir, değer rozeti). Testler `tests/world/tactic-effects.test.ts` (katsayılarla birebir);
   E2E pres 100 → "Yorgunluk +%…" görünür. Görüntü: `screenshots-out/taktik-etki-{360x800,1366x768}.png`.
+- [x] Adım 5c — Oyuncu detay sayfası: son 5 maç notu çubukları, gelişim grafiği (SVG, genel/teknik/zihinsel/
+  fiziksel), karakter ipuçları (sayısız, yalnız kendi oyuncular). Şema v12 (`career.playerHistory`, K19) göçle.
+  Taktik tahtasında seçili karttan detay düğmesi. Testler `tests/ui/player-detail.test.ts`; E2E
+  `scripts/lib/player-detail-flow.mjs`. Görüntü: `screenshots-out/oyuncu-detay{,-grafik}-*.png`. 282 test.

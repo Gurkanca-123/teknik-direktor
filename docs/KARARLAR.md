@@ -167,3 +167,14 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
   yüzde değişimi; topa sahip olma yüzde puan. Rakip varsayılan (50) kabul edilir; rakibe bağlı terimler
   ("pres yapan rakibe", "önde oynayan rakibe") en uç rakip değeriyle etiketlenir. Pres kazancı maçta
   yorgunlukla sönümlenir; etiket "dinçken" der. Örnek: pres 100 → yorgunluk +%25,6, gol beklentimiz +%5,1.
+
+## K19 — Oyuncu detayı ve gelişim geçmişi (şema v12)
+- Gelişim grafiği için `career.playerHistory` (oyuncu başına haftalık {sezon, hafta, genel, teknik, zihinsel,
+  fiziksel}; yalnız görünür 1–20 değerler, gizli CA/PA tutulmaz). Yalnız kullanıcı kulübü oyuncuları için, haftalık
+  sistem tikinde (`tickWeeklySystemsThrough`) ve kulüp seçiminde yazılır; aynı hafta ikinci kez yazılmaz; oyuncu
+  başına en çok 92 nokta (≈2 sezon).
+- Şema v11 → v12: mevcut kullanıcı kadrosunun bugünkü noktasıyla başlatılır (`history-fields.ts`; hem
+  `migrateRecord` hem `migrateExportPayload`). Doğrulama `validPlayerHistory`.
+- Gizli karakter özellikleri sayı olarak gösterilmez; yalnız belirgin uçlar (≥16 / ≤5) cümleye dönüşür, en çok 3.
+  Rakip oyuncular için ipucu üretilmez (bilgi sızıntısı yok).
+- Taktik tahtasında seçili karta "oyuncu detayı" düğmesi; kart dokunuşu yerleştirme için ayrılmış kalır.

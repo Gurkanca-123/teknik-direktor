@@ -1,3 +1,4 @@
+import { validPlayerHistory } from '../../sim/world/player-history';
 import type { WorldConfig } from '../../shared/constants';
 import type { MatchInput } from '../../engine/match/types';
 import { formations } from '../../sim/world/squad/formations';
@@ -227,6 +228,7 @@ export function validatePayload(raw: unknown, config: WorldConfig): asserts raw 
     const playerIds = new Set(raw.players.filter(isRecord).map((player) => String(player.id)));
     validateManagementFinance(raw.career, clubIds, playerIds);
     validateTrainingState(raw.career, playerIds);
+    if (!validPlayerHistory(raw.career.playerHistory, playerIds)) throw new Error('Oyuncu gelişim grafiği geçersiz.');
     const fixtures = Array.isArray(raw.career.cupFixtures) ? raw.career.cupFixtures : [];
     const results = Array.isArray(raw.career.cupResults) ? raw.career.cupResults : [];
     const fixtureIds = fixtures.map((item) => (item as unknown as { id: unknown }).id);

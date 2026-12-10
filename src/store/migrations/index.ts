@@ -6,6 +6,7 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import { migrateTransferFields } from './transfer-fields';
 import { migrateManagementFields } from './management-fields';
+import { migratePlayerHistory } from './history-fields';
 
 export type LegacyPayload = Record<string, unknown> & {
   players?: Array<Record<string, unknown>>;
@@ -189,6 +190,10 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
       const migrated = migrateManagementFields(JSON.parse(current.json) as LegacyPayload);
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 11, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 11) {
+      const migrated = migratePlayerHistory(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 12, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -258,6 +263,9 @@ export function migrateExportPayload(
     } else if (version === 10) {
       current = migrateManagementFields(current as LegacyPayload);
       version = 11;
+    } else if (version === 11) {
+      current = migratePlayerHistory(current as LegacyPayload);
+      version = 12;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

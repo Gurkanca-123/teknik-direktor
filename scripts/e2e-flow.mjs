@@ -6,6 +6,7 @@ import { exerciseQuickActions } from './lib/quick-actions-flow.mjs';
 import { mkdirSync } from 'node:fs';
 import { assertNoHorizontalOverflow, assertStandings, tableSnapshot } from './lib/e2e-table.mjs';
 import { exerciseTacticBoard } from './lib/tactic-board-flow.mjs';
+import { exercisePlayerDetail } from './lib/player-detail-flow.mjs';
 import { dismissHomeNews, exerciseTraining } from './lib/training-flow.mjs';
 
 const previewUrl = 'http://127.0.0.1:4175';
@@ -302,6 +303,7 @@ async function runFlow(viewport) {
     if (await page.locator('[data-list-player]').first().isEnabled()) {
       throw new Error('Pencere kapalıyken kadro transfer aksiyonu aktif.');
     }
+    await exercisePlayerDetail(page, viewport);
     await openScreen(page, 'Lig tablosu');
     const finalRows = await tableSnapshot(page);
     assertStandings(finalRows, 'Kaydetme öncesi tablo');

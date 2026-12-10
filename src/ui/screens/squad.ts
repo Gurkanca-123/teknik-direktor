@@ -1,3 +1,5 @@
+import type { PlayerHistoryPoint } from '../../sim/world/player-history';
+import { developmentChart, OUTSIDER_HINT, ratingBars, traitHints } from './player-detail';
 import type { PersistedWorld } from '../../store/persistence';
 import { projectPlayerCard } from '../../store/projections/playerCard';
 import { positionFit } from '../../sim/world/squad/eligibility';
@@ -108,10 +110,11 @@ function attributeSection(group: string, attributes: Record<AttributeKey, number
 }
 
 export function playerCardScreen(player: Player, nav = '', season = 1, week = 0,
-  offers: readonly ContractOffer[] = [], userClubId?: string): string {
-  const card = projectPlayerCard(player, ageFromBirthDay(player.birthDay), [
-    'Antrenmanda dikkatli ve istikrarlı bir izlenim bırakıyor.',
-  ]);
+  offers: readonly ContractOffer[] = [], userClubId?: string,
+  history: readonly PlayerHistoryPoint[] = []): string {
+  const own = Boolean(userClubId) && player.clubId === userClubId;
+  const card = projectPlayerCard(player, ageFromBirthDay(player.birthDay), own ? traitHints(player)
+    : [OUTSIDER_HINT]);
   const groups = attributeGroups.map((group) => attributeSection(group, card.attributes, player,
     season, week)).join('');
   const positions = Object.entries(card.positions).map(([position, rating]) => {
@@ -127,11 +130,17 @@ export function playerCardScreen(player: Player, nav = '', season = 1, week = 0,
     + `<p>${card.age} yaş · ${card.heightCm} cm · ${card.weightKg ?? '—'} kg · `
     + `${footNames[card.preferredFoot]} ayak</p><section><h2>Mevkiler ve uyum</h2>`
     + `<div class="position-list">${positions}</div></section>`
-    + `<div class="attribute-grid">${groups}</div>`
-    + contractSection(player, season, week, offers, Boolean(userClubId) && player.clubId === userClubId)
     + `<section><h2>Durum</h2>`
     + `${meter('Form', card.form * 5)} ${meter('Kondisyon', card.condition)} `
-    + `${meter('Keskinlik', card.sharpness)}<p>${injury}</p>`
-    + `<p>Son maç notları: ${matchNotes(player).join(' · ') || 'Henüz maç notu yok.'}</p></section>`
-    + `<section><h2>Teknik direktör notu</h2><p>${card.hints.join(' ')}</p></section></article>`;
+    + `${meter('Keskinlik', card.sharpness)}<p>${injury}</p></section>`
+    + `<div class="player-insights">`
+    + `<section class="insight-card"><h2>Son 5 maç notu</h2>${ratingBars(player)}`
+    + `<p class="dev-trend">Son maç notları: ${matchNotes(player).join(' · ') || '—'}</p></section>`
+    + `<section class="insight-card"><h2>Gelişim grafiği</h2>${developmentChart(history)}</section>`
+    + `<section class="insight-card" data-trait-hints><h2>Karakter ipuçları</h2>`
+    + `<ul class="trait-hints">${card.hints.map((hint) => `<li>${hint}</li>`).join('')}</ul>`
+    + `<p class="muted">${own ? 'Antrenman gözlemlerinden izlenimler; kesin değerler gizli.'
+      : 'Karakter ipuçları yalnız kendi oyuncuların için oluşur.'}</p></section></div>`
+    + `<div class="attribute-grid">${groups}</div>`
+    + contractSection(player, season, week, offers, own) + '</article>';
 }

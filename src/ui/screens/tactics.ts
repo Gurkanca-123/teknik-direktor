@@ -8,7 +8,7 @@ import { calculateTacticalFit } from '../../sim/world/squad/tactics';
 import { autoSelect, selectFormation } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
 import { benchMarkup, defaultBoardUi, pitchMarkup, positionShort, teamScore,
-  type BoardTab, type TacticBoardUi } from './tactics-board';
+  pickDetailMarkup, type BoardTab, type TacticBoardUi } from './tactics-board';
 
 const attacks = [
   'short_buildup', 'long_ball', 'wing_play', 'central_attack', 'through_balls', 'slow_buildup', 'fast_transition',
@@ -83,7 +83,7 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
         <span>Taktik uyumu <b data-fit-value id="fit-value">${Math.round(fit)}</b>/100</span>
         <span>Diziliş <b class="formation-indicator">${tactic.formation}</b></span></div>
       ${interactive ? '' : '<p class="board-hint">Önizleme: diziliş kaydedilince oyuncular yerleştirilebilir.</p>'}
-      <p class="board-message" role="status">${ui.message}</p></section>
+      <p class="board-message" role="status">${ui.message}${pickDetailMarkup(selection, squad, ui)}</p></section>
     <section class="board-right"><nav class="board-tabs" role="tablist" aria-label="Taktik bölümleri">${tabs}</nav>
       ${panel('squad', selection ? benchMarkup(selection, squad, ui, interactive) : '')}
       ${panel('formation', formationMarkup(tactic))}

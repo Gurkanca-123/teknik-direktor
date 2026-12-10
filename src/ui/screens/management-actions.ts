@@ -1,3 +1,4 @@
+import { recordPlayerHistory } from '../../sim/world/player-history';
 import type { PersistedWorld } from '../../store/persistence';
 import { offerContractRenewal, respondToContractOffer, acceptJobOffer } from '../../store/commands';
 import type { FinancePeriod } from './finance';
@@ -86,9 +87,10 @@ export function withManagedCareer(data: PersistedWorld, clubId: string): Persist
   const league = club && data.world.leagues.find((item) => item.id === club.leagueId);
   if (!club || !league || !data.career) return data;
   const season = data.career.season;
-  return { ...data, career: { ...data.career, userClubId: clubId,
+  const week = data.career.calendarWeek ?? data.career.currentWeek;
+  return recordPlayerHistory({ ...data, career: { ...data.career, userClubId: clubId,
     management: createManagementState(club, league, season, data.world.clubs, data.players),
     finances: { lastTick: null, ledger: [], seasons: data.world.clubs.map((item) => ({
       clubId: item.id, season, openingBalance: item.balance, income: 0, expenses: 0, totals: {},
-    })) } } };
+    })) } } }, season, week);
 }
