@@ -251,7 +251,8 @@ Kayıt şeması v8'de oyuncu ve kariyer transfer alanları eklenmiştir. v7→v8
 | `career.transferListings` | TransferListing[] | ≤10.000 | Kullanıcı kulübündeki satış/kiralama ilanları; durum ve tür. |
 | `career.transferCommandIds` | string[] | ≤100.000 | Tamamlanmış komutların tekrar çalışmasını engelleyen kimlikler. |
 
-v1–v7 kayıtları v8'e, ardından v9 ve v10'a; v8 kayıtları v9 ve v10'a; v9 kayıtları v10'a yükseltilir. Dışa aktarma göçü aynı zinciri uygular. Bütçeler korunur.
+v1–v7 kayıtları v8, v9, v10 ve v11'e; v8 kayıtları v9–v11'e; v9 kayıtları v10–v11'e;
+v10 kayıtları v11'e yükseltilir. Dışa aktarma göçü aynı zinciri uygular. Bütçeler korunur.
 
 ### 9.2.2 Şema v10 antrenman ve haber alanları
 
@@ -262,6 +263,27 @@ v1–v7 kayıtları v8'e, ardından v9 ve v10'a; v8 kayıtları v9 ve v10'a; v9 
 | `career.training.individual` | Record<PlayerId, IndividualFocus> | oyuncu başına 0–1 | Oyuncu için nitelik grubu veya saha/kaleci rolü odağı. |
 | `career.lastTrainingTick` | SeasonWeek/null | hafta 1–46 | Aynı kariyer haftasının ikinci kez uygulanmasını engeller; sezonla birlikte anahtarlanır. |
 | `career.news` | CareerNews[] | ≤10.000 | Kararlı id, kısa Türkçe metin, sezon/hafta, `read` ve `dismissed`; kapatılan haber kayıtlı kalır. |
+
+### 9.2.3 Şema v11 ekonomi, yönetim ve sözleşme alanları
+
+`SCHEMA_VERSION = 11`. v10→v11 göçü mevcut kasa, transfer/maaş bütçesi ve mevcut maaşları korur;
+eksik kulüp sözleşmelerini görünür piyasa değerinden deterministik türetir. Serbest oyuncular sözleşmesiz
+kalır. Göçte geçmişe gelir/gider yazılmaz; başlangıç bakiyesi anlık kasa olarak kaydedilir.
+
+| Alan | Biçim | Kural |
+|---|---|---|
+| `Club.balance` | güvenli tamsayı | Tek nakit kaynağı; defterdeki işlenmiş kalemlerle mutabık kalır. |
+| `Club.transferBudget` | güvenli tamsayı | Yönetimin transfer harcama tavanı; hiçbir zaman kasayı aşmaz. |
+| `Club.wageBudgetWeekly` | güvenli tamsayı | Yeni sözleşme/tescil sonrası haftalık maaş taahhüdü tavanı. |
+| `career.finances.lastTick` | `{season, week}` / null | Ortak haftalık ekonomi tick'i için idempotans anahtarı. |
+| `career.finances.ledger` | `LedgerEntry[]` | Kulüp/kalem bazında kimlikli gelir/gider; 8.000 son kalem saklanır. |
+| `career.finances.seasons` | `ClubSeasonFinance[]` | Açılış ve kategori toplamları; sezon geçmişi. |
+| `career.management` | `ManagementState` | Durum, güven (0–100), eşik sayacı, hedef, en çok 3 teklif. |
+| `career.contractOffers` | `ContractOffer[]` | Oyuncu/ kulüp, haftalık ücret, yıl, karşı teklif turu ve durum. |
+| `career.managementCommandIds` | `string[]` | Sözleşme ve yeni iş komutlarının idempotans kimlikleri. |
+
+Para alanları güvenli tamsayıdır. Defter ve teklif kimlikleri tekrarlanamaz; tüm kulüp/oyuncu referansları
+doğrulanır. v1–v10 kayıtları ve dışa aktarımlar zincir göçüyle v11'e çıkarılır; girdi değiştirilmez.
 
 Antrenman gelişimi 1–38. haftalarda işler; 39–46. haftalarda yalnız sakatlık iyileşme süresi güncellenir. Gelişim geçmişi değişen nitelikler içindir; son dört takvim haftası dışındaki kayıtlar tick sırasında temizlenir. `ca`, `pa` ve `hiddenTraits` kullanıcı projeksiyonlarına taşınmaz.
 

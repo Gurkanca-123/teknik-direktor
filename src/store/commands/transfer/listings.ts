@@ -1,7 +1,7 @@
 import type { PersistedWorld } from '../../persistence';
 import { registerTransfer, type TransferOffer } from '../../../sim/world/transfer';
 import { canTrade, fail, finish, hasOpenPlayerNegotiation, isRepeated, newOffer,
-  worldView, type TransferCommandResult } from './common';
+  registrationFail, worldView, type TransferCommandResult } from './common';
 import { makeOffer, type OfferTerms } from './offers';
 
 export function listPlayer(data: PersistedWorld, commandId: string, playerId: string,
@@ -51,7 +51,7 @@ export function loanOut(data: PersistedWorld, commandId: string, playerId: strin
   const offer: TransferOffer = newOffer(data, { id, playerId, fromClubId, toClubId,
     kind: 'loan', fee, wageWeekly: player.contract?.wageWeekly ?? 0 });
   const registered = registerTransfer(worldView(data), offer);
-  if (!registered.ok) return fail('TESCIL_REDDEDILDI', registered.reason);
+  if (!registered.ok) return registrationFail(registered.reason);
   const completed = { ...offer, status: 'completed' as const };
   const history = registered.data.career?.transferHistory ?? [];
   const next = { ...registered.data, career: { ...registered.data.career!,

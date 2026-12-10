@@ -2,7 +2,7 @@ import type { PersistedWorld } from '../persistence';
 import { generateCalendar } from '../../sim/world/calendar';
 import { cupRoundForWeek } from '../../sim/world/competitions/cup';
 import { tickTransferMarket } from '../../sim/world/transfer';
-import { tickTraining } from '../../sim/world/training';
+import { tickWeeklySystemsThrough } from '../../sim/world/weekly-tick';
 
 export type DayAdvanceResult =
   | { ok: true; data: PersistedWorld; routeToMatchDay: boolean }
@@ -20,7 +20,8 @@ export function advanceCareerDay(data: PersistedWorld): DayAdvanceResult {
   let advanced = { ...data, career: { ...career, dayOfWeek, calendarWeek } };
   if (calendarWeek !== (career.calendarWeek ?? career.currentWeek)) {
     advanced = tickTransferMarket(advanced, calendarWeek) as typeof advanced;
-    advanced = tickTraining(advanced, career.season, calendarWeek) as typeof advanced;
+    advanced = tickWeeklySystemsThrough(advanced, career.season, calendarWeek,
+      calendarWeek) as typeof advanced;
   }
   const nextWeek = calendarWeek + (dayOfWeek === 5 ? 1 : 0);
   const event = generateCalendar().find((item) => item.week === nextWeek && item.type === 'league');

@@ -3,6 +3,8 @@ import { isWindowOpen } from './window';
 import { chooseValidLineup } from '../squad/selection';
 import { formations } from '../squad/formations';
 import { isUnavailable, positionFit } from '../squad/eligibility';
+import { postOneOff } from '../economy/ledger';
+import type { MatchDayWorld } from '../match-day/types';
 
 export type RegistrationResult = { ok: true; data: TransferWorld } | { ok: false; reason: string };
 
@@ -84,6 +86,21 @@ export function registerTransfer(
   if (!Number.isSafeInteger(offer.fee) || offer.fee < 0 || to.transferBudget < offer.fee) {
     return { ok: false, reason: 'Transfer bütçesi yetersiz.' };
   }
+  if (to.balance < offer.fee) return { ok: false, reason: 'Kasadaki para transfer bedeline yetmiyor.' };
+  if (!Number.isSafeInteger(offer.wageWeekly) || offer.wageWeekly < 0) {
+    return { ok: false, reason: 'Haftalık maaş şartı geçersiz.' };
+  }
+  const fromWages = data.players.filter((item) => item.clubId === from.id && item.contract)
+    .reduce((sum, item) => sum + (item.contract?.wageWeekly ?? 0), 0);
+  const toWages = data.players.filter((item) => item.clubId === to.id && item.contract)
+    .reduce((sum, item) => sum + (item.contract?.wageWeekly ?? 0), 0);
+  const newWage = offer.kind === 'permanent' ? offer.wageWeekly
+    : (player.contract?.wageWeekly ?? 0);
+  if (toWages + newWage > to.wageBudgetWeekly
+    || offer.kind === 'permanent' && fromWages - (player.contract?.wageWeekly ?? 0)
+      > from.wageBudgetWeekly) {
+    return { ok: false, reason: 'Haftalık maaş bütçesi aşılıyor.' };
+  }
   const players = data.players.map((item) => item.id !== player.id ? item : {
     ...item,
     clubId: to.id,
@@ -94,7 +111,8 @@ export function registerTransfer(
   });
   const world = { ...data.world, clubs: data.world.clubs.map((club) => club.id === to.id
     ? { ...club, transferBudget: club.transferBudget - offer.fee }
-    : club.id === from.id ? { ...club, transferBudget: club.transferBudget + offer.fee } : club) };
+    : club.id === from.id ? { ...club, transferBudget: Math.min(club.balance + offer.fee,
+      club.transferBudget + offer.fee) } : club) };
   const history = data.career?.transferHistory ?? [];
   const transferHistory = history.some((entry) => entry.id === entryId) ? history : [...history, {
     id: entryId, playerId: player.id, fromClubId: from.id, toClubId: to.id,
@@ -114,11 +132,21 @@ export function registerTransfer(
   const transferListings = (data.career?.transferListings ?? []).map((listing) =>
     listing.playerId === player.id && listing.status === 'listed'
       ? { ...listing, status: 'completed' as const } : listing);
-  return { ok: true, data: { ...data, players, world,
+  let registered: TransferWorld = { ...data, players, world,
     ...(squadSelections ? { squadSelections } : {}),
     career: { ...data.career!, transferHistory,
       news: careerNews,
-      transferListings } } };
+      transferListings } };
+  const seasonNumber = season;
+  registered = postOneOff(registered as unknown as MatchDayWorld,
+    `transfer:${entryId}:${to.id}`, to.id, seasonNumber, week,
+    offer.kind === 'loan' ? 'loan' : 'transfer', -offer.fee,
+    offer.kind === 'loan' ? 'Kiralama bedeli' : 'Oyuncu bonservisi') as unknown as TransferWorld;
+  registered = postOneOff(registered as unknown as MatchDayWorld,
+    `transfer:${entryId}:${from.id}`, from.id, seasonNumber, week,
+    offer.kind === 'loan' ? 'loan' : 'transfer', offer.fee,
+    offer.kind === 'loan' ? 'Kiralama geliri' : 'Oyuncu satışı') as unknown as TransferWorld;
+  return { ok: true, data: registered };
 }
 
 export function returnSeasonLoans(data: TransferWorld, season = data.career?.season ?? 1): TransferWorld {

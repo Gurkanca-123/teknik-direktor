@@ -4,6 +4,7 @@ import { summarizeMatch } from './summary';
 import { explainMatch } from './explanation';
 import type { Fixture, MatchDayWorld, StoredResult } from './types';
 import type { MatchOutput } from '../../../engine/match';
+import { postMatchTicket } from '../economy/ledger';
 
 export function applyMatchResult(
   data: MatchDayWorld,
@@ -62,6 +63,9 @@ export function applyMatchResult(
       text: `Maç tamamlandı: ${homeName} ${output.score.homeGoals}–${output.score.awayGoals} ${awayName}.`,
       season: career.season, week: fixture.round, read: false, dismissed: false }]
     : news;
-  return { ...data, players, career: { ...career, results, archive,
+  const updated: MatchDayWorld = { ...data, players, career: { ...career, results, archive,
     ...(isUserMatch ? { news: nextNews } : {}) }, fixtureStatus };
+  const home = data.world.clubs.find((club) => club.id === fixture.homeClubId);
+  return home ? postMatchTicket(updated, fixture.id, home.id, career.season, fixture.round,
+    data.world.clubs.find((club) => club.id === fixture.awayClubId)?.reputation ?? 40) : updated;
 }

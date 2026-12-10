@@ -5,7 +5,7 @@ import { generateLeagueFixtures } from '../../src/sim/world/competitions';
 import { migrateExportPayload, migrateRecord } from '../../src/store/migrations';
 import { decodeWorld, stableJson, checksum, type PersistedWorld } from '../../src/store/persistence';
 
-describe('şema v1–v9 → v10 göçü', () => {
+describe('şema v1–v10 → v11 göçü', () => {
   it('eski kültürden birincil uyruğu türetir ve yeni kaydı açar', async () => {
     const world = generateWorld(55);
     const generated = generateWorldPlayers(55, world.country.id, world.clubs);
@@ -18,7 +18,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     } as unknown as PersistedWorld;
     const json = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 1, json, hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     const restored = decodeWorld(migrated.json);
     expect(restored.players[0]!.nationality).toBe('VEY');
   });
@@ -37,7 +37,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 2, json: source,
       hash: checksum(source), updatedAt: 0 });
     expect(JSON.parse(source)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     const decoded = decodeWorld(migrated.json);
     expect(Object.keys(decoded.tacticalPackages ?? {})).toHaveLength(world.clubs.length);
     expect(decoded.career).toMatchObject({ season: 1, currentWeek: 0, results: {}, archive: [],
@@ -65,7 +65,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     const source = stableJson(legacy);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 3, json: source,
       hash: checksum(source), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     const restored = decodeWorld(migrated.json);
     const migratedFixture = (restored.fixtures[world.leagues[0]!.id] as Array<Array<{ id: string }>>)[0]![0]!;
     expect(migratedFixture.id).toBe(`${world.leagues[0]!.id}:1:1:${first.homeClubId}-${first.awayClubId}`);
@@ -108,7 +108,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     expect(() => decodeWorld(JSON.stringify(payload))).toThrow(/Dünya verisi|Ülke şeması|Oyuncu şeması/);
   });
 
-  it("v6 kaydını v10'a yükseltir, canlı maç ve transfer varsayılanlarını ekler", async () => {
+  it("v6 kaydını v11'a yükseltir, canlı maç ve transfer varsayılanlarını ekler", async () => {
     const world = generateWorld(60);
     const generated = generateWorldPlayers(60, world.country.id, world.clubs);
     const payload = {
@@ -122,13 +122,13 @@ describe('şema v1–v9 → v10 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 6, json,
       hash: checksum(json), updatedAt: 0 });
     expect(JSON.parse(json)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     expect(decodeWorld(migrated.json).career?.liveMatch).toBeNull();
     const imported = migrateExportPayload(payload, 6);
     expect((imported.payload as { career: Record<string, unknown> }).career.liveMatch).toBeNull();
   });
 
-  it('dışa aktarma zinciri v1–v7 kayıtlarını girdiyi değiştirmeden v10 alanlarıyla açar', () => {
+  it('dışa aktarma zinciri v1–v10 kayıtlarını girdiyi değiştirmeden v11 alanlarıyla açar', () => {
     const world = generateWorld(61);
     const generated = generateWorldPlayers(61, world.country.id, world.clubs);
     const players = [...generated.clubPlayers, ...generated.freeAgents].map((player) => {
@@ -145,7 +145,7 @@ describe('şema v1–v9 → v10 göçü', () => {
       const before = stableJson(payload);
       const migrated = migrateExportPayload(payload, version);
       expect(stableJson(payload)).toBe(before);
-      expect(migrated.schemaVersion).toBe(10);
+      expect(migrated.schemaVersion).toBe(11);
       const decoded = decodeWorld(JSON.stringify(migrated.payload));
       expect(decoded.players.every((player) => Number.isInteger(player.marketValue)
         && player.loan === null)).toBe(true);
@@ -168,13 +168,13 @@ describe('şema v1–v9 → v10 göçü', () => {
     const json = stableJson(payload);
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 8, json,
       hash: checksum(json), updatedAt: 0 });
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     expect(decodeWorld(migrated.json).career).toMatchObject({
       transferListings: [], transferCommandIds: [],
     });
   });
 
-  it('v9 kaydını v10 antrenman, haber ve oyuncu geçmişi varsayılanlarıyla yükseltir', async () => {
+  it('v9 kaydını v11 antrenman, haber ve oyuncu geçmişi varsayılanlarıyla yükseltir', async () => {
     const world = generateWorld(63);
     const generated = generateWorldPlayers(63, world.country.id, world.clubs);
     const players = [...generated.clubPlayers, ...generated.freeAgents].map((player) => {
@@ -194,7 +194,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     const migrated = await migrateRecord({ slot: 1, schemaVersion: 9, json,
       hash: checksum(json), updatedAt: 0 });
     expect(JSON.parse(json)).toEqual(before);
-    expect(migrated.schemaVersion).toBe(10);
+    expect(migrated.schemaVersion).toBe(11);
     const restored = decodeWorld(migrated.json);
     expect(restored.career).toMatchObject({
       training: { focus: 'balanced', intensity: 'normal', individual: {} },
@@ -203,7 +203,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     expect(restored.players.every((player) => player.developmentHistory?.length === 0)).toBe(true);
   });
 
-  it('v1–v9 dışa aktarma göçlerinin tamamını v10 doğrulamasından geçirir', () => {
+  it('v1–v10 dışa aktarma göçlerinin tamamını v11 doğrulamasından geçirir', () => {
     const world = generateWorld(64);
     const generated = generateWorldPlayers(64, world.country.id, world.clubs);
     const players = [...generated.clubPlayers, ...generated.freeAgents];
@@ -213,11 +213,11 @@ describe('şema v1–v9 → v10 göçü', () => {
         generateLeagueFixtures(league.clubIds, 64, league.id, 1)])),
       career: { season: 1, currentWeek: 0, results: {}, archive: [] },
     };
-    for (let version = 1; version <= 9; version += 1) {
+    for (let version = 1; version <= 10; version += 1) {
       const before = stableJson(payload);
       const migrated = migrateExportPayload(payload, version);
       expect(stableJson(payload)).toBe(before);
-      expect(migrated.schemaVersion).toBe(10);
+      expect(migrated.schemaVersion).toBe(11);
       let restored: PersistedWorld;
       try { restored = decodeWorld(stableJson(migrated.payload)); }
       catch (error) { throw new Error(`Dışa aktarma sürümü ${version}: ${String(error)}`); }
@@ -227,7 +227,7 @@ describe('şema v1–v9 → v10 göçü', () => {
     }
   });
 
-  it('v10 antrenman enumlarını, haber kimliklerini ve geçmiş aralığını doğrular', () => {
+  it('v11 antrenman enumlarını, haber kimliklerini ve geçmiş aralığını doğrular', () => {
     const world = generateWorld(65);
     const generated = generateWorldPlayers(65, world.country.id, world.clubs);
     const base = {
@@ -245,5 +245,39 @@ describe('şema v1–v9 → v10 göçü', () => {
       { id: 'dup', text: 'Haber.', season: 1, week: 2, read: false, dismissed: false },
       { id: 'dup', text: 'Haber.', season: 1, week: 3, read: false, dismissed: false },
     ] } }))).toThrow(/Kariyer haberleri geçersiz/);
+  });
+
+  it('v10→v11 kasayı ve mevcut maaşları korur, eksik sözleşmeyi görünür değerden kurar', async () => {
+    const world = generateWorld(66);
+    const generated = generateWorldPlayers(66, world.country.id, world.clubs);
+    const players = [...generated.clubPlayers, ...generated.freeAgents];
+    const targetClub = world.clubs[0]!;
+    const existing = players.find((player) => player.clubId === targetClub.id)!;
+    const missing = players.find((player) => player.clubId === targetClub.id
+      && player.id !== existing.id)!;
+    const beforeBalance = targetClub.balance;
+    const payload = {
+      world, players: players.map((player) => player.id === missing.id
+        ? { ...player, contract: null, contractId: null } : player),
+      fixtures: Object.fromEntries(world.leagues.map((league) => [league.id,
+        generateLeagueFixtures(league.clubIds, 66, league.id, 1)])),
+      career: { season: 1, currentWeek: 4, userClubId: targetClub.id, results: {}, archive: [] },
+    };
+    const json = stableJson(payload);
+    const before = JSON.parse(json);
+    const migrated = await migrateRecord({ slot: 1, schemaVersion: 10, json,
+      hash: checksum(json), updatedAt: 0 });
+    expect(JSON.parse(json)).toEqual(before);
+    expect(migrated.schemaVersion).toBe(11);
+    const restored = decodeWorld(migrated.json);
+    expect(restored.world.clubs[0]!.balance).toBe(beforeBalance);
+    expect(restored.players.find((player) => player.id === existing.id)?.contract?.wageWeekly)
+      .toBe(existing.contract?.wageWeekly);
+    expect(restored.players.find((player) => player.id === missing.id)?.contract).toMatchObject({
+      until: { season: 2, week: 46 }, wageWeekly: expect.any(Number),
+    });
+    expect(restored.career?.finances?.ledger).toEqual([]);
+    expect(restored.career?.finances?.lastTick).toMatchObject({ season: 1, week: 4 });
+    expect(restored.career?.management).toMatchObject({ status: 'in-charge', trust: 70 });
   });
 });

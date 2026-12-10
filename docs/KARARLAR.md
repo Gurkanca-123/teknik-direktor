@@ -85,3 +85,29 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Haftalık kondisyon/fitness toparlanması: düşük 30, normal 24, yüksek 14 puan + (doğal kondisyon − 10) × 0,8; sakat oyuncuda 1/3. Yüksek yoğunlukta tavan 90 (antrenman yorgunluğu).
 - Takım/bireysel antrenman ayarları yalnız kullanıcı kulübüne uygulanır; AI kulüpleri dengeli/normal çalışır.
 - Gelişim olasılık katsayısı 0,22, düşüş 0,12 (oyun içinde gözle görülür gelişim için). Motor sabitleri değişmedi.
+
+## K15. Kulüp yönetimi ve ekonomi (MUH-10 madde 4, Gurkan onayı)
+- `Club.balance` tek nakit doğruluk kaynağıdır. `transferBudget` nakit değil, yönetim harcama tavanıdır ve
+  hiçbir zaman kasayı aşamaz. `wageBudgetWeekly` haftalık ücret taahhüdü tavanıdır; transfer, kiralama ve
+  sözleşme yenilemesi sonrası toplam bu sınırı aşamaz. Tescilde kasa, transfer bütçesi ve defter aynı saf
+  işlemde güncellenir.
+- Ekonomi haftalık sabitler: lig yayın havuzu sezon başına üst lig 4.000.000, alt lig 2.200.000;
+  ana sponsor haftalık `itibar² × 75 / 46`; maaşlar mevcut sözleşmelerin toplamı; seyirci oranı
+  `clamp(0,12, 0,82, 0,12 + itibar/180 + sadakat/400 + rakip itibar/1.200)` ve bilet fiyatı
+  `12 + itibar × 0,16`. Transfer/maaş bütçesi ve değerleme katsayıları maç motorundan bağımsızdır.
+- Yönetim güveni 0–100 aralığındadır. Güven 25'in altında art arda 3 haftalık tick kovulma üretir;
+  ciddi sezon hedefi ıskalanması ayrıca 20 güven düşürür. Kovulmada itibara en yakın 3 kurgusal kulüp
+  teklifi sunulur; kabul aynı kariyer ve dünyada kullanıcı kulübünü değiştirir.
+- Haftalık güven değişimi maç galibiyeti/beraberliği/mağlubiyeti için +2/0/−2, lig hedefi
+  karşılanıyorsa +1, karşılanmıyorsa −1, maaş veya kasa disiplini bozulduysa −2'dir; haftalık toplam
+  −5…+5, güven 0…100 aralığına kırpılır.
+- Sezon sonunda lig sırası ve kupa ödülü kimlikli tekil deftere yazılır. Sözleşmesi biten oyuncu serbest
+  oyuncu olur; kulüp kadrosu 20'nin altına düşecekse en yüksek görünür piyasa değerli uygun oyuncular,
+  maaş tavanına bağlı olarak bir sezon yenilenir. Hidden traits, CA ve PA ekonomi/yönetim projeksiyonlarına
+  girmez. 24 kulüplü sabit seed sezon kabul aralığı: kulüp iflası 0 ve kullanıcı kasa oranı başlangıca göre
+  0,75–1,25.
+- Sezon hedefi, kulüp itibarı (%65) ile yalnız görünür kadro niteliği ortalamasının (%35) lig içi
+  sıralamasından belirlenir.
+- İlk sabit seed ölçümünde `transferBudget / kadro piyasa değeri` oranı 3,954–25,575 çıktı; bu değer
+  raporlandı, ancak mevcut kulüp başlangıç bütçeleri v10 göçünde korunur. Yeni kariyer oranı M4-C
+  oyun içi dengelemede tekrar değerlendirilecek.

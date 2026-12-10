@@ -8,6 +8,7 @@ import { validatePlayer } from './player-validation';
 import { validateTransferState } from './transfer-validation';
 import type { PersistedWorld } from './serialization';
 import { validateTrainingState } from './training-validation';
+import { validateManagementFinance } from './management-finance-validation';
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -61,8 +62,10 @@ function validateClub(club: unknown, countryId: string, ids: Set<string>): asser
   const validClub = typeof club.id === 'string' && typeof club.name === 'string'
     && typeof club.city === 'string' && typeof club.shortName === 'string'
     && club.countryId === countryId && typeof club.leagueId === 'string'
-    && number(club.reputation, 0, 100) && number(club.balance)
-    && number(club.transferBudget) && number(club.wageBudgetWeekly)
+    && number(club.reputation, 0, 100) && Number.isSafeInteger(club.balance)
+    && Number.isSafeInteger(club.transferBudget) && Number(club.transferBudget) >= 0
+    && Number(club.transferBudget) <= Math.max(0, Number(club.balance))
+    && Number.isSafeInteger(club.wageBudgetWeekly) && Number(club.wageBudgetWeekly) >= 0
     && number(club.fanBase) && number(club.fanLoyalty, 0, 100)
     && number(club.stadiumCapacity) && number(club.crestSeed) && !ids.has(club.id);
   if (!validClub) throw new Error('Kulüp şeması geçersiz.');
@@ -222,6 +225,7 @@ export function validatePayload(raw: unknown, config: WorldConfig): asserts raw 
   }
   if (isRecord(raw.career)) {
     const playerIds = new Set(raw.players.filter(isRecord).map((player) => String(player.id)));
+    validateManagementFinance(raw.career, clubIds, playerIds);
     validateTrainingState(raw.career, playerIds);
     const fixtures = Array.isArray(raw.career.cupFixtures) ? raw.career.cupFixtures : [];
     const results = Array.isArray(raw.career.cupResults) ? raw.career.cupResults : [];

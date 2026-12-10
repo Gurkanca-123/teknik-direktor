@@ -1,5 +1,5 @@
 export const SIM_VERSION = 'v0.1';
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 export const MATCH_ARCHIVE_LIMIT = 400;
 export interface WorldConfig {
   leagueCount: number;

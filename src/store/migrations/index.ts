@@ -5,10 +5,12 @@ import { checksum, stableJson } from '../persistence/serialization';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import { migrateTransferFields } from './transfer-fields';
+import { migrateManagementFields } from './management-fields';
 
 export type LegacyPayload = Record<string, unknown> & {
   players?: Array<Record<string, unknown>>;
-  world?: { leagues?: Array<{ id: string; tier?: number; clubIds: string[] }> };
+  world?: { clubs?: Array<Record<string, unknown>>;
+    leagues?: Array<{ id: string; tier?: number; clubIds: string[] }> };
   fixtures?: Record<string, unknown[][]>;
   career?: { season?: number; results?: Record<string, unknown>; archive?: unknown[];
     cupFixtures?: unknown[]; cupByes?: string[]; cupResults?: unknown[]; cupChampions?: unknown[];
@@ -183,6 +185,10 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
       const migrated = migrateTrainingFields(JSON.parse(current.json) as LegacyPayload);
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 10, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 10) {
+      const migrated = migrateManagementFields(JSON.parse(current.json) as LegacyPayload);
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 11, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -249,6 +255,9 @@ export function migrateExportPayload(
     } else if (version === 9) {
       current = migrateTrainingFields(current as LegacyPayload);
       version = 10;
+    } else if (version === 10) {
+      current = migrateManagementFields(current as LegacyPayload);
+      version = 11;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

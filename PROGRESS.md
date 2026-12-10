@@ -179,3 +179,20 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - Doğrulama (koordinatör, 10 Ara 2026): 63 dosyada 236 test, `tsc` + `build` temiz, `ui:check` ve `e2e` (Chromium, 360×800 ve 1366×768) geçti. Şema v10.
 - Ekran görüntüleri: `screenshots-out/{antrenman,oyuncu-karti-gelisim}-{360x800,1366x768}.png` (diğerleri yenilendi).
 - **Madde 3 (antrenman ve gelişim) tamamlandı.** Açık: maç sonrası kondisyon ~80 görünür; AI mevki dışı doldurma yabancı sınırını gözetmez; kupa maçları canlı izlenemez; gerçek telefonda kare hızı ölçülmedi.
+
+## MUH-10 — M4-A kulüp yönetimi backend'i (10 Ara 2026)
+
+- [x] Kayıt v11: finans defteri, sezon toplamları, yönetim güveni/hedefleri/iş teklifleri ve sözleşme
+  görüşmeleri; v1–v10 kayıt ve export göçleri, girdi mutate etmeden. v10'daki kasa/bütçeler/mevcut maaşlar
+  korunur; eksik sözleşmeler görünür piyasa değerinden oluşturulur.
+- [x] Ortak idempotent haftalık tick: maaş, yayın, sponsor, antrenman ve yönetim; iç saha bileti maç
+  kimliğiyle tekil. Sezon kapanışında lig/kupa ödülü, defter kapanışı, sözleşme bitişi/serbest oyuncu ve
+  kadro min 20 koruması.
+- [x] Transfer tescili kasa + transfer bütçesi + defteri atomik günceller; bonservis/kiralama/kasa/maaş
+  sınırları denetlenir. Sözleşme yenileme teklif/karşı teklif/kabul/ret ve kovulma/yeni iş komutları eklendi.
+- Hedefli doğrulama: 12 dosyada 56 test geçti; `npx tsc --noEmit` temiz. Sabit seed 24 kulüp/46 hafta:
+  iflas 0/24, kullanıcı kasa oranı 1,011 (başlangıca göre), 3.313 defter kalemi; haftalık tick 16,31 ms.
+- Ölçülen `transferBudget / kadro piyasa değeri` oranı 3,954–25,575; yeni kariyer başlangıç bütçesinin
+  yeniden dengelenmesi M4-C açık maddesi olarak kaydedildi.
+- Açık: M4-B Finans/Yönetim ve sözleşme UI'ı, son maç notlarının gösterimi ve Chromium betikleri.
+  `calibration.ts` ve `tests/engine` değiştirilmedi; tarayıcı ve tam Vitest paketi bu koşuda çalıştırılmadı.

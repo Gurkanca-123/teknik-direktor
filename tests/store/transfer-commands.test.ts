@@ -50,6 +50,14 @@ describe('komutlar: transfer pazarı', () => {
     expect(result.data.players.find((item) => item.id === player.id)?.clubId)
       .toBe(data.career!.userClubId);
     expect(userTransferBudget(result.data)).toBe(budget - fee);
+    const buyer = result.data.world.clubs.find((club) => club.id === data.career!.userClubId)!;
+    const seller = result.data.world.clubs.find((club) => club.id === player.clubId)!;
+    expect(buyer.balance).toBeLessThan(data.world.clubs.find((club) =>
+      club.id === buyer.id)!.balance);
+    expect(seller.balance).toBeGreaterThan(data.world.clubs.find((club) =>
+      club.id === seller.id)!.balance);
+    expect(result.data.career?.finances?.ledger.filter((entry) => entry.category === 'transfer'))
+      .toHaveLength(2);
   });
 
   it('kullanıcı oyuncusuna gelen AI teklifini kabul eder ve kadroyu yeniler', () => {
@@ -139,6 +147,20 @@ describe('komutlar: transfer pazarı', () => {
     const salePlayer = data.players.find((item) => item.clubId === userId)!;
     expect(loanOut(onlyTwenty, 'loan-limit', salePlayer.id, availableBuyer(data, userId).id))
       .toMatchObject({ ok: false, code: 'KADRO_ALT_SINIRI' });
+  });
+
+  it('maaş tavanı ve kasa denetimi transfer teklifini tescilden önce durdurur', () => {
+    const data = makeWorld();
+    const player = externalPlayer(data);
+    const userId = data.career!.userClubId!;
+    const noWages = { ...data, world: { ...data.world, clubs: data.world.clubs.map((club) =>
+      club.id === userId ? { ...club, wageBudgetWeekly: 0 } : club) } };
+    expect(makeOffer(noWages, { commandId: 'wage-cap', playerId: player.id, fee: 0 }))
+      .toMatchObject({ ok: false, code: 'MAAS_BUTCESI_ASILDI' });
+    const noCash = { ...data, world: { ...data.world, clubs: data.world.clubs.map((club) =>
+      club.id === userId ? { ...club, balance: 0, transferBudget: 1 } : club) } };
+    expect(makeOffer(noCash, { commandId: 'cash-cap', playerId: player.id, fee: 1 }))
+      .toMatchObject({ ok: false, code: 'KASA_YETERSIZ' });
   });
 
   it('komut kimliği tekrarında yan etki üretmez ve canlı maçta engellenir', () => {

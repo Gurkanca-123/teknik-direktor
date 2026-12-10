@@ -10,6 +10,9 @@ import type { LiveMatchState } from '../../sim/world/match-day/live';
 import type { Negotiation, TransferHistoryEntry, TransferListing, TransferOffer } from '../../sim/world/transfer';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import type { CareerNews, TrainingSettings, TrainingTick } from '../../sim/world/training/types';
+import type { CareerFinances } from '../../sim/world/economy/types';
+import type { ContractOffer, ManagementState } from '../../sim/world/management/types';
+import { createManagementState } from '../../sim/world/management/objectives';
 export interface PersistedWorld {
   world: World;
   players: Player[];
@@ -25,7 +28,9 @@ export interface PersistedWorld {
     transferOffers?: TransferOffer[]; transferHistory?: TransferHistoryEntry[];
     negotiations?: Negotiation[]; lastTransferTickWeek?: number;
     transferListings?: TransferListing[]; transferCommandIds?: string[];
-    training?: TrainingSettings; lastTrainingTick?: TrainingTick | null; news?: CareerNews[] };
+    training?: TrainingSettings; lastTrainingTick?: TrainingTick | null; news?: CareerNews[];
+    finances?: CareerFinances; management?: ManagementState; contractOffers?: ContractOffer[];
+    managementCommandIds?: string[] };
   fixtureStatus?: Record<string, 'scheduled' | 'played'>;
 }
 function normalize(value: unknown): unknown {
@@ -50,6 +55,11 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
   );
   const baseCareer = data.career ?? { season: 1, currentWeek: 0, results: {}, archive: [] };
   const clubIds = data.world.clubs.map((club) => club.id);
+  const managerClub = data.world.clubs.find((club) => club.id === baseCareer.userClubId);
+  const managerLeague = managerClub && data.world.leagues.find((league) => league.id === managerClub.leagueId);
+  const defaultManagement = baseCareer.management ?? (baseCareer.userClubId && managerClub && managerLeague
+    ? createManagementState(managerClub, managerLeague, baseCareer.season, data.world.clubs, data.players)
+    : undefined);
   const career = { ...baseCareer, dayOfWeek: baseCareer.dayOfWeek ?? 0,
     calendarWeek: baseCareer.calendarWeek ?? baseCareer.currentWeek,
     cupFixtures: baseCareer.cupFixtures ?? initialCupRound(clubIds, data.world.seed, baseCareer.season),
@@ -66,6 +76,13 @@ function withCurrentDefaults(data: PersistedWorld): PersistedWorld {
     training: baseCareer.training ?? { focus: 'balanced', intensity: 'normal', individual: {} },
     lastTrainingTick: baseCareer.lastTrainingTick ?? null,
     news: baseCareer.news ?? [],
+    finances: baseCareer.finances ?? { lastTick: null, ledger: [], seasons: data.world.clubs.map((club) => ({
+      clubId: club.id, season: baseCareer.season, openingBalance: club.balance,
+      income: 0, expenses: 0, totals: {},
+    })) },
+    ...(defaultManagement ? { management: defaultManagement } : {}),
+    contractOffers: baseCareer.contractOffers ?? [],
+    managementCommandIds: baseCareer.managementCommandIds ?? [],
     archive: baseCareer.archive.slice(-MATCH_ARCHIVE_LIMIT),
   };
   const fixtureStatus = data.fixtureStatus ?? Object.fromEntries(

@@ -9,6 +9,13 @@ export function fail(code: string, message: string): TransferCommandResult {
   return { ok: false, code, message };
 }
 
+export function registrationFail(reason: string): TransferCommandResult {
+  if (reason.includes('maaş')) return fail('MAAS_BUTCESI_ASILDI', reason);
+  if (reason.includes('Kasadaki')) return fail('KASA_YETERSIZ', reason);
+  if (reason.includes('bütçe')) return fail('BUTCE_YETERSIZ', reason);
+  return fail('TESCIL_REDDEDILDI', reason);
+}
+
 export function isRepeated(data: PersistedWorld, commandId: string): boolean {
   return data.career?.transferCommandIds?.includes(commandId) ?? false;
 }

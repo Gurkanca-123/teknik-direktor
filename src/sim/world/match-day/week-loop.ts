@@ -12,7 +12,7 @@ import { Random } from '../../../shared/random';
 import { generateCalendar } from '../calendar';
 import { advanceRestWeek } from '../squad/condition';
 import { isWindowOpen, tickTransferMarket } from '../transfer';
-import { tickTrainingThrough } from '../training/tick';
+import { tickWeeklySystemsThrough } from '../weekly-tick';
 import { chooseValidLineup } from '../squad/selection';
 import { isUnavailable } from '../squad/eligibility';
 import { createDefaultTacticPackage } from '../squad/tactics';
@@ -43,7 +43,7 @@ function refreshUnavailableSelections(data: MatchDayWorld): MatchDayWorld {
   const selections = { ...data.squadSelections };
   const tacticalPackages = { ...(data.tacticalPackages ?? {}) };
   for (const [clubId, selection] of Object.entries(selections)) {
-    // Boş yuva kullanıcı hatasıdır (maç günü reddeder); yalnız sakat/cezalı/ayrılmış oyuncu yenilemeyi tetikler.
+    // Boş yuva kullanıcı hatasıdır; yalnız uygun olmayan oyuncu yenilemeyi tetikler.
     const selectedIds = [...Object.values(selection.lineup), ...selection.substitutes]
       .filter((id): id is string => typeof id === 'string' && id.length > 0);
     const hasUnavailable = selectedIds.some((id) => {
@@ -130,7 +130,7 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
       : rollover;
   }
   data = restWeeks(data, currentWeek + 1, week - 1);
-  data = refreshUnavailableSelections(tickTrainingThrough(data,
+  data = refreshUnavailableSelections(tickWeeklySystemsThrough(data,
     data.career?.season ?? 1, currentWeek + 1, week));
   const calendarEvent = generateCalendar().find((event) => event.week === week && event.type === 'league');
   const leagueRound = calendarEvent ? Number(calendarEvent.label.replace('Lig haftası ', '')) : 0;
@@ -221,7 +221,9 @@ function findNextMatchWeek(data: MatchDayWorld, afterWeek: number): number | und
 }
 
 function restThroughSeasonEnd(data: MatchDayWorld, throughWeek: number): MatchDayWorld {
-  return restWeeks(data, throughWeek + 1, WORLD_CONFIG.matchWeekCount);
+  const rested = restWeeks(data, throughWeek + 1, WORLD_CONFIG.matchWeekCount);
+  return tickWeeklySystemsThrough(rested, data.career?.season ?? 1, throughWeek + 1,
+    WORLD_CONFIG.matchWeekCount);
 }
 
 function restWeeks(data: MatchDayWorld, fromWeek: number, throughWeek: number): MatchDayWorld {

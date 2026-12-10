@@ -2,7 +2,7 @@ import type { PersistedWorld } from '../../persistence';
 import { estimateMarketValue, isWindowOpen, registerTransfer, resolveOffer,
   type TransferOffer } from '../../../sim/world/transfer';
 import { appendOffer, canTrade, fail, finish, hasOpenPlayerNegotiation, isRepeated,
-  newOffer, worldView, type TransferCommandResult } from './common';
+  newOffer, registrationFail, worldView, type TransferCommandResult } from './common';
 
 export interface OfferTerms {
   commandId: string;
@@ -47,17 +47,24 @@ export function makeOffer(data: PersistedWorld, terms: OfferTerms): TransferComm
   if (!club || club.transferBudget < terms.fee) {
     return fail('BUTCE_YETERSIZ', 'Transfer bütçesi bu teklife yetmiyor.');
   }
+  if (club.balance < terms.fee) return fail('KASA_YETERSIZ', 'Kasadaki para bu bonservise yetmiyor.');
   if (hasOpenPlayerNegotiation(data, player.id)) {
     return fail('PAZARLIK_ACIK', 'Bu oyuncu için açık bir pazarlık var.');
   }
   const offer = newOffer(data, { id: `offer_${terms.commandId}`, playerId: player.id,
     fromClubId: player.clubId, toClubId: userId, kind: terms.kind ?? 'permanent',
     fee: terms.fee, wageWeekly: terms.wageWeekly ?? player.contract?.wageWeekly ?? 0 });
+  const committedWages = data.players.filter((item) => item.clubId === userId && item.contract)
+    .reduce((sum, item) => sum + (item.contract?.wageWeekly ?? 0), offer.kind === 'permanent'
+      ? offer.wageWeekly : player.contract?.wageWeekly ?? 0);
+  if (committedWages > club.wageBudgetWeekly) {
+    return fail('MAAS_BUTCESI_ASILDI', 'Teklif haftalık maaş bütçesini aşıyor.');
+  }
   if (!isWindowOpen(offer.windowWeek)) return fail('TRANSFER_PENCERE_KAPALI', 'Transfer penceresi kapalı.');
   const response = resolveOffer(offer, worldView(data));
   if (response.offer.status === 'accepted') {
     const registered = registerTransfer(worldView(data), response.offer);
-    if (!registered.ok) return fail('TESCIL_REDDEDILDI', registered.reason);
+    if (!registered.ok) return registrationFail(registered.reason);
     const completed = { ...response.offer, status: 'completed' as const };
     const next = storeResponse(registered.data as PersistedWorld, completed,
       { ...response.negotiation, status: 'completed' });
@@ -90,7 +97,7 @@ export function respondToOffer(data: PersistedWorld, commandId: string, offerId:
     return { ok: true, data: finish(next, commandId) };
   }
   const registered = registerTransfer(worldView(data), offer);
-  if (!registered.ok) return fail('TESCIL_REDDEDILDI', registered.reason);
+  if (!registered.ok) return registrationFail(registered.reason);
   const completed = { ...offer, status: 'completed' as const };
   const prior = data.career!.negotiations?.find((item) => item.offerId === offerId);
   const next = storeResponse(registered.data as PersistedWorld, completed,
@@ -120,7 +127,7 @@ export function counterOffer(data: PersistedWorld, terms: OfferTerms): TransferC
   }
   const buyerId = prior.toClubId;
   const buyer = data.world.clubs.find((item) => item.id === buyerId);
-  if (!buyer || buyer.transferBudget < terms.fee) {
+  if (!buyer || buyer.transferBudget < terms.fee || buyer.balance < terms.fee) {
     return fail('BUTCE_YETERSIZ', 'Transfer bütçesi bu teklife yetmiyor.');
   }
   const counter = { ...prior, fee: terms.fee,
@@ -141,7 +148,7 @@ export function counterOffer(data: PersistedWorld, terms: OfferTerms): TransferC
       rounds: counter.round, status };
     if (accepts) {
       const registered = registerTransfer(worldView(data), nextOffer);
-      if (!registered.ok) return fail('TESCIL_REDDEDILDI', registered.reason);
+      if (!registered.ok) return registrationFail(registered.reason);
       const completed = { ...nextOffer, status: 'completed' as const };
       const next = storeResponse(registered.data as PersistedWorld, completed,
         { ...nextNegotiation, status: 'completed' });
@@ -152,7 +159,7 @@ export function counterOffer(data: PersistedWorld, terms: OfferTerms): TransferC
   const response = resolveOffer(counter, worldView(data));
   if (response.offer.status === 'accepted') {
     const registered = registerTransfer(worldView(data), response.offer);
-    if (!registered.ok) return fail('TESCIL_REDDEDILDI', registered.reason);
+    if (!registered.ok) return registrationFail(registered.reason);
     const completed = { ...response.offer, status: 'completed' as const };
     const next = storeResponse(registered.data as PersistedWorld, completed,
       { ...response.negotiation, status: 'completed' });
