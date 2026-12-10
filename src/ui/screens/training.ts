@@ -30,7 +30,9 @@ function playerRow(player: PersistedWorld['players'][number], season: number, we
   return `<li class="training-player" data-player-id="${player.id}">`
     + `<span class="position-badge">${position}</span><span class="training-name">`
     + `<b>${player.givenName} ${player.familyName}</b><small>${ageFromBirthDay(player.birthDay) + season - 1} yaş`
-    + ` · ${summary.hint} · ↑${summary.up} / ↓${summary.down}</small>${injury}</span>`
+    + ` · <span class="development-hint">${summary.hint}</span>`
+    + ` · <span title="Son 4 hafta nitelik artışı/düşüşü">↑${summary.up} / ↓${summary.down}</span>`
+    + `</small>${injury}</span>`
     + `<span class="training-condition-wrap">${conditionMeter(player.condition)}</span>`
     + `<label class="sr-only" for="focus-${player.id}">Bireysel odak: ${player.givenName} `
     + `${player.familyName}</label><select id="focus-${player.id}" data-individual-focus="${player.id}">`
@@ -50,7 +52,8 @@ export function trainingScreen(data: PersistedWorld, nav = ''): string {
     `<option value="${value}" ${settings.intensity === value ? 'selected' : ''}>${label}</option>`).join('');
   return `<section class="training-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
     + `<h1>Antrenman</h1><p>Takım programını ve oyuncu odaklarını belirle.</p></div>${nav}</header>`
-    + `<div class="training-settings card"><label>Takım odağı <select id="training-focus">${focuses}</select></label>`
+    + `<div class="training-settings card">`
+    + `<label>Takım odağı <select id="training-focus">${focuses}</select></label>`
     + `<label>Yoğunluk <select id="training-intensity">${intensities}</select></label>`
     + `<p>Yüksek yoğunluk daha hızlı gelişim sağlar; yorgunluğu ve sakatlık riskini artırır.</p>`
     + `<button class="primary" data-save-training>Ayarları kaydet</button>`

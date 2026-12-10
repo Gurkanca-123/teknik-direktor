@@ -101,12 +101,18 @@ function trainPlayer(player: Player, season: number, week: number, data: Trainin
   let injuryStatus = player.injuryStatus;
   if (remainingInjury === 0) injuryStatus = 'none';
   else if (injuryStatus === 'injured') injuryStatus = 'rehab';
-  const settings = data.career?.training;
+  // Antrenman ayarları yalnız kullanıcı kulübüne uygulanır; AI kulüpleri dengeli/normal çalışır.
+  const settings = player.clubId === data.career?.userClubId ? data.career?.training : undefined;
   const intensity = settings?.intensity ?? 'normal';
-  const conditionLoss = intensity === 'high' ? 6 : intensity === 'low' ? -3 : 0;
+  // Haftalık doğal toparlanma (maçlar arası ~5 gün) eksi antrenman yükü; doğal kondisyon hızlandırır.
+  const naturalFitness = player.attributes[attributeKeys.indexOf('natural_fitness')] ?? 10;
+  const recovery = (intensity === 'high' ? 14 : intensity === 'low' ? 30 : 24) + (naturalFitness - 10) * 0.8;
+  const conditionLoss = -Math.round(injuryStatus === 'none' ? recovery : recovery / 3);
+  // Yüksek yoğunlukta antrenman yorgunluğu kondisyonu tam doldurmaz.
+  const maxCondition = intensity === 'high' ? Math.max(90, Math.min(100, next.condition)) : 100;
   next = { ...next, injuryDaysRemaining: remainingInjury, injuryStatus,
-    condition: Math.max(0, Math.min(100, next.condition - conditionLoss)),
-    fitness: Math.max(0, Math.min(100, next.fitness - conditionLoss)) };
+    condition: Math.max(0, Math.min(maxCondition, next.condition - conditionLoss)),
+    fitness: Math.max(0, Math.min(maxCondition, next.fitness - conditionLoss)) };
   if (week < 1 || week > 38 || next.clubId === null || injuryStatus !== 'none') return next;
   const age = ageForSeason(player, season);
   const random = new Random(`${data.world.seed}:training:${season}:${week}:${player.id}`);
@@ -117,10 +123,10 @@ function trainPlayer(player: Player, season: number, week: number, data: Trainin
   const position = primaryPosition(player);
   const keys = attributeKeys.map((key, index) => ({ key, index,
     weight: attributeWeight(key, position, settings?.focus ?? 'balanced', settings?.individual[player.id]) }));
-  if (score > 0 && random.next() < score * 0.12 && player.ca < player.pa) {
+  if (score > 0 && random.next() < score * 0.22 && player.ca < player.pa) {
     const chosen = random.weighted(keys.map((item) => ({ value: item, weight: item.weight })));
     next = applyAttributeChange(next, chosen.index, 1, season, week);
-  } else if (score < 0 && random.next() < -score * 0.08) {
+  } else if (score < 0 && random.next() < -score * 0.12) {
     const chosen = random.weighted(keys.map((item) => ({ value: item, weight: item.weight })));
     next = applyAttributeChange(next, chosen.index, -1, season, week);
   }

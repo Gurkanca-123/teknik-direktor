@@ -80,3 +80,8 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Yüksek yoğunluk daha hızlı nitelik gelişimi sağlar; kondisyon kaybını ve sakatlık olasılığını artırır. Gelişim yalnız sezonun 1–38. haftalarında işler.
 - Kullanıcının ilk 11'inde sakatlanan/ayrılan oyuncu varsa yalnız uygun olmayan oyuncu aynı yuvaya kadrodaki en uygun yedekle değiştirilir; diğer seçimler korunur ve sakatlık değişimi kariyer haberi olur. Eksik yuva maç günü doğrulamasında reddedilir. AI kadroları deterministik yeniden kurulur.
 - Kariyer haberleri okunmamış vurgusu ve kalıcı kapatma durumu taşır. Kadrodan ayrılma haberi ana sayfa ile maç günü ekranında aynı haber kaydından görünür; kapatılması iki ekrandan da kaldırır.
+
+### K14 ekleri (koordinatör)
+- Haftalık kondisyon/fitness toparlanması: düşük 30, normal 24, yüksek 14 puan + (doğal kondisyon − 10) × 0,8; sakat oyuncuda 1/3. Yüksek yoğunlukta tavan 90 (antrenman yorgunluğu).
+- Takım/bireysel antrenman ayarları yalnız kullanıcı kulübüne uygulanır; AI kulüpleri dengeli/normal çalışır.
+- Gelişim olasılık katsayısı 0,22, düşüş 0,12 (oyun içinde gözle görülür gelişim için). Motor sabitleri değişmedi.

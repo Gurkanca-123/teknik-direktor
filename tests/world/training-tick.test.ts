@@ -107,13 +107,22 @@ describe('haftalık antrenman ve gelişim tick’i', () => {
 
   it('yüksek yoğunluk sakatlık riskini artırır, sezon sonu gençleri deterministik ekler', () => {
     const normal = makeCareer();
-    const high = makeCareer();
-    normal.career = { ...normal.career!, training: { focus: 'balanced', intensity: 'normal', individual: {} } };
-    high.career = { ...high.career!, training: { focus: 'balanced', intensity: 'high', individual: {} } };
-    const normalAfter = tickTrainingThrough(normal, 1, 1, 38);
-    const highAfter = tickTrainingThrough(high, 1, 1, 38);
-    const hurt = (players: typeof normal.players) => players.filter((player) => player.injuryStatus !== 'none').length;
-    expect(hurt(highAfter.players)).toBeGreaterThan(hurt(normalAfter.players));
+    // Antrenman ayarı yalnız kullanıcı kulübüne uygulanır: her kulüp sırayla kullanıcı kabul edilip
+    // 38 haftadaki yeni sakatlık sayısı toplanır.
+    const onsets = (intensity: 'normal' | 'high') => normal.world.clubs.slice(0, 12).reduce((total, club) => {
+      let data = { ...makeCareer() };
+      data.career = { ...data.career!, userClubId: club.id,
+        training: { focus: 'balanced', intensity, individual: {} } };
+      let count = 0;
+      for (let week = 1; week <= 38; week += 1) {
+        const before = new Map(data.players.map((player) => [player.id, player.injuryStatus]));
+        data = tickTraining(data, 1, week);
+        count += data.players.filter((player) => player.clubId === club.id && player.injuryStatus === 'injured'
+          && before.get(player.id) === 'none').length;
+      }
+      return total + count;
+    }, 0);
+    expect(onsets('high')).toBeGreaterThan(onsets('normal'));
     const club = normal.world.clubs.find((item) => {
       const size = normal.players.filter((player) => player.clubId === item.id).length;
       return size < 23;
@@ -131,7 +140,7 @@ describe('haftalık antrenman ve gelişim tick’i', () => {
     expect(additions.players.filter((player) => player.clubId === club.id).length).toBeLessThanOrEqual(24);
     expect(recruits.every((player) => [16, 17].includes(Math.floor(40 - player.birthDay / 52)))).toBe(true);
     expect(additions.news[0]?.text).toContain('Altyapıdan');
-  });
+  }, 30_000);
 
   it('tam oyuncu havuzunda tek haftalık tick 30 ms bütçesini karşılar', () => {
     const data = makeCareer();

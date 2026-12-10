@@ -129,7 +129,12 @@ export function renderApp(root: HTMLElement): void {
       element.onclick = () => { selectedClub = element.dataset.club ?? ''; page = 'detail'; render(); };
     });
     root.querySelectorAll<HTMLElement>('[data-player]').forEach((element) => {
-      element.onclick = () => { selectedPlayer = element.dataset.player ?? ''; page = 'player'; render(); };
+      element.onclick = () => {
+        selectedPlayer = element.dataset.player ?? '';
+        if (page !== 'player') history.push(page);
+        page = 'player';
+        render();
+      };
     });
     root.querySelectorAll<HTMLSelectElement>('[data-slot]').forEach((select) => {
       select.addEventListener('change', () => {
