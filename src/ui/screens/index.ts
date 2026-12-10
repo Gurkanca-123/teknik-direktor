@@ -3,8 +3,8 @@ import { randomSeed } from '../../shared/random';
 import { generateWorldPlayers } from '../../data/generators/player';
 import { generateLeagueFixtures } from '../../sim/world/competitions';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
-import { loadSlot, saveSlot, type PersistedWorld } from '../../store/persistence';
-import { downloadSave, importSave } from '../../store/export';
+import type { PersistedWorld } from '../../store/persistence';
+import { bindSaveActions } from './save-actions';
 import { formations } from '../../sim/world/squad/formations';
 import { autoSelect, selectFormation, setLineupPlayer, setSubstitute } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
@@ -15,7 +15,7 @@ import { bindTacticActions } from './tactic-actions';
 import { saveTactic } from '../../store/commands/tactics';
 import { startLiveMatch } from '../../store/commands/match-day';
 import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
-import { bindQuickPlay, wrapInShell } from './shell-actions';
+import { bindQuickPlay, followQuickAction, wrapInShell } from './shell-actions';
 import { bindSettings } from './settings';
 import { bindLiveMatchActions } from './live-match-actions';
 import { bindTransferActions } from './transfer-actions';
@@ -114,7 +114,9 @@ export function renderApp(root: HTMLElement): void {
         if (page === 'squad' || page === 'lineup') {
           selectedClub ||= data?.world.clubs[0]?.id ?? '';
         }
+        if (element.dataset.transferOpen) transferState.tab = element.dataset.transferOpen as typeof transferState.tab;
         render();
+        followQuickAction(root, element);
       };
     });
     bindManagementActions({ root, getData: () => data, setData: (next) => { data = next; }, render,
@@ -145,6 +147,7 @@ export function renderApp(root: HTMLElement): void {
         if (page !== 'player') history.push(page);
         page = 'player';
         render();
+        followQuickAction(root, element);
       };
     });
     root.querySelectorAll<HTMLSelectElement>('[data-slot]').forEach((select) => {
@@ -266,38 +269,12 @@ export function renderApp(root: HTMLElement): void {
         return `<h2>${leagueName}</h2>${matchHtml}`;
       }).join('');
     });
-    root.querySelectorAll<HTMLButtonElement>('[data-save]').forEach((button) => {
-      button.onclick = async () => {
-        if (!data) return;
-        data.squadSelections = { ...selections };
-        await saveSlot(Number(button.dataset.save), data);
-        alert('Kariyer kaydedildi.');
-      };
-    });
-    root.querySelectorAll<HTMLButtonElement>('[data-load]').forEach((button) => {
-      button.onclick = async () => {
-        data = await loadSlot(Number(button.dataset.load));
-        if (!data) {
-          alert('Bu yuva boş.');
-          return;
-        }
-        Object.assign(selections, data.squadSelections ?? {});
-        selectedClub = data.career?.userClubId ?? data.world.clubs[0]!.id;
-        page = data.career?.userClubId ? 'table' : 'club-select';
-        currentLeague = data.world.leagues[0].id;
-        render();
-      };
-    });
-    root.querySelector('#export')?.addEventListener('click', () => { if (data) downloadSave(data); });
-    root.querySelector('#import-file')?.addEventListener('change', async (event) => {
-      const file = (event.target as HTMLInputElement).files?.[0];
-      if (file) {
-        data = importSave(await file.text());
-        selectedClub = data.career?.userClubId ?? data.world.clubs[0]!.id;
-        page = data.career?.userClubId ? 'table' : 'club-select';
-        currentLeague = data.world.leagues[0].id;
-        render();
-      }
+    bindSaveActions(root, () => data, selections, (next) => {
+      data = next;
+      selectedClub = next.career?.userClubId ?? next.world.clubs[0]!.id;
+      page = next.career?.userClubId ? 'table' : 'club-select';
+      currentLeague = next.world.leagues[0].id;
+      render();
     });
     root.querySelector<HTMLSelectElement>('#week')?.dispatchEvent(new Event('change'));
   };

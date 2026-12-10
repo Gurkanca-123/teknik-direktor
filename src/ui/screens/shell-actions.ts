@@ -79,3 +79,18 @@ export function bindQuickPlay(root: HTMLElement, getData: () => PersistedWorld |
     });
   });
 }
+
+/** Hızlı aksiyon sonrası: hedef denetime odaklan ya da sözleşme penceresini aç. */
+export function followQuickAction(root: HTMLElement, element: HTMLElement): void {
+  const focus = element.dataset.focusTarget;
+  if (focus) {
+    const target = root.querySelector<HTMLElement>(focus);
+    target?.scrollIntoView?.({ block: 'center' });
+    target?.focus({ preventScroll: true });
+  }
+  if (element.dataset.openContract) {
+    const open = root.querySelector<HTMLButtonElement>('[data-contract-open]');
+    open?.click();
+    root.querySelector<HTMLElement>('[data-contract-dialog]')?.scrollIntoView?.({ block: 'center' });
+  }
+}

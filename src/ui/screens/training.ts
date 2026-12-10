@@ -3,7 +3,7 @@ import { DEFAULT_TRAINING } from '../../sim/world/training';
 import { ageFromBirthDay } from '../../data/generators/player/age';
 import { developmentSummary } from './training-view';
 
-const focusLabels: Record<string, string> = {
+export const focusLabels: Record<string, string> = {
   attack: 'Hücum', defense: 'Savunma', physical: 'Fiziksel', tactical: 'Taktik',
   'set-piece': 'Duran toplar', balanced: 'Dengeli',
 };

@@ -4,7 +4,7 @@ import { incomingTransferOffers } from '../../store/projections/transfer-market'
 import { transferWindowText } from './transfer-market';
 import { careerNewsMarkup } from './news-view';
 import { managementPanel } from './management-view';
-import { homeKpis } from './home-kpis';
+import { homeKpis, quickActions } from './home-kpis';
 import { availabilityCard, facilitiesCard, financeSummaryCard, inboxCard, leagueSummaryCard, newsTicker,
   matchDayBanner, nextMatchCard, spotlightCard, transfersCard, type NextMatchInfo } from './home-cards';
 
@@ -26,6 +26,7 @@ export function homeScreen(data: PersistedWorld): string {
     + `${days[data.career?.dayOfWeek ?? 0]}</p></header>`
     + matchDayBanner(data, club, info)
     + homeKpis(data, club, info, roster)
+    + quickActions(data, roster)
     + newsTicker(data)
     + `<div class="home-grid home-cards home-primary">${live}`
     + nextMatchCard(data, club, info)

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { advanceDay, openScreen } from './lib/nav.mjs';
 import { assertMatchDayStops } from './lib/matchday-flow.mjs';
+import { exerciseQuickActions } from './lib/quick-actions-flow.mjs';
 import { mkdirSync } from 'node:fs';
 import { assertNoHorizontalOverflow, assertStandings, tableSnapshot } from './lib/e2e-table.mjs';
 import { exerciseTacticBoard } from './lib/tactic-board-flow.mjs';
@@ -56,6 +57,7 @@ async function runFlow(viewport) {
     await page.getByLabel('Yöneteceğin kulüp').selectOption(transferClub);
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
+    await exerciseQuickActions(page);
     await exerciseTraining(page);
     await openScreen(page, 'Finans');
     await page.getByRole('heading', { name: 'Finans' }).waitFor();

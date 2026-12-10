@@ -273,3 +273,7 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   kapatılabilir), isteğe bağlı kısa ses (Web Audio, varsayılan kapalı). Devre arası paneli kontrollerin hemen
   altında, sarı çerçeveli ve görünür alana kaydırılır. Testler `tests/ui/live-highlight.test.ts`; E2E sticky skor,
   vurgu ve devre arası paneli görünürlüğü. Görüntü: `screenshots-out/{mac-vurgu,devre-arasi-panel}-*.png`.
+- [x] Adım 5a — ana sayfa "Hızlı aksiyonlar" şeridi (`quickActions`): Antrenman odağı (Antrenman ekranı,
+  takım odağı seçimine odaklanır), Sözleşme uzat (sözleşmesi en yakın biten oyuncunun kartı, yenileme penceresi
+  açık gelir), Transfer teklifi (Transfer ekranı pazar sekmesi). `index.ts` 300 satır altına indirildi
+  (`save-actions.ts`). Test: `tests/ui/home-hierarchy.test.ts`; E2E `scripts/lib/quick-actions-flow.mjs`.

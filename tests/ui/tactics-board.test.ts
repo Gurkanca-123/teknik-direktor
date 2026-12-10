@@ -78,6 +78,7 @@ describe('önerilen yedekler ve diziliş geri bildirimi', () => {
     expect(html).toContain('Önerilen yedekler');
     expect(html.match(/data-recommend-player=/g)).toHaveLength(subs.length);
     expect(html).toMatch(/%\d+/);
-    expect(formationChangeText('4-4-2', '4-3-3', 70, 67, 61)).toBe('4-4-2 → 4-3-3: takım puanı 67 (−3) · taktik uyumu 61');
+    expect(formationChangeText('4-4-2', '4-3-3', 70, 67, 61))
+      .toBe('4-4-2 → 4-3-3: takım puanı 67 (−3) · taktik uyumu 61');
   });
 });
