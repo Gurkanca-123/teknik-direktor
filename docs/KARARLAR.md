@@ -129,3 +129,19 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
   ~1 milyon kr çıkıp kasayı sezonda ~2,4 katına çıkarıyordu. Bilet fiyatı koltuk başı
   1,2 + itibar × 0,016 kr, yayın geliri 1. lig 3,0 M / 2. lig 1,7 M kr/sezon. Test artık tüm lig iç saha
   biletlerini ve sezon sonu ödüllerini içerir: kullanıcı kasa oranı 1,210, tüm kulüpler 0,847–1,210, iflas 0/24.
+
+## K16. Taktik tahtası ve kartlı ana sayfa (MUH-10 madde 5, 10 Ara 2026)
+- Referans görsellerden yalnız yerleşim alındı; armalar `crestSeed`'den üretilen kendi SVG kalkanlarımız,
+  mevki kısaltmaları kendi Türkçe kodlarımız (KL, STP, SLB, SĞB, ÖL, OS, SLK, SĞK, OOS, FV). Varlık/logo/isim yok.
+- Taktik ekranı: sol yeşil saha + 11 kart (görünür güç 1–20, mevki kodu, kondisyon çubuğu, form ikonu
+  ▲/●/▼); kenar rengi mevki uyumu: ≥75 yeşil, 40–74 turuncu, <40 kırmızı. Sağda Kadro/Diziliş/Talimatlar/
+  Roller sekmeleri. Takım puanı = 11 yuvanın (görünür güç × 5 × uyum katsayısı 1/0,93/0,82/0,6) ortalaması.
+- Etkileşim: dokun-seç (kart → hedef) her boyutta; masaüstünde ayrıca HTML5 sürükle-bırak. Yuva↔yuva yer
+  değiştirir; yedek→yuva yerine çıkanı yedeğe alır; kadro→yuva çıkanı kadroya döner; yedek↔kadro değişim;
+  yedek/kadro alanına bırakma yedeğe alır/kadrodan çıkarır. Tüm hamleler mevcut kadro doğrulamasından geçer
+  (sakat/cezalı, mevki uygunsuz, yabancı sınırı, 7 yedek). Seçili yuva için en uygun 3 kadro dışı oyuncu vurgulanır.
+- Diziliş taslağı kayıtlı dizilişten farklıyken saha önizlemedir (etkileşim kapalı); kaydedince ilk 11 kurulur.
+- Ana sayfa: haber şeridi, büyük sıradaki maç kartı (iki arma, lig/hafta, Cumartesi, fikstür kimliğinden
+  deterministik başlama saati, ev sahibinin şehir stadyumu ve kapasitesi, Takım/Taktikler/Maç günü), öne çıkan
+  oyuncu, gelen kutusu, yönetim, lig özeti (kendi sıramızın çevresi), son transferler, sakat/cezalı, finans
+  özeti, tesisler ve kulüp. Reklam/mağaza alanı yok.

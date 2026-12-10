@@ -4,6 +4,9 @@ import { formations } from '../../sim/world/squad/formations';
 import type { PersistedWorld } from '../../store/persistence';
 import { calculateTacticalFit } from '../../sim/world/squad/tactics';
 import { autoSelect, selectFormation } from '../../store/commands/squad';
+import type { SquadSelection } from '../../sim/world/squad';
+import { benchMarkup, defaultBoardUi, pitchMarkup, positionShort, teamScore,
+  type BoardTab, type TacticBoardUi } from './tactics-board';
 
 const attacks = [
   'short_buildup', 'long_ball', 'wing_play', 'central_attack', 'through_balls', 'slow_buildup', 'fast_transition',
@@ -16,21 +19,41 @@ const labels: Record<string, string> = {
   back_three: 'Üçlü savunma', wide_block: 'Geniş blok', counter: 'Kontra atak',
 };
 
-export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: TacticPackage, nav: string): string {
+const tabNames: Record<BoardTab, string> = {
+  squad: 'Kadro', formation: 'Diziliş', instructions: 'Talimatlar', roles: 'Roller',
+};
+
+function optionList(ids: readonly string[], current: string): string {
+  return ids.map((id) => `<option value="${id}" ${current === id ? 'selected' : ''}>${labels[id]}</option>`).join('');
+}
+
+function rolesMarkup(tactic: TacticPackage, squad: PersistedWorld['players'], selection?: SquadSelection): string {
+  return formations[tactic.formation].slots.map((slot) => {
+    const player = squad.find((item) => item.id === selection?.lineup[slot.id]);
+    const playerName = player ? `${player.givenName} ${player.familyName}` : 'Oyuncu seçilmedi';
+    const options = rolesForPosition(slot.position).map((role) => `<option value="${role}" `
+      + `${tactic.roles[slot.id] === role ? 'selected' : ''}>${ROLE_CATALOG[role].label}</option>`).join('');
+    return `<label class="tactic-role">${positionShort[slot.position]} · ${playerName}`
+      + `<select data-role="${slot.id}">${options}</select></label>`;
+  }).join('');
+}
+
+function formationMarkup(tactic: TacticPackage): string {
+  const tiles = Object.keys(formations).map((id) => `<button type="button" class="formation-tile`
+    + `${tactic.formation === id ? ' active' : ''}" data-formation-pick="${id}" `
+    + `aria-pressed="${tactic.formation === id}">${id}</button>`).join('');
+  return `<label>Diziliş<select id="tactic-formation">${Object.keys(formations).map((id) =>
+    `<option ${tactic.formation === id ? 'selected' : ''}>${id}</option>`).join('')}</select></label>`
+    + `<div class="formation-tiles">${tiles}</div>`
+    + '<p class="board-hint">Diziliş değişikliği kaydedilince ilk 11 yeni dizilişe göre otomatik kurulur.</p>';
+}
+
+export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: TacticPackage, nav: string,
+  ui: TacticBoardUi = defaultBoardUi()): string {
   const formation = formations[tactic.formation];
   const squad = data.players.filter((player) => player.clubId === clubId);
   const selection = previewSelection(data, clubId, tactic.formation, squad);
-  const lineup = formation.slots.map((slot) => {
-    const player = squad.find((item) => item.id === selection?.lineup[slot.id]);
-    const roles = rolesForPosition(slot.position);
-    const playerName = player ? `${player.givenName} ${player.familyName}` : 'Oyuncu seçilmedi';
-    const options = roles.map((role) => {
-      const selected = tactic.roles[slot.id] === role ? 'selected' : '';
-      return `<option value="${role}" ${selected}>${ROLE_CATALOG[role].label}</option>`;
-    }).join('');
-    return `<label class="tactic-role">${slot.position} · ${playerName}
-      <select data-role="${slot.id}">${options}</select></label>`;
-  }).join('');
+  const interactive = Boolean(selection) && data.squadSelections?.[clubId]?.formation === tactic.formation;
   const fit = selection ? calculateTacticalFit(formation.slots.flatMap((slot) => {
     const player = squad.find((item) => item.id === selection.lineup[slot.id]);
     return player ? [{ player, position: slot.position }] : [];
@@ -39,27 +62,30 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
     <span>${instructionLabel(key)}</span><small>${instructionDescription(key)}</small>
     <input type="range" min="0" max="100" value="${setting.raw}" data-instruction="${key}">
   </label>`).join('');
-  return `<header><h1>Taktik</h1>${nav}</header><main class="tactics-page">
-    <p class="tactic-overview">${tacticSummary(tactic)}</p>
-    <label>Diziliş<select id="tactic-formation">${Object.keys(formations).map((id) => {
-      const selected = tactic.formation === id ? 'selected' : '';
-      return `<option ${selected}>${id}</option>`;
-    }).join('')}</select></label>
-    <div class="tactic-plans">
-      <label>Hücum planı<select id="attack-plan">${attacks.map((id) => {
-        const selected = tactic.attackPlan === id ? 'selected' : '';
-        return `<option value="${id}" ${selected}>${labels[id]}</option>`;
-      }).join('')}</select></label>
-      <label>Savunma planı<select id="defence-plan">${defences.map((id) => {
-        const selected = tactic.defencePlan === id ? 'selected' : '';
-        return `<option value="${id}" ${selected}>${labels[id]}</option>`;
-      }).join('')}</select></label>
-    </div>
-    <h2>Takım talimatları</h2><div class="instruction-grid">${instructions}</div>
-    <h2>Oyuncu rolleri</h2><div class="role-grid">${lineup}</div>
-    <p class="fit-summary">Taktik uyumu: <strong id="fit-value">${fit}</strong>/100 · ${fitText(fit)}</p>
-    <button id="save-tactic" class="primary">Taktiği kaydet</button>
-    <button id="load-tactic">Kaydedilmiş taktiği aç</button>
+  const tabs = (Object.keys(tabNames) as BoardTab[]).map((tab) => `<button type="button" role="tab" `
+    + `data-board-tab="${tab}" aria-selected="${ui.tab === tab}">${tabNames[tab]}</button>`).join('');
+  const panel = (tab: BoardTab, body: string) => `<div class="board-panel" role="tabpanel" `
+    + `data-board-panel="${tab}"${ui.tab === tab ? '' : ' hidden'}>${body}</div>`;
+  const score = selection ? teamScore(selection, squad) : 0;
+  return `<header><h1>Taktik</h1>${nav}</header><main class="tactics-page tactics-board">
+    <section class="board-left">${selection ? pitchMarkup(selection, squad, ui, interactive)
+      : '<p>İlk 11 henüz kurulmadı.</p>'}
+      <div class="board-footer"><span>Takım puanı <b class="team-score" data-team-score>${score}</b></span>
+        <span>Taktik uyumu <b id="fit-value">${Math.round(fit)}</b>/100</span>
+        <span>Diziliş <b class="formation-indicator">${tactic.formation}</b></span></div>
+      ${interactive ? '' : '<p class="board-hint">Önizleme: diziliş kaydedilince oyuncular yerleştirilebilir.</p>'}
+      <p class="board-message" role="status">${ui.message}</p></section>
+    <section class="board-right"><nav class="board-tabs" role="tablist" aria-label="Taktik bölümleri">${tabs}</nav>
+      ${panel('squad', selection ? benchMarkup(selection, squad, ui, interactive) : '')}
+      ${panel('formation', formationMarkup(tactic))}
+      ${panel('instructions', `<p class="tactic-overview">${tacticSummary(tactic)}</p><div class="tactic-plans">
+        <label>Hücum planı<select id="attack-plan">${optionList(attacks, tactic.attackPlan)}</select></label>
+        <label>Savunma planı<select id="defence-plan">${optionList(defences, tactic.defencePlan)}</select></label>
+        </div><div class="instruction-grid">${instructions}</div>`)}
+      ${panel('roles', `<div class="role-grid">${rolesMarkup(tactic, squad, selection)}</div>`)}
+      <p class="fit-summary">${fitText(Math.round(fit))}</p>
+      <div class="board-actions"><button id="save-tactic" class="primary">Taktiği kaydet</button>
+      <button id="load-tactic">Kaydedilmiş taktiği aç</button></div></section>
   </main>`;
 }
 

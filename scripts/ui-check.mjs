@@ -57,6 +57,8 @@ try {
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     await click(page.getByRole('button', { name: 'Kulübü seç ve devam et' }));
     await page.locator('.home-screen').waitFor();
+    await page.locator('[data-next-match] .club-crest').first().waitFor();
+    await assertNoHorizontalOverflow(page, 'Ana sayfa kartları', viewport.width);
     await openScreen(page, 'Lig tablosu');
     await page.getByRole('heading', { name: 'Lig tablosu' }).waitFor();
     await page.locator('[data-shell-home]').waitFor();
@@ -80,6 +82,10 @@ try {
     await openScreen(page, 'Taktik');
     await page.getByRole('heading', { name: 'Taktik' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Taktik', viewport.width);
+    for (const tab of ['formation', 'instructions', 'roles', 'squad']) {
+      await page.locator(`[data-board-tab="${tab}"]`).click();
+      await assertNoHorizontalOverflow(page, `Taktik ${tab}`, viewport.width);
+    }
     await openScreen(page, 'Maç günü');
     await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);

@@ -24,7 +24,11 @@ import { bindTrainingActions } from './training-actions';
 import { calibrateInitialClubFinance } from '../../sim/world/economy';
 import { bindManagementActions, withManagedCareer } from './management-actions';
 import type { FinancePeriod } from './finance';
+import { defaultBoardUi } from './tactics-board';
+import { bindTacticBoardActions } from './tactics-board-actions';
 import './style.css';
+import './tactics-board.css';
+import './home-cards.css';
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
   let selectedClub = '';
@@ -34,6 +38,7 @@ export function renderApp(root: HTMLElement): void {
   let currentLeague = '';
   let selectedPlayer = '';
   let financePeriod: FinancePeriod = 'week';
+  const tacticUi = defaultBoardUi();
   const transferState = defaultTransferUiState();
   const selections: Record<string, SquadSelection> = {};
   const tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>> = {};
@@ -45,7 +50,7 @@ export function renderApp(root: HTMLElement): void {
     + '<button data-page="match-day">Maç günü</button><button data-page="cup">Kupa</button></nav>';
   let lineupError = ''; const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
-      selections, tacticDrafts, lineupError, nav, squadSort, transferState, financePeriod });
+      selections, tacticDrafts, lineupError, nav, squadSort, transferState, financePeriod, tacticUi });
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
       if (input) input.value = randomSeed().toString();
@@ -116,7 +121,7 @@ export function renderApp(root: HTMLElement): void {
           return;
         }
         if (target !== page) history.push(page);
-        page = target;
+        page = target; tacticUi.pick = null; tacticUi.message = '';
         const extra = root.querySelector<HTMLElement>('.extra-nav');
         if (extra) extra.hidden = true;
         if (page === 'squad' || page === 'lineup') {
@@ -220,6 +225,8 @@ export function renderApp(root: HTMLElement): void {
       tacticDrafts,
       render,
     });
+    bindTacticBoardActions({ root, getData: () => data, getSelectedClub: () => selectedClub, selections,
+      ui: tacticUi, render });
     bindMatchActions({
       root,
       getData: () => data,

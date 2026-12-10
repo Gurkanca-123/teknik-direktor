@@ -1,0 +1,70 @@
+/* Taktik tahtası: yeşil saha, oyuncu kartları, sağ panel sekmeleri. */
+.tactics-board { grid-template-columns: minmax(0, 540px) minmax(0, 1fr); align-items: start; gap: 12px; }
+.board-left, .board-right { display: grid; gap: 8px; min-width: 0; }
+.board-pitch { position: relative; width: 100%; aspect-ratio: 5 / 6; overflow: hidden;
+  background: repeating-linear-gradient(180deg, #2e7a3a 0 9%, #296c33 9% 18%);
+  border: 2px solid #5aa66a; border-radius: 12px; box-shadow: inset 0 0 40px rgb(0 0 0 / 35%); }
+.pitch-lines span { position: absolute; border: 2px solid rgb(255 255 255 / 32%); pointer-events: none; }
+.pitch-lines .half { top: 50%; left: 0; right: 0; border-width: 2px 0 0; }
+.pitch-lines .circle { top: 50%; left: 50%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); }
+.pitch-lines .box { left: 26%; right: 26%; height: 13%; }
+.pitch-lines .top { top: -2px; border-top: 0; }
+.pitch-lines .bottom { bottom: -2px; border-bottom: 0; }
+.board-slot { position: absolute; width: 21%; max-width: 116px; transform: translate(-50%, -50%); }
+.board-slot.drag-over .board-card, .board-grid.drag-over { outline: 3px dashed #facc15; }
+.board-card { display: grid; gap: 2px; width: 100%; min-width: 0; padding: 4px 5px; color: #f3f7fb;
+  text-align: left; background: rgb(12 20 32 / 92%); border: 2px solid var(--line); border-radius: 8px;
+  font-size: 11px; line-height: 1.15; cursor: grab; }
+.board-card:disabled { cursor: default; opacity: .92; }
+.board-card.fit-good { border-color: #22c55e; }
+.board-card.fit-partial { border-color: #f59e0b; }
+.board-card.fit-bad { border-color: #ef4444; }
+.board-card.picked { outline: 3px solid #facc15; outline-offset: 1px; }
+.board-card.suggested { box-shadow: 0 0 0 3px #38bdf8; }
+.board-card.unavailable { background: rgb(69 10 10 / 88%); }
+.board-empty { place-items: center; min-height: 48px; border-style: dashed; background: rgb(12 20 32 / 60%); }
+.board-top, .board-meta { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+.board-overall { display: inline-grid; min-width: 22px; place-items: center; padding: 1px 3px; color: #0f1724;
+  background: #e2e8f0; border-radius: 5px; font-size: 11px; }
+.board-form { font-style: normal; font-size: 11px; }
+.form-up { color: #4ade80; }.form-flat { color: #cbd5e1; }.form-down { color: #f87171; }
+.board-name { overflow: hidden; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.board-position, .board-out { font-style: normal; font-weight: 800; color: #93c5fd; }
+.board-out { color: #fca5a5; }
+.board-condition { display: block; height: 5px; overflow: hidden; background: #334155; border-radius: 4px; }
+.board-condition i { display: block; height: 100%; }
+.cond-high i { background: #22c55e; }.cond-mid i { background: #f59e0b; }.cond-low i { background: #ef4444; }
+.board-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.board-footer b { display: inline-grid; min-width: 30px; place-items: center; margin-left: 4px; padding: 2px 5px;
+  color: #0f1724; background: #86efac; border-radius: 6px; }
+.board-footer .formation-indicator { background: #93c5fd; }
+.board-message { min-height: 1em; margin: 0; color: #fde68a; font-size: 13px; }
+.board-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.board-tabs button { min-width: 0; padding: 7px 4px; font-size: 13px; }
+.board-tabs button[aria-selected="true"] { color: #0f1724; background: #5eead4; font-weight: 800; }
+.board-panel { display: grid; gap: 7px; padding: 8px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; }
+.board-panel[hidden] { display: none; }
+.board-panel h3 { margin: 4px 0 0; font-size: 14px; }
+.board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px;
+  min-height: 52px; padding: 4px; border-radius: 8px; background: rgb(15 23 36 / 55%); }
+.board-grid .board-card { min-height: 58px; }
+.board-hint, .board-empty-note { margin: 0; color: var(--muted); font-size: 12px; }
+.formation-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.formation-tile.active { color: #0f1724; background: #86efac; font-weight: 800; }
+.board-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+@media (max-width: 900px) {
+  .tactics-board { grid-template-columns: minmax(0, 1fr); }
+  .board-pitch { aspect-ratio: 3 / 4; }
+}
+@media (max-width: 520px) {
+  .board-slot { width: 22.5%; }
+  .board-card { padding: 3px 4px; font-size: 10px; }
+  .board-overall { min-width: 18px; font-size: 10px; }
+  .board-tabs button { padding: 7px 2px; font-size: 12px; }
+  .board-grid { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+}
+.board-fit { color: var(--muted); font-size: 10px; }

@@ -1,0 +1,120 @@
+import type { PersistedWorld } from '../../store/persistence';
+import type { SquadSelection } from '../../sim/world/squad';
+import type { CommandResult } from '../../store/commands/squad';
+import { benchPlayer, exchangeSubstitute, placePlayerInSlot, releaseFromMatchSquad, swapLineupSlots }
+  from '../../store/commands/squad-board';
+import type { BoardPick, BoardTab, TacticBoardUi } from './tactics-board';
+
+export interface BoardTarget { slot?: string; player?: string; zone?: 'bench' | 'reserve' }
+
+export interface BoardActionContext {
+  root: HTMLElement;
+  getData: () => PersistedWorld | null;
+  getSelectedClub: () => string;
+  selections: Record<string, SquadSelection>;
+  ui: TacticBoardUi;
+  render: () => void;
+}
+
+/** Kaynak (seçili/sürüklenen) ve hedefe göre kadro komutunu belirler; komut yoksa null. */
+export function resolveBoardMove(state: SquadSelection, source: BoardPick, target: BoardTarget,
+  players: PersistedWorld['players']): CommandResult | null {
+  if (target.slot) {
+    if (source.slot) return swapLineupSlots(state, source.slot, target.slot, players);
+    if (source.player) return placePlayerInSlot(state, target.slot, source.player, players);
+    return null;
+  }
+  if (target.zone && source.player) {
+    return target.zone === 'bench' ? benchPlayer(state, source.player, players)
+      : releaseFromMatchSquad(state, source.player);
+  }
+  if (!target.player) return null;
+  if (source.slot) return placePlayerInSlot(state, source.slot, target.player, players);
+  if (!source.player || source.player === target.player) return null;
+  const sourceBench = state.substitutes.includes(source.player);
+  const targetBench = state.substitutes.includes(target.player);
+  if (sourceBench && !targetBench) return exchangeSubstitute(state, source.player, target.player, players);
+  if (!sourceBench && targetBench) return exchangeSubstitute(state, target.player, source.player, players);
+  return null;
+}
+
+function targetFrom(element: Element): BoardTarget {
+  const card = element.closest<HTMLElement>('.board-card');
+  const slot = element.closest<HTMLElement>('[data-drop-slot]')?.dataset.dropSlot;
+  if (slot) return { slot };
+  if (card?.dataset.boardPlayer) return { player: card.dataset.boardPlayer };
+  const zone = element.closest<HTMLElement>('[data-drop-zone]')?.dataset.dropZone;
+  return zone === 'bench' || zone === 'reserve' ? { zone } : {};
+}
+
+function pickFrom(card: HTMLElement): BoardPick {
+  return { ...(card.dataset.boardSlot ? { slot: card.dataset.boardSlot } : {}),
+    ...(card.dataset.boardPlayer ? { player: card.dataset.boardPlayer } : {}) };
+}
+
+function commit(context: BoardActionContext, source: BoardPick, target: BoardTarget): void {
+  const data = context.getData();
+  const clubId = context.getSelectedClub();
+  const state = context.selections[clubId] ?? data?.squadSelections?.[clubId];
+  if (!data || !state) return;
+  const players = data.players.filter((player) => player.clubId === clubId);
+  const result = resolveBoardMove(state, source, target, players);
+  if (!result) {
+    context.ui.pick = target.player || target.slot ? { ...target } as BoardPick : null;
+    context.render();
+    return;
+  }
+  context.ui.pick = null;
+  context.ui.message = result.error?.message ?? 'Kadro güncellendi.';
+  if (!result.error) {
+    context.selections[clubId] = result.state;
+    data.squadSelections = { ...data.squadSelections, [clubId]: result.state };
+  }
+  context.render();
+}
+
+export function bindTacticBoardActions(context: BoardActionContext): void {
+  const { root, ui, render } = context;
+  root.querySelectorAll<HTMLButtonElement>('[data-board-tab]').forEach((button) => {
+    button.onclick = () => { ui.tab = button.dataset.boardTab as BoardTab; render(); };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-formation-pick]').forEach((button) => {
+    button.onclick = () => {
+      const select = root.querySelector<HTMLSelectElement>('#tactic-formation');
+      if (!select) return;
+      select.value = button.dataset.formationPick ?? select.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+  });
+  root.querySelectorAll<HTMLElement>('.board-card:not([disabled])').forEach((card) => {
+    card.onclick = (event) => {
+      event.stopPropagation();
+      const picked = pickFrom(card);
+      if (!ui.pick) { ui.pick = picked; ui.message = ''; render(); return; }
+      if (ui.pick.slot === picked.slot && ui.pick.player === picked.player) { ui.pick = null; render(); return; }
+      commit(context, ui.pick, targetFrom(card));
+    };
+    card.ondragstart = (event) => {
+      event.dataTransfer?.setData('text/plain', JSON.stringify(pickFrom(card)));
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+    };
+  });
+  root.querySelectorAll<HTMLElement>('[data-drop-zone]').forEach((zone) => {
+    zone.onclick = (event) => {
+      if (event.target === zone && ui.pick?.player) commit(context, ui.pick, targetFrom(zone));
+    };
+  });
+  root.querySelectorAll<HTMLElement>('[data-drop-slot], [data-drop-zone], .board-grid .board-card').forEach((area) => {
+    area.ondragover = (event) => { event.preventDefault(); area.classList.add('drag-over'); };
+    area.ondragleave = () => area.classList.remove('drag-over');
+    area.ondrop = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const raw = event.dataTransfer?.getData('text/plain');
+      if (!raw) return;
+      let source: BoardPick;
+      try { source = JSON.parse(raw) as BoardPick; } catch { return; }
+      commit(context, source, targetFrom(event.target as Element));
+    };
+  });
+}

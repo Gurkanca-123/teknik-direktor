@@ -229,3 +229,16 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - **Madde 4 (kulüp yönetimi) tamamlandı.** Açık: kovulma ekranı yalnız DOM'suz testle doğrulandı (E2E'de
   kovulmaya kadar oynamak uzun); maç notlarında tam 6,0 not da gizlenir; AI kulüplerinin sözleşme
   yenilemeleri basit kural; mevcut v11 kayıtlarında transfer tavanı ilk sezon başı tahsisinde düzelir.
+
+## MUH-10 — madde 5 (taktik tahtası ve kartlı ana sayfa; Codex kullanılmadan)
+
+- [x] Taktik ekranı yeşil saha + 11 oyuncu kartı (güç, mevki kodu, kondisyon, form; uyum rengi), sağ panelde
+  Kadro (yedekler + kadro ızgarası), Diziliş, Talimatlar, Roller sekmeleri; alt göstergede takım puanı,
+  taktik uyumu ve diziliş. Dokun-seç ve masaüstünde sürükle-bırak; seçili yuvaya en uygun oyuncular vurgulanır.
+  Yeni dosyalar: `tactics-board.ts`, `tactics-board-actions.ts`, `tactics-board.css`,
+  `src/store/commands/squad-board.ts`.
+- [x] Kartlı ana sayfa (`home-cards.ts`, `home-cards.css`, `crest.ts` SVG arma): sıradaki maç, gelen kutusu,
+  yönetim, lig özeti, son transferler, öne çıkan oyuncu, sakat/cezalı, finans özeti, tesisler, haber şeridi.
+- [x] Testler: `tests/store/squad-board.test.ts`, `tests/ui/tactics-board.test.ts`, `tests/ui/home.test.ts`;
+  E2E'ye taktik tahtası akışı (`scripts/lib/tactic-board-flow.mjs`), ui-check'e sekme ve ana sayfa taşma
+  kontrolleri, stage4'e `taktik-secim` ve `taktik-talimatlar` görüntüleri.

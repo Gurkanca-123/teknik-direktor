@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { openScreen } from './lib/nav.mjs';
 import { assertNoHorizontalOverflow, assertStandings, tableSnapshot } from './lib/e2e-table.mjs';
+import { exerciseTacticBoard } from './lib/tactic-board-flow.mjs';
 import { dismissHomeNews, exerciseTraining } from './lib/training-flow.mjs';
 
 const previewUrl = 'http://127.0.0.1:4175';
@@ -162,6 +163,8 @@ async function runFlow(viewport) {
     }
 
     await openScreen(page, 'Taktik');
+    await exerciseTacticBoard(page, viewport);
+    await page.locator('[data-board-tab="instructions"]').click();
     const attack = page.locator('#attack-plan');
     await attack.selectOption('long_ball');
     const instruction = page.locator('[data-instruction]').first();
@@ -170,6 +173,7 @@ async function runFlow(viewport) {
       input.value = String(value);
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }, instructionValue === 60 ? 40 : 60);
+    await page.locator('[data-board-tab="roles"]').click();
     const role = page.locator('[data-role]').first();
     const roleValues = await role.locator('option').evaluateAll((options) => options.map((option) => option.value));
     const originalRole = await role.inputValue();

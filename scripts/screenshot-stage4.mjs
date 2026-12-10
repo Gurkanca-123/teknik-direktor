@@ -71,6 +71,15 @@ try {
       await page.screenshot({
         path: `screenshots-out/taktik-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await page.locator('[data-drop-slot] .board-card').first().click();
+      await page.screenshot({
+        path: `screenshots-out/taktik-secim-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-board-tab="instructions"]').click();
+      await page.screenshot({
+        path: `screenshots-out/taktik-talimatlar-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-board-tab="squad"]').click();
       await openScreen(page, 'Maç günü');
       await page.screenshot({
         path: `screenshots-out/mac-gunu-${viewport.width}x${viewport.height}.png`, fullPage: true,

@@ -10,6 +10,7 @@ import { saveSlots } from './save-slots';
 import { squadScreen, playerCardScreen } from './squad';
 import { lineupScreen } from './lineup';
 import { tacticsScreen } from './tactics';
+import type { TacticBoardUi } from './tactics-board';
 import { matchDayScreen } from './match-day';
 import { cupScreen } from './cup';
 import { homeScreen } from './home';
@@ -35,6 +36,7 @@ export interface ScreenRouterState {
   squadSort?: { key: SquadSortKey; direction: SortDirection } | null;
   transferState: TransferUiState;
   financePeriod?: FinancePeriod;
+  tacticUi?: TacticBoardUi;
 }
 
 export function renderScreen(state: ScreenRouterState): void {
@@ -82,7 +84,7 @@ export function renderScreen(state: ScreenRouterState): void {
     const tactic = state.tacticDrafts[state.selectedClub]
       ?? data.tacticalPackages?.[state.selectedClub]
       ?? createDefaultTacticPackage(state.selectedClub);
-    root.innerHTML = tacticsScreen(data, state.selectedClub, tactic, nav);
+    root.innerHTML = tacticsScreen(data, state.selectedClub, tactic, nav, state.tacticUi);
   } else if (data && page === 'match-day') {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);
