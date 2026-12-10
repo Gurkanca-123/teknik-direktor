@@ -133,6 +133,13 @@ M1-e uygulaması kayıt şemasını v6'dan v7'ye yükseltti. `migrateRecord` ve 
 - Yeni testler: `tests/world/live-match-day.test.ts`, `tests/store/live-match.test.ts`; migration testi v6→v7 ve kaynak girdinin değişmezliğini kapsar. Bu paket motor sabitlerine ve kalibrasyon testlerine dokunmaz.
 - Kalan: UI saha/iz/çizim ve tarayıcı akışı M1-c–M1-f kapsamındadır. Devre arası komut kabulü testle belirtilmiştir; sim/store doğrulaması koordinatörün tam paket çalıştırmasına bırakılır.
 
+### M1-c uygulama notu
+
+- `src/sim/match-view/` saf ve tembel iz API'si sunar: `buildMatchTrace(input, output)` olay listesini indeksler, `frameAt(trace, step)` 0–54.000 adımda 10 Hz kareyi hesaplar; tam kare dizisi saklanmaz. Görsel sapma oyuncu kimliğinden seed'lenir, maç motoru RNG'sine dokunmaz.
+- Karelerde normalized saha koordinatları (105×68), oyuncu kimliği/taraf/numarası, top, dakika, olay sonrası skor, top sahibi ve son olay bulunur. Diziliş yuvaları pozisyondan türetilir; değişiklik ve kırmızı kart olayları kadroyu günceller. `interpolate` çizim için iki kareyi yumuşatır.
+- Hedefli Vitest ölçümü: 100 seed iz + kare üretimi **5.99 ms**, iz başına serileştirilmiş olay listesi **6,938 bayt**. Kare/anahtar kare tutulmaz; input/output ve olay kayıt nesneleri paylaşılır. `frameAt` istenen kareyi doğrudan hesaplar. Bu, CI/telefon performansı iddiası değildir.
+- Doğrulama: `tests/world/match-trace.test.ts` ve motor oturum/komut testleri geçti; `npx tsc --noEmit` temiz.
+
 ## 8. Riskler ve kapılar
 
 1. Motor oturumu ve komutları M1-a'da tamamlandı; komutsuz tam oturum `simulateFast` çıktısını korur. Sim/store tarafı bu API'yi kayıtlı komut günlüğü üzerinden yeniden kurar.
