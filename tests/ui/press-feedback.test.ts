@@ -16,7 +16,7 @@ describe('dokunma hissi', () => {
   it('azaltılmış hareket tercihinde küçülmeyi kaldırır, renk değişimini korur', () => {
     const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
     expect(reduced).toContain('transform: none');
-    expect(css.indexOf('background-color: #3b5a73')).toBeGreaterThan(-1);
+    expect(css).toContain('filter: brightness(1.45)');
   });
 
   it('iOS için touchstart dinleyicisi uygulama başlangıcında kurulur', () => {

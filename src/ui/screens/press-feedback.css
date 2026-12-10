@@ -4,18 +4,13 @@ button, summary, a[href], [role="button"], label.choice {
   transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease, box-shadow 80ms ease,
     transform 80ms ease;
 }
-button:not(:disabled):active, summary:active, a[href]:active, [role="button"]:active, .is-pressed {
+:is(button, summary, a[href], [role="button"]):not(:disabled):is(:active, .is-pressed) {
   transform: scale(0.96);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-  background-color: #3b5a73;
+  filter: brightness(1.45) saturate(1.2);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.5), 0 0 0 2px #86efac;
   border-color: #86efac;
 }
-button.primary:not(:disabled):active, button.primary.is-pressed, #start:active {
-  background-color: #16a34a;
-  color: #ecfdf5;
-}
+:is(button, [role="button"]):not(:disabled):is(:active, .is-pressed) { outline: 2px solid rgb(134 239 172 / 70%); }
 @media (prefers-reduced-motion: reduce) {
-  button:not(:disabled):active, summary:active, a[href]:active, [role="button"]:active, .is-pressed {
-    transform: none;
-  }
+  :is(button, summary, a[href], [role="button"]):not(:disabled):is(:active, .is-pressed) { transform: none; }
 }

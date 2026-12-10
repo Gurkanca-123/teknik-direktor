@@ -51,6 +51,10 @@ try {
       await page.screenshot({
         path: `screenshots-out/transfer-pazar-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await page.locator('[data-squad-status]').scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: `screenshots-out/transfer-durum-${viewport.width}x${viewport.height}.png`,
+      });
       await page.getByTestId('transfer-tab-offers').click();
       await page.screenshot({
         path: `screenshots-out/transfer-teklifler-${viewport.width}x${viewport.height}.png`, fullPage: true,
@@ -58,6 +62,14 @@ try {
       await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Kadro');
       await page.locator('.squad-table [data-player]').first().click();
+      await page.locator('[data-player-summary]').waitFor();
+      await page.screenshot({
+        path: `screenshots-out/oyuncu-detay-ozet-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-detailed-attributes] summary').click();
+      await page.screenshot({
+        path: `screenshots-out/oyuncu-detay-nitelikler-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
       await page.locator('[data-contract-open]').click();
       const contractSection = page.locator('section:has([data-contract-dialog])');
       await contractSection.scrollIntoViewIfNeeded();

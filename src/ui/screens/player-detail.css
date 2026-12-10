@@ -42,3 +42,5 @@
 .contract-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .listing-state { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .listing-state.warn { color: #fbbf24; }
+.player-card .contract-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.contract-actions button { min-height: 48px; font-weight: 700; }

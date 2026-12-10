@@ -193,3 +193,12 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Transfer "Sat / Kirala": kadro sahada, oyuncuya dokun → tek dokunuşla ilana ekle; istenen bedel ilan listesinde.
   `askingPrice` AI teklif tavanını belirler (`chooseListedTargets`). Şema v12 aynı (alan isteğe bağlı).
 - Alt menü: Ana · Maç · Taktik · Kadro · Transfer · Menü (maç günü, taktik, transfer 1 dokunuş; fikstür/lig Menü'de).
+
+## K22 — Geri bildirim turu 3
+- Dokunma hissi: tüm tıklanabilir elemanlar basılınca brightness + scale(0.96) + iç gölge; `is-pressed` sınıfı
+  (pointerdown/touchstart, iOS :active için touchstart dinleyicisi); azaltılmış harekette scale yok.
+- Oyuncu kartı: 6 kutulu özet, 5 öne çıkan nitelik (kalecide kaleci karşılıkları), gerisi kapalı "Detaylı nitelikler".
+  Sözleşme yanında "Transfer listesine ekle" / "Kiralık listesine ekle" / "Listeden çıkar" (yalnız kendi oyuncusu).
+- Transfer: her sekmede kadro durumu satırı; kapalı düğmelerde kural + mevcut/limit + çözüm.
+- Canlı kontrol: önceki tur yayında, service worker/önbellek yok. Eski/içe aktarılan kayıtta veya boş yuvada
+  kullanıcı ilk 11'i yüklemede tamamlanır (`ensureUserSelection`). netlify.toml: HTML no-cache, /assets immutable.
