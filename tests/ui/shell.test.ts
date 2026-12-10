@@ -10,13 +10,16 @@ describe('uygulama kabuğu', () => {
     expect(html.match(/class="desktop-nav"/g)).toHaveLength(1);
     const mobile = html.slice(html.indexOf('class="mobile-nav"'), html.indexOf('class="extra-nav"'));
     expect(mobile.match(/<button[^>]*>(<svg[\s\S]*?<\/svg>)<span>/g)).toHaveLength(6);
-    expect(mobile).toContain('<span>Lig</span>');
-    expect(mobile).toContain('<span>Menü</span>');
+    for (const label of ['Ana', 'Maç', 'Taktik', 'Kadro', 'Transfer', 'Menü']) {
+      expect(mobile).toContain(`<span>${label}</span>`);
+    }
+    expect(mobile).not.toContain('<span>Fikstür</span>');
+    for (const [, text] of mobile.matchAll(/<span>([^<]+)<\/span>/g)) expect(text!.length).toBeLessThanOrEqual(8);
     expect(html).not.toContain('>Daha<');
     expect(html).toContain('class="extra-nav" aria-label="Diğer ekranlar" hidden');
     const menu = html.slice(html.indexOf('class="extra-nav"'));
     for (const label of ['Kulüp', 'Rekabet', 'Transfer', 'Antrenman', 'Finans', 'Yönetim', 'Ayarlar', 'Maç günü',
-      'İlk 11', 'Kupa', 'Kulüpler']) expect(menu).toContain(label);
+      'İlk 11', 'Kupa', 'Kulüpler', 'Fikstür', 'Lig tablosu']) expect(menu).toContain(label);
   });
 
   it('maç günü üst çubuk düğmesini "Maç günü" yapar', () => {

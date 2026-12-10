@@ -184,3 +184,12 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
   kasa + kalan hafta (46 − geçen) × sezon ortalaması net tekrar eden akış; transfer ve kiralama tek seferlik, hariç.
 - Ana sayfa: "Son 5 maç" G/B/M noktaları (arşiv + sonuçlar) ve takım kimyası çubuğu = ilk 11 moral %45 +
   mevki uyumu %35 + kondisyon %20 (eksik yuva oranıyla ölçeklenir). Yeni kayıt alanı yok (şema v12).
+
+## K21 — Geri bildirim turu 2: giriş, kulüp seçimi, ana sayfa, taktik, transfer, menü
+- Giriş ekranı: kendi SVG logosu, "Yeni kariyer", 3 kayıt kartı, "Devam et", "Gelişmiş" (tohum, içe/dışa aktar).
+- Kulüp seçimi küçük kartlar + "Bu kulüple başla" onayı. Ana sayfada sıradaki maç kartı en üstte.
+- İlk 11 ve taktik tek tahtada: sahada 11, yedekler kart olarak; sürükle-bırak ve dokun-seç. Her oyuncu her mevkiye
+  konabilir; ceza motorda `familiarityFactor` ile (taban 0,75), doğrulamada engel yok. Testi `out-of-position.test.ts`.
+- Transfer "Sat / Kirala": kadro sahada, oyuncuya dokun → tek dokunuşla ilana ekle; istenen bedel ilan listesinde.
+  `askingPrice` AI teklif tavanını belirler (`chooseListedTargets`). Şema v12 aynı (alan isteğe bağlı).
+- Alt menü: Ana · Maç · Taktik · Kadro · Transfer · Menü (maç günü, taktik, transfer 1 dokunuş; fikstür/lig Menü'de).

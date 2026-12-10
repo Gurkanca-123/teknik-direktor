@@ -37,7 +37,7 @@ const destinations: readonly Destination[] = [
 /** Mobil menü grupları: "Daha" yerine ne olduğu belli başlıklar. */
 const menuGroups: ReadonlyArray<readonly [title: string, pages: readonly string[]]> = [
   ['Kulüp', ['transfer', 'training', 'finance', 'management']],
-  ['Rekabet', ['match-day', 'lineup', 'fixtures', 'cup', 'clubs']],
+  ['Rekabet', ['match-day', 'lineup', 'fixtures', 'table', 'cup', 'clubs']],
   ['Oyun', ['settings']],
 ];
 
@@ -61,9 +61,12 @@ function mobileMenu(): string {
 }
 
 const mobileTabs: readonly Destination[] = [
-  ['home', 'Ana sayfa', 'home'], ['squad', 'Kadro', 'squad'], ['tactics', 'Taktik', 'tactics'],
-  ['fixtures', 'Fikstür', 'fixtures'], ['table', 'Lig tablosu', 'table'],
+  ['home', 'Ana sayfa', 'home'], ['match-day', 'Maç günü', 'match'], ['tactics', 'Taktik', 'tactics'],
+  ['squad', 'Kadro', 'squad'], ['transfer', 'Transfer', 'transfer'],
 ];
+
+/** Alt çubukta kısa etiket; tam ad aria-label'da kalır. */
+const shortLabels: Readonly<Record<string, string>> = { 'Ana sayfa': 'Ana', 'Maç günü': 'Maç' };
 
 export function appShell(
   clubName: string,
@@ -86,9 +89,9 @@ export function appShell(
     + `<main class="screen-content">${content}</main>`
     + '<nav class="mobile-nav" aria-label="Ana gezinme">'
     + mobileTabs.map(([page, label, iconKey]) => `<button data-page="${page}" aria-label="${label}">`
-      + `${icon(icons[iconKey])}<span>${label === 'Lig tablosu' ? 'Lig' : label}</span></button>`).join('')
+      + `${icon(icons[iconKey])}<span>${shortLabels[label] ?? label}</span></button>`).join('')
     + '<button data-page="more" aria-expanded="false" aria-label="Menü" '
-    + 'title="Transfer, Antrenman, Finans, Yönetim, Ayarlar">'
+    + 'title="Antrenman, Finans, Yönetim, Fikstür, Lig, Ayarlar">'
     + `${icon(icons.menu)}<span>Menü</span></button></nav>`
     + mobileMenu() + '</div>';
 }
