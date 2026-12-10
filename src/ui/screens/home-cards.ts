@@ -37,8 +37,8 @@ export function matchDayBanner(data: PersistedWorld, club: Club, info: NextMatch
   const opponentId = info.fixture.homeClubId === club.id ? info.fixture.awayClubId : info.fixture.homeClubId;
   const opponent = data.world.clubs.find((item) => item.id === opponentId);
   return `<section class="matchday-banner" role="alert" data-matchday-banner><div><p class="eyebrow">MAÇ GÜNÜ</p>`
-    + `<h2>${club.name} – ${opponent?.name ?? 'Rakip'}</h2><p>${info.competition} · Başlama `
-    + `${kickoffs[hash(info.fixture.id) % kickoffs.length]}. Takvim, maç oynanmadan ilerlemez.</p></div>`
+    + `<h2>${club.name} – ${opponent?.name ?? 'Rakip'}</h2><p>${info.competition} · `
+    + `${kickoffs[hash(info.fixture.id) % kickoffs.length]}</p></div>`
     + '<div class="matchday-actions">'
     + (info.canWatch ? `<button class="primary" data-live-start="${info.fixture.id}">Maçı izle</button>` : '')
     + `<button class="${info.canWatch ? '' : 'primary'}" data-quick-play>Maçı oyna (hızlı)</button>`
@@ -53,15 +53,14 @@ export function nextMatchCard(data: PersistedWorld, club: Club, info: NextMatchI
   }
   const home = data.world.clubs.find((item) => item.id === fixture.homeClubId) ?? club;
   const away = data.world.clubs.find((item) => item.id === fixture.awayClubId) ?? club;
-  const side = (team: Club) => `<div class="hero-team${team.id === club.id ? ' own' : ''}">${clubCrest(team, 72)}`
+  const side = (team: Club) => `<div class="hero-team${team.id === club.id ? ' own' : ''}">${clubCrest(team, 88)}`
     + `<strong>${team.name}</strong><small>Güç ${team.reputation}</small></div>`;
   return `<article class="card home-hero${info.matchDay ? ' is-matchday' : ''}" data-next-match>`
     + `<p class="eyebrow">${info.matchDay ? 'BUGÜN MAÇ VAR' : 'SIRADAKİ MAÇ'} · `
     + `<span data-countdown>${countdown(info)}</span></p>`
     + `<div class="hero-teams">${side(home)}<span class="hero-vs">–</span>${side(away)}</div>`
-    + `<ul class="hero-meta"><li>${info.competition}</li>`
-    + `<li>Hafta ${info.week ?? '—'} · Cumartesi ${kickoffs[hash(fixture.id) % kickoffs.length]}</li>`
-    + `<li>${home.city} Stadyumu · ${home.stadiumCapacity.toLocaleString('tr-TR')} kişilik</li></ul>`
+    + `<ul class="hero-meta"><li>${info.competition} · Hafta ${info.week ?? '—'}</li>`
+    + `<li>Cmt ${kickoffs[hash(fixture.id) % kickoffs.length]} · ${home.city}</li></ul>`
     + '<div class="hero-actions"><button data-page="lineup">Takım</button>'
     + '<button data-page="tactics">Taktikler</button>'
     + `<button class="${info.matchDay ? '' : 'primary'}" data-page="match-day">Maç günü</button></div></article>`;

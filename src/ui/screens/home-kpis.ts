@@ -65,16 +65,15 @@ export function quickActions(data: PersistedWorld, roster: readonly Player[]): s
   const focus = career?.training?.focus;
   const contract = expiring
     ? `<button class="quick-action" data-player="${expiring.player.id}" data-open-contract="1">`
-      + `<b>Sözleşme uzat</b><small>${expiring.player.givenName.charAt(0)}. ${expiring.player.familyName} · `
+      + `<b>Sözleşme</b><small>${expiring.player.givenName.charAt(0)}. ${expiring.player.familyName} · `
       + `${expiring.left <= 0 ? 'bitti' : `${expiring.left} hafta`}</small></button>`
-    : '<button class="quick-action" data-page="management"><b>Sözleşme uzat</b><small>Biten yok</small></button>';
-  return '<nav class="quick-actions" aria-label="Hızlı aksiyonlar"><p class="eyebrow">HIZLI AKSİYONLAR</p>'
-    + '<div>'
-    + `<button class="quick-action" data-page="training" data-focus-target="#training-focus"><b>Antrenman odağı</b>`
+    : '<button class="quick-action" data-page="management"><b>Sözleşme</b><small>Biten yok</small></button>';
+  return '<nav class="quick-actions" aria-label="Hızlı aksiyonlar"><div>'
+    + `<button class="quick-action" data-page="training" data-focus-target="#training-focus"><b>Antrenman</b>`
     + `<small>${focus ? trainingFocusName(focus) : 'Odağı seç'}</small></button>`
     + contract
-    + '<button class="quick-action" data-page="transfer" data-transfer-open="market"><b>Transfer teklifi</b>'
-    + '<small>Pazarda oyuncu ara</small></button>'
+    + '<button class="quick-action" data-page="transfer" data-transfer-open="market"><b>Transfer</b>'
+    + '<small>Pazar</small></button>'
     + '</div></nav>';
 }
 

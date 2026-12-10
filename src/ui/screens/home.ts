@@ -26,13 +26,12 @@ export function homeScreen(data: PersistedWorld): string {
     + `<p>Sezon ${data.career?.season ?? 1} · Hafta ${Math.max(1, calendarWeek)} · `
     + `${days[data.career?.dayOfWeek ?? 0]}</p></header>`
     + matchDayBanner(data, club, info)
+    + `<div class="home-grid home-cards home-hero-row">${live}${nextMatchCard(data, club, info)}</div>`
+    + quickActions(data, roster)
     + homeKpis(data, club, info, roster)
     + formStrip(data, clubId, roster)
-    + quickActions(data, roster)
     + newsTicker(data)
-    + `<div class="home-grid home-cards home-primary">${live}`
-    + nextMatchCard(data, club, info)
-    + managementPanel(data)
+    + `<div class="home-grid home-cards home-primary">${managementPanel(data)}`
     + '</div><div class="home-grid home-cards home-secondary">'
     + inboxCard(careerNewsMarkup(data), unread)
     + leagueSummaryCard(data, club)

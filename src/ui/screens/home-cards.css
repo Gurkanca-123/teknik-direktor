@@ -119,3 +119,24 @@
   .quick-action b { font-size: 12px; }
   .quick-action small { font-size: 11px; }
 }
+
+/* Sıradaki maç en üstte ve en büyük; maç günü şeridi yeşil→sarı. */
+.home-hero-row { margin-bottom: 10px; }
+.home-hero-row .home-hero { padding: 16px 14px; }
+.hero-team strong { font-size: 19px; }
+.hero-vs { font-size: 34px; }
+.hero-actions button { min-height: 44px; font-weight: 700; }
+.matchday-banner { border-color: #facc15; background: linear-gradient(110deg, #166534 0%, #3f7d1d 45%, #a16207 100%);
+  box-shadow: 0 0 0 3px rgb(250 204 21 / 30%); }
+.matchday-actions .primary { min-height: 52px; font-size: 1.1rem; padding-inline: 22px; background: #22c55e;
+  color: #052e16; border-color: #bbf7d0; }
+.matchday-banner .eyebrow { color: #fef08a; }
+/* Hızlı aksiyonlar: kompakt tek satır çipler. */
+.quick-actions { margin: 0 0 8px; }
+.quick-action { min-height: 38px; padding: 5px 10px; grid-template-columns: auto 1fr; align-items: center; gap: 6px; }
+.quick-action b { font-size: 13px; }
+.quick-action small { font-size: 11px; }
+@media (max-width: 620px) {
+  .quick-action { grid-template-columns: 1fr; gap: 0; min-height: 40px; }
+  .hero-team strong { font-size: 15px; }
+}

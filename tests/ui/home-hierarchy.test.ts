@@ -20,7 +20,7 @@ describe('ana sayfa hiyerarşisi ve menü ekranları', () => {
     const kpis = html.indexOf('class="home-kpis"');
     const secondary = html.indexOf('home-secondary');
     expect(kpis).toBeGreaterThan(0);
-    expect(kpis).toBeLessThan(html.indexOf('data-next-match'));
+    expect(html.indexOf('data-next-match')).toBeLessThan(kpis);
     expect(html.match(/class="kpi-tile/g)).toHaveLength(4);
     for (const label of ['Sıradaki maç', 'Yönetim güveni', 'Kasa', 'Sakat / cezalı']) {
       expect(html).toContain(label);
@@ -34,9 +34,8 @@ describe('ana sayfa hiyerarşisi ve menü ekranları', () => {
     const html = homeScreen(data);
     const start = html.indexOf('class="quick-actions"');
     const strip = html.slice(start, html.indexOf('</nav>', start));
-    expect(strip).toContain('HIZLI AKSİYONLAR');
     expect(strip).toContain('data-page="training" data-focus-target="#training-focus"');
-    expect(strip).toMatch(/data-player="[^"]+" data-open-contract="1"><b>Sözleşme uzat<\/b>/);
+    expect(strip).toMatch(/data-player="[^"]+" data-open-contract="1"><b>Sözleşme<\/b>/);
     expect(strip).toContain('data-page="transfer" data-transfer-open="market"');
     expect(html.indexOf('quick-actions')).toBeLessThan(html.indexOf('home-secondary'));
   });
