@@ -8,7 +8,7 @@ import { calculateTacticalFit } from '../../sim/world/squad/tactics';
 import { autoSelect, selectFormation } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
 import { benchMarkup, defaultBoardUi, pitchMarkup, positionShort, teamScore,
-  pickDetailMarkup, type BoardTab, type TacticBoardUi } from './tactics-board';
+  benchStrip, pickDetailMarkup, type BoardTab, type TacticBoardUi } from './tactics-board';
 
 const attacks = [
   'short_buildup', 'long_ball', 'wing_play', 'central_attack', 'through_balls', 'slow_buildup', 'fast_transition',
@@ -51,7 +51,7 @@ function formationMarkup(tactic: TacticPackage): string {
 }
 
 export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: TacticPackage, nav: string,
-  ui: TacticBoardUi = defaultBoardUi()): string {
+  ui: TacticBoardUi = defaultBoardUi(), title = 'Taktik'): string {
   const formation = formations[tactic.formation];
   const squad = data.players.filter((player) => player.clubId === clubId);
   const selection = previewSelection(data, clubId, tactic.formation, squad);
@@ -75,10 +75,10 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
   const panel = (tab: BoardTab, body: string) => `<div class="board-panel" role="tabpanel" `
     + `data-board-panel="${tab}"${ui.tab === tab ? '' : ' hidden'}>${body}</div>`;
   const score = selection ? teamScore(selection, squad) : 0;
-  return `<header><h1>Taktik</h1>${nav}</header><main class="tactics-page tactics-board">
+  return `<header><h1>${title}</h1>${nav}</header><main class="tactics-page tactics-board">
     <section class="board-left"><p class="board-recalc" data-recalc aria-live="polite" hidden></p>
       ${selection ? pitchMarkup(selection, squad, ui, interactive)
-      : '<p>İlk 11 henüz kurulmadı.</p>'}
+        + benchStrip(selection, squad, ui, interactive) : '<p>İlk 11 henüz kurulmadı.</p>'}
       <div class="board-footer"><span>Takım puanı <b class="team-score" data-team-score>${score}</b></span>
         <span>Taktik uyumu <b data-fit-value id="fit-value">${Math.round(fit)}</b>/100</span>
         <span>Diziliş <b class="formation-indicator">${tactic.formation}</b></span></div>

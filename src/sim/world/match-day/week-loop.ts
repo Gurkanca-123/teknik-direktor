@@ -51,9 +51,6 @@ function refreshUnavailableSelections(data: MatchDayWorld): MatchDayWorld {
     const hasUnavailable = selectedIds.some((id) => {
       const player = data.players.find((item) => item.id === id);
       return !player || isUnavailable(player);
-    }) || formations[selection.formation].slots.some((slot) => {
-      const player = data.players.find((item) => item.id === selection.lineup[slot.id]);
-      return Boolean(player && positionFit(player, slot.position).rating === 0);
     });
     if (!hasUnavailable) continue;
     if (clubId === data.career?.userClubId) {
@@ -65,7 +62,7 @@ function refreshUnavailableSelections(data: MatchDayWorld): MatchDayWorld {
       for (const slot of formations[selection.formation].slots) {
         const id = lineup[slot.id];
         const player = roster.find((item) => item.id === id);
-        if (player && !isUnavailable(player) && positionFit(player, slot.position).rating > 0) continue;
+        if (player && !isUnavailable(player)) continue;
         const availableMatches = roster.filter((item) => !isUnavailable(item) && !used.has(item.id)
           && positionFit(item, slot.position).rating > 0);
         const replacement = roster.filter((item) => !isUnavailable(item) && !used.has(item.id)

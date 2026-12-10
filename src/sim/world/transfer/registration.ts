@@ -26,7 +26,7 @@ function repairUserSelection(prior: NonNullable<TransferWorld['squadSelections']
   for (const slot of formations[prior.formation].slots) {
     const currentId = lineup[slot.id];
     const current = roster.find((player) => player.id === currentId);
-    if (current && !isUnavailable(current) && positionFit(current, slot.position).rating > 0) continue;
+    if (current && !isUnavailable(current)) continue;
     const availableFits = roster.filter((player) => !isUnavailable(player) && !used.has(player.id)
       && positionFit(player, slot.position).rating > 0);
     const replacement = (availableFits.length ? availableFits : roster.filter((player) =>

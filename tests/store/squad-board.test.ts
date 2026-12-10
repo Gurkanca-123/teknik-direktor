@@ -16,7 +16,7 @@ function setup() {
 }
 
 describe('taktik tahtası kadro komutları', () => {
-  it('iki yuvayı yer değiştirir; uygun olmayan mevki hatası durumu korur', () => {
+  it('iki yuvayı yer değiştirir; kaleci forvet yuvasına da konabilir (uyum düşer)', () => {
     const { players, state } = setup();
     const slots = formations[state.formation].slots;
     const centres = slots.filter((slot) => slot.position === 'DC');
@@ -27,10 +27,9 @@ describe('taktik tahtası kadro komutları', () => {
     const striker = slots.find((slot) => slot.position === 'ST')!;
     const keeper = players.find((player) => player.id === state.lineup[goalkeeper.id])!;
     const result = swapLineupSlots(state, goalkeeper.id, striker.id, players);
-    if (positionFit(keeper, 'ST').rating === 0) {
-      expect(result.error?.code).toBe('POZISYON_UYGUN_DEGIL');
-      expect(result.state).toBe(state);
-    }
+    expect(result.error).toBeNull();
+    expect(result.state.lineup[striker.id]).toBe(keeper.id);
+    expect(positionFit(keeper, 'ST').rating).toBeLessThan(40);
   });
 
   it('yedekten yuvaya alınan oyuncunun yerine çıkan yedek sırasına geçer', () => {

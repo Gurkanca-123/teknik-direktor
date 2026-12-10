@@ -116,7 +116,8 @@ export function boardCard(player: Player, options: CardOptions): string {
 function emptySlot(slot: string, position: Position, picked: boolean, interactive: boolean): string {
   return `<button type="button" class="board-card board-empty${picked ? ' picked' : ''}" data-board-slot="${slot}" `
     + `${interactive ? '' : 'disabled'} aria-label="${positionShort[position]} boş yuva">`
-    + `<span class="board-name">${positionShort[position]}</span><span class="board-meta">Boş</span></button>`;
+    + `<span class="board-name">${positionShort[position]}</span>`
+    + '<span class="board-meta">Oyuncu bırak</span></button>';
 }
 
 export function pitchMarkup(selection: SquadSelection, players: readonly Player[], ui: TacticBoardUi,
@@ -156,8 +157,6 @@ export function benchMarkup(selection: SquadSelection, players: readonly Player[
   const starters = new Set(Object.values(selection.lineup));
   const card = (player: Player) => boardCard(player, { picked: ui.pick?.player === player.id && !ui.pick.slot,
     suggested: suggested.has(player.id), ...(position ? { fitFor: position } : {}), interactive });
-  const bench = selection.substitutes.map((id) => players.find((player) => player.id === id))
-    .filter((player): player is Player => Boolean(player));
   const reserves = players
     .filter((player) => !starters.has(player.id) && !selection.substitutes.includes(player.id))
     .sort((a, b) => (position ? slotScore(b, position) - slotScore(a, position) : 0)
@@ -166,10 +165,23 @@ export function benchMarkup(selection: SquadSelection, players: readonly Player[
     : '<p class="board-hint">Bir yuvaya ya da oyuncuya dokun, sonra hedefi seç; '
       + 'masaüstünde sürükleyip bırak.</p>';
   return `${hint}${recommendedMarkup(selection, players, ui)}`
-    + `<h3>Yedekler <small>${bench.length}/7</small></h3>`
-    + `<div class="board-grid" data-drop-zone="bench">${bench.map(card).join('')
-      || '<p class="board-empty-note">Yedek yok; buraya bırak.</p>'}</div>`
-    + `<h3>Kadro</h3><div class="board-grid" data-drop-zone="reserve">${reserves.map(card).join('')}</div>`;
+    + `<h3>Diğer oyuncular <small>${reserves.length}</small></h3>`
+    + '<div class="board-actions-row"><button type="button" id="auto-select" class="ghost">Otomatik seç</button></div>'
+    + `<div class="board-grid" data-drop-zone="reserve">${reserves.map(card).join('')}</div>`;
+}
+
+/** Sahanın hemen altında her zaman görünen yedek kulübesi (kartlar; sürükle-bırak ya da dokun-seç). */
+export function benchStrip(selection: SquadSelection, players: readonly Player[], ui: TacticBoardUi,
+  interactive: boolean): string {
+  const position = formations[selection.formation].slots.find((item) => item.id === ui.pick?.slot)?.position;
+  const suggested = suggestedFor(selection, players, ui.pick?.slot);
+  const bench = selection.substitutes.map((id) => players.find((player) => player.id === id))
+    .filter((player): player is Player => Boolean(player));
+  const cards = bench.map((player) => boardCard(player, { picked: ui.pick?.player === player.id && !ui.pick.slot,
+    suggested: suggested.has(player.id), ...(position ? { fitFor: position } : {}), interactive })).join('');
+  return `<section class="bench-strip" aria-label="Yedek kulübesi"><h3>Yedekler <small>${bench.length}/7</small></h3>`
+    + `<div class="board-grid bench-grid" data-drop-zone="bench">${cards
+      || '<p class="board-empty-note">Yedek yok; buraya bırak.</p>'}</div></section>`;
 }
 
 export interface Recommendation { player: Player; position: Position; fit: number; onBench: boolean }

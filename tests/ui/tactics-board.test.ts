@@ -82,3 +82,32 @@ describe('önerilen yedekler ve diziliş geri bildirimi', () => {
       .toBe('4-4-2 → 4-3-3: takım puanı 67 (−3) · taktik uyumu 61');
   });
 });
+
+describe('ilk 11 + yedek kartları', () => {
+  it('yedekler sahanın altında kart olarak her sekmede görünür; "Oyuncu seç" kutusu yok', () => {
+    const data = makeCareer();
+    const clubId = data.world.clubs[0]!.id;
+    const selection = data.squadSelections![clubId]!;
+    const tactic = createDefaultTacticPackage(clubId, selection.formation);
+    const html = tacticsScreen(data, clubId, tactic, '', { ...defaultBoardUi(), tab: 'roles' }, 'İlk 11');
+    expect(html).toContain('<h1>İlk 11</h1>');
+    expect(html).not.toContain('Oyuncu seç');
+    expect(html.match(/data-drop-zone="bench"/g)).toHaveLength(1);
+    const bench = html.slice(html.indexOf('bench-strip'), html.indexOf('</section>', html.indexOf('bench-strip')));
+    expect(bench.match(/class="board-card/g)?.length).toBe(selection.substitutes.length);
+    expect(html).toContain('id="auto-select"');
+    expect(html).not.toContain('board-empty"');
+  });
+
+  it('boş yuva sürüklenebilir bırakma hedefi olarak görünür', () => {
+    const data = makeCareer();
+    const clubId = data.world.clubs[0]!.id;
+    const selection = data.squadSelections![clubId]!;
+    const slot = Object.keys(selection.lineup)[0]!;
+    const { [slot]: _removed, ...lineup } = selection.lineup;
+    const withHole = { ...data, squadSelections: { [clubId]: { ...selection, lineup } } };
+    const html = tacticsScreen(withHole, clubId, createDefaultTacticPackage(clubId, selection.formation), '');
+    expect(html.match(/board-card board-empty/g)).toHaveLength(1);
+    expect(html).toContain('Oyuncu bırak');
+  });
+});

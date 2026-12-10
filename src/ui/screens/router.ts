@@ -9,7 +9,6 @@ import { clubDetailScreen } from './club-detail';
 import { fixturesScreen } from './fixtures';
 import { saveSlots } from './save-slots';
 import { squadScreen, playerCardScreen } from './squad';
-import { lineupScreen } from './lineup';
 import { tacticsScreen } from './tactics';
 import type { TacticBoardUi } from './tactics-board';
 import { matchDayScreen } from './match-day';
@@ -71,24 +70,14 @@ export function renderScreen(state: ScreenRouterState): void {
       data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0,
       data.career?.contractOffers ?? [], data.career?.userClubId,
       data.career?.playerHistory?.[player.id] ?? []);
-  } else if (data && page === 'lineup') {
-    state.selectedClub = data.career?.userClubId
-      ?? (state.selectedClub || data.world.clubs[0]!.id);
-    const selection = state.selections[state.selectedClub] ?? {
-      clubId: state.selectedClub,
-      formation: '4-4-2' as const,
-      lineup: {},
-      substitutes: [],
-    };
-    state.selections[state.selectedClub] = selection;
-    root.innerHTML = lineupScreen(data, state.selectedClub, selection, state.lineupError, nav);
-  } else if (data && page === 'tactics') {
+  } else if (data && (page === 'lineup' || page === 'tactics')) {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);
     const tactic = state.tacticDrafts[state.selectedClub]
       ?? data.tacticalPackages?.[state.selectedClub]
       ?? createDefaultTacticPackage(state.selectedClub);
-    root.innerHTML = tacticsScreen(data, state.selectedClub, tactic, nav, state.tacticUi);
+    root.innerHTML = tacticsScreen(data, state.selectedClub, tactic, nav, state.tacticUi,
+      page === 'lineup' ? 'İlk 11' : 'Taktik');
   } else if (data && page === 'match-day') {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);

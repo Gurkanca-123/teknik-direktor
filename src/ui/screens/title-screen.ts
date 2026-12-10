@@ -23,7 +23,7 @@ const pitchLines = `<svg class="title-pitch" viewBox="0 0 400 260" aria-hidden="
 const emptyCard = (slot: number): string => `<div class="slot-card empty" data-slot-card="${slot}">`
   + `<b>Yuva ${slot}</b><span>Yükleniyor…</span></div>`;
 
-/** Açılış ekranı: logo, slogan, büyük "Yeni kariyer", yuva kartları; tohum ve içe aktarma "Gelişmiş" altında. */
+/** Açılış ekranı: logo, slogan, "Yeni kariyer", yuva kartları; tohum ve içe aktarma "Gelişmiş" altında. */
 export function titleScreen(defaultSeed: string): string {
   return `<section class="title-screen"><div class="title-bg" aria-hidden="true">${pitchLines}</div>`
     + `<div class="title-hero">${logoSvg(120)}<h1>Teknik Direktör</h1>`

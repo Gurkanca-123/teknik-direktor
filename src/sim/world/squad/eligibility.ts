@@ -37,16 +37,7 @@ export function validateSelection(selection: SquadSelection, players: readonly P
     if (!slotPositions.has(slot)) errors.push('SLOT_GECERSIZ');
     if (!player) { errors.push('OYUNCU_BULUNAMADI'); continue; }
     if (isUnavailable(player, availability)) errors.push('OYUNCU_UYGUN_DEGIL');
-    const position = slotPositions.get(slot);
-    const selectedElsewhere = new Set([...Object.entries(selection.lineup)
-      .filter(([otherSlot]) => otherSlot !== slot).map(([, selectedId]) => selectedId),
-    ...selection.substitutes]);
-    const emergency = position && !players.some((candidate) => candidate.id !== player.id
-      && !selectedElsewhere.has(candidate.id) && !isUnavailable(candidate, availability)
-      && positionFit(candidate, position).rating > 0);
-    if (position && positionFit(player, position).rating === 0 && !emergency) {
-      errors.push('POZISYON_UYGUN_DEGIL');
-    }
+    // Mevki esnekliği: her oyuncu her yuvaya konabilir; uyum düşük olursa motor performansı düşürür.
   }
   for (const id of selection.substitutes) {
     const player = lookup.get(id);

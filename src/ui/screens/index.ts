@@ -7,7 +7,7 @@ import type { PersistedWorld } from '../../store/persistence';
 import { bindSaveActions } from './save-actions';
 import { hydrateTitleSlots } from './title-screen';
 import { formations } from '../../sim/world/squad/formations';
-import { autoSelect, selectFormation, setLineupPlayer, setSubstitute } from '../../store/commands/squad';
+import { autoSelect, selectFormation } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
 import { renderScreen } from './router';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
@@ -160,49 +160,6 @@ export function renderApp(root: HTMLElement): void {
         render();
         followQuickAction(root, element);
       };
-    });
-    root.querySelectorAll<HTMLSelectElement>('[data-slot]').forEach((select) => {
-      select.addEventListener('change', () => {
-      if (!data) return;
-      const state = selections[selectedClub]!;
-      const clubPlayers = data.players.filter((player) => player.clubId === selectedClub);
-      const result = select.value
-        ? setLineupPlayer(state, select.dataset.slot ?? '', select.value, clubPlayers)
-        : {
-          state: {
-            ...state,
-            lineup: Object.fromEntries(Object.entries(state.lineup)
-              .filter(([slot]) => slot !== select.dataset.slot)),
-          },
-          error: null,
-        };
-      selections[selectedClub] = result.state;
-      data.squadSelections = { ...data.squadSelections, [selectedClub]: result.state };
-      lineupError = result.error?.message ?? '';
-      render();
-      });
-    });
-    root.querySelector<HTMLSelectElement>('#formation')?.addEventListener('change', (event) => {
-      if (!data) return;
-      const formation = (event.target as HTMLSelectElement).value as keyof typeof formations;
-      const result = selectFormation(selections[selectedClub]!, formation);
-      selections[selectedClub] = result.state;
-      data.squadSelections = { ...data.squadSelections, [selectedClub]: result.state };
-      data = alignSavedTactic(data, selectedClub, formation);
-      delete tacticDrafts[selectedClub];
-      lineupError = result.error?.message ?? '';
-      render();
-    });
-    root.querySelector<HTMLSelectElement>('#sub-player')?.addEventListener('change', (event) => {
-      if (!data) return;
-      const id = (event.target as HTMLSelectElement).value;
-      if (!id) return;
-      const clubPlayers = data.players.filter((player) => player.clubId === selectedClub);
-      const result = setSubstitute(selections[selectedClub]!, id, clubPlayers);
-      selections[selectedClub] = result.state;
-      data.squadSelections = { ...data.squadSelections, [selectedClub]: result.state };
-      lineupError = result.error?.message ?? '';
-      render();
     });
     root.querySelector('#auto-select')?.addEventListener('click', () => {
       if (!data) return;

@@ -93,9 +93,11 @@ try {
     await page.locator('.player-card h1').waitFor();
     await assertNoHorizontalOverflow(page, 'Oyuncu kartı', viewport.width);
     await openScreen(page, 'İlk 11');
-    await page.getByRole('heading', { name: 'İlk 11 ve yedekler' }).waitFor();
+    await page.getByRole('heading', { name: 'İlk 11', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Otomatik seç' }).click();
-    if (!await page.locator('.pitch-slot').count()) throw new Error('İlk 11 saha yuvaları açılmadı.');
+    if (await page.locator('[data-drop-slot] .board-card:not(.board-empty)').count() !== 11) {
+      throw new Error('İlk 11 saha kartları açılmadı.');
+    }
     await assertNoHorizontalOverflow(page, 'İlk 11', viewport.width);
     await openScreen(page, 'Taktik');
     await page.getByRole('heading', { name: 'Taktik' }).waitFor();

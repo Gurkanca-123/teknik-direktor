@@ -15,7 +15,8 @@ import { exportSave, importSave } from '../../src/store/export';
 import { checksum, stableJson } from '../../src/store/persistence/serialization';
 import { migrateExportPayload } from '../../src/store/migrations';
 import { squadScreen, playerCardScreen } from '../../src/ui/screens/squad';
-import { lineupScreen } from '../../src/ui/screens/lineup';
+import { tacticsScreen } from '../../src/ui/screens/tactics';
+import { createDefaultTacticPackage } from '../../src/sim/world/squad/tactics';
 import { clubsScreen } from '../../src/ui/screens/clubs';
 import { fixturesScreen } from '../../src/ui/screens/fixtures';
 
@@ -130,13 +131,13 @@ describe('Aşama 3 denetim regresyonları', () => {
     const player = population.clubPlayers[0]!; const club = world.clubs[0]!;
     const data: PersistedWorld = { world, players: population.clubPlayers, fixtures: Object.fromEntries(world.leagues.map((l) => [l.id, generateLeagueFixtures(l.clubIds, 0, l.id, 1)])) };
     const draft = { clubId: club.id, formation: '4-4-2' as const, lineup: {}, substitutes: [] };
-    const outputs = [squadScreen(data, club.id, ''), playerCardScreen(player), lineupScreen(data, club.id, draft), clubsScreen(world, '', ''), fixturesScreen(data, '', '')];
+    const outputs = [squadScreen(data, club.id, ''), playerCardScreen(player), tacticsScreen({ ...data, squadSelections: { [club.id]: draft } }, club.id, createDefaultTacticPackage(club.id), ''), clubsScreen(world, '', ''), fixturesScreen(data, '', '')];
     for (const html of outputs) {
       for (const key of ['hiddenTraits','potentialRange','potentialKnowledge',...hiddenTraitKeys]) expect(html).not.toContain(key);
     }
     const changedSecrets = { ...player, ca: 97, pa: 99, potentialRange: Uint8Array.from([85,99]), hiddenTraits: new Uint8Array(16).fill(20) };
     const changedData = { ...data, players: data.players.map((item) => item.id === player.id ? changedSecrets : item) };
-    expect([squadScreen(changedData, club.id, ''), playerCardScreen(changedSecrets), lineupScreen(changedData, club.id, draft), clubsScreen(world, '', ''), fixturesScreen(changedData, '', '')]).toEqual(outputs);
+    expect([squadScreen(changedData, club.id, ''), playerCardScreen(changedSecrets), tacticsScreen({ ...changedData, squadSelections: { [club.id]: draft } }, club.id, createDefaultTacticPackage(club.id), ''), clubsScreen(world, '', ''), fixturesScreen(changedData, '', '')]).toEqual(outputs);
     expect(visibleOverall(player)).toBeGreaterThanOrEqual(1);
     expect(visibleOverall(player)).toBeLessThanOrEqual(20);
   });
@@ -148,12 +149,16 @@ describe('Aşama 3 denetim regresyonları', () => {
     const banned = { ...generatePlayer(315, world.country.id, club, 2), positions: { GK: 95 }, suspendedMatches: 1 };
     const players = [healthy, injured, banned];
     const data: PersistedWorld = { world, players, fixtures: {} };
-    const selection = { clubId: club.id, formation: '4-4-2' as const, lineup: {}, substitutes: [] };
-    const html = lineupScreen(data, club.id, selection);
-    expect(html).toContain(`value="${injured.id}" disabled`);
-    expect(html).toContain('Sakat');
-    expect(html).toContain(`value="${banned.id}" disabled`);
-    expect(html).toContain('Cezalı');
+    const selection = { clubId: club.id, formation: '4-4-2' as const, lineup: {},
+      substitutes: [healthy.id, injured.id, banned.id] };
+    const html = tacticsScreen({ ...data, squadSelections: { [club.id]: selection } }, club.id,
+      createDefaultTacticPackage(club.id), '');
+    const card = (id: string) => html.match(new RegExp(`<button[^>]*data-board-player="${id}"[^>]*>`))?.[0] ?? '';
+    expect(html.match(/class="board-card[^"]*unavailable[^"]*"/g)).toHaveLength(2);
+    expect(card(injured.id)).toContain('oynayamaz');
+    expect(card(banned.id)).toContain('oynayamaz');
+    expect(card(healthy.id)).not.toContain('oynayamaz');
+    expect(html).toContain('board-out');
     expect(html).not.toContain('advance-week');
     expect(html).not.toContain('Haftayı ilerlet');
   });

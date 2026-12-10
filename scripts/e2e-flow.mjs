@@ -168,9 +168,11 @@ async function runFlow(viewport) {
 
     await openScreen(page, 'İlk 11');
     await page.getByRole('button', { name: 'Otomatik seç' }).click();
-    if (await page.locator('.pitch-slot select').count() !== 11) {
-      throw new Error('Otomatik seçim sonrası 11 saha yuvası görünmüyor.');
+    if (await page.locator('[data-drop-slot] .board-card:not(.board-empty)').count() !== 11
+      || await page.locator('[data-drop-zone="bench"] .board-card').count() < 1) {
+      throw new Error('Otomatik seçim sonrası 11 oyuncu kartı ve yedekler görünmüyor.');
     }
+    if (await page.locator('select option:text("Oyuncu seç")').count()) throw new Error('Oyuncu seç kutusu kaldı.');
 
     await openScreen(page, 'Taktik');
     await exerciseTacticBoard(page, viewport);

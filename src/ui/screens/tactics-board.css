@@ -113,3 +113,22 @@
 .effect-preview { display: block; padding: 4px 6px; color: #bae6fd; background: rgb(56 189 248 / 10%);
   border-left: 3px solid #38bdf8; border-radius: 5px; font-size: 12px; line-height: 1.3; }
 .instruction-value { float: right; min-width: 28px; text-align: right; color: #5eead4; }
+
+/* Uyum rengi daha belirgin: kalın kenar + dış parıltı + dolu yüzde rozeti. */
+.board-card.fit-good, .board-card.fit-partial, .board-card.fit-bad { border-width: 4px; }
+.board-card.fit-good { box-shadow: 0 0 10px 1px rgb(34 197 94 / 55%); }
+.board-card.fit-partial { box-shadow: 0 0 10px 1px rgb(245 158 11 / 60%); }
+.board-card.fit-bad { box-shadow: 0 0 12px 2px rgb(239 68 68 / 70%); }
+.board-card .board-fit { padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #08111d; }
+.fit-good .board-fit { background: #4ade80; }
+.fit-partial .board-fit { background: #fbbf24; }
+.fit-bad .board-fit { background: #f87171; color: #2a0505; }
+.board-card.picked { outline-width: 4px; }
+.board-empty { border: 3px dashed #facc15; background: rgb(250 204 21 / 10%); color: #fde68a; min-height: 56px; }
+.board-empty .board-meta { font-size: 10px; }
+.bench-strip { margin-top: 8px; }
+.bench-strip h3 { margin: 0 0 6px; font-size: .95rem; }
+.bench-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); min-height: 64px; padding: 6px;
+  background: rgb(12 20 32 / 55%); border: 1px dashed var(--line); border-radius: 10px; }
+.board-actions-row { margin: 6px 0; }
+@media (min-width: 900px) { .bench-grid { grid-template-columns: repeat(7, 1fr); } }
