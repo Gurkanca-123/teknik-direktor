@@ -24,6 +24,9 @@ export async function saveSlot(slot: number, data: PersistedWorld): Promise<void
   } catch (error) { if (error instanceof DOMException && error.name === 'QuotaExceededError') throw new Error('Cihazda kayıt için yeterli alan yok. Eski kayıtları silip yeniden deneyin.'); throw error; }
 }
 export async function loadSlot(slot: number): Promise<PersistedWorld | null> {
+  return (await loadSlotWithMeta(slot))?.data ?? null;
+}
+export async function loadSlotWithMeta(slot: number): Promise<{ data: PersistedWorld; updatedAt: number } | null> {
   const db = await openDatabase();
   let record: SaveRecord | undefined;
   try { record = await new Promise<SaveRecord | undefined>((resolve, reject) => { const request = db.transaction(STORE).objectStore(STORE).get(slot); request.onsuccess = () => resolve(request.result as SaveRecord | undefined); request.onerror = () => reject(request.error); }); }
@@ -32,5 +35,5 @@ export async function loadSlot(slot: number): Promise<PersistedWorld | null> {
   if (!Number.isInteger(record.schemaVersion)) throw new Error('Kayıt şema sürümü eksik.');
   const migrated = await migrateRecord(record); const data = decodeWorld(migrated.json);
   if (worldHash(data) !== migrated.hash) throw new Error('Kayıt sağlama toplamı eşleşmiyor.');
-  return data;
+  return { data, updatedAt: record.updatedAt };
 }

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { advanceDay, openScreen } from './lib/nav.mjs';
 import { assertMatchDayStops } from './lib/matchday-flow.mjs';
@@ -47,8 +48,7 @@ async function runFlow(viewport) {
     page.on('pageerror', (error) => consoleErrors.push(error.message));
     page.on('dialog', (dialog) => dialog.accept());
     await page.goto(previewUrl, { waitUntil: 'networkidle' });
-    await page.getByLabel('Kariyer tohumu').fill('e2e-flow');
-    await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
+    await startCareer(page, 'e2e-flow');
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     const transferClub = await page.locator('#user-club option').evaluateAll((options) => {
       const eligible = options.find((option) => Number(option.dataset.rosterSize) > 20

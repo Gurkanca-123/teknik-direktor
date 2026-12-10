@@ -1,0 +1,29 @@
+.title-screen { position: relative; min-height: 100vh; padding: 28px 16px 40px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; gap: 22px;
+  background: radial-gradient(ellipse at 50% -10%, #1d3b2f 0%, #0f1724 55%, #070c14 100%); }
+.title-bg { position: absolute; inset: 0; pointer-events: none; display: grid; place-items: center; }
+.title-pitch { width: min(980px, 140vw); color: #22c55e; opacity: .09; transform: perspective(900px) rotateX(48deg)
+  translateY(18%); }
+.title-hero, .title-saves, .title-advanced { position: relative; width: min(520px, 100%); }
+.title-hero { text-align: center; padding-top: 4vh; }
+.title-hero h1 { font-size: clamp(2rem, 8vw, 3rem); margin: 8px 0 2px; letter-spacing: .02em; }
+.title-hero .slogan { color: #f5c542; font-size: 1.1rem; margin: 0 0 18px; }
+.logo-mark { filter: drop-shadow(0 6px 18px rgb(34 197 94 / 35%)); }
+.title-start { width: 100%; font-size: 1.3rem; padding: 16px; border-radius: 14px; }
+.title-saves h2 { font-size: 1rem; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }
+.continue-card { display: grid; gap: 2px; text-align: left; width: 100%; padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #14532d, #166534); border: 1px solid #22c55e; color: #fff; }
+.continue-card[hidden] { display: none; }
+.continue-card small { color: #bbf7d0; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+.continue-card strong { font-size: 1.15rem; }
+.slot-cards { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+.slot-card { display: grid; gap: 3px; padding: 10px; border-radius: 12px; background: rgb(24 36 53 / 85%);
+  border: 1px solid var(--line); min-height: 84px; font-size: .85rem; align-content: start; }
+.slot-card b { font-size: .95rem; overflow-wrap: anywhere; }
+.slot-card span, .slot-card small { color: var(--muted); }
+.slot-card.filled { cursor: pointer; border-color: #3b82f6; }
+.slot-card.empty { opacity: .7; border-style: dashed; }
+.title-advanced { background: rgb(24 36 53 / 70%); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.title-advanced summary { cursor: pointer; color: var(--muted); }
+.advanced-body { display: grid; gap: 8px; margin-top: 10px; }
+@media (max-width: 420px) { .slot-cards { grid-template-columns: 1fr; } }

@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 
@@ -25,8 +26,7 @@ try {
     for (const viewport of [{ width: 360, height: 800 }, { width: 1366, height: 768 }]) {
       const page = await browser.newPage({ viewport });
       await page.goto('http://127.0.0.1:4173');
-      await page.getByLabel('Kariyer tohumu').fill('2026');
-      await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
+      await startCareer(page, '2026');
       await page.getByRole('button', { name: 'Kulüpler' }).click();
       await page.locator('.club-row').first().click();
       await page.screenshot({ path: `screenshots-out/kadro-${viewport.width}x${viewport.height}.png`, fullPage: true });

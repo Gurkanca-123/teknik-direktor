@@ -1,3 +1,4 @@
+import { randomSeed } from '../../shared/random';
 import type { PersistedWorld } from '../../store/persistence';
 import type { SquadSelection } from '../../sim/world/squad';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
@@ -48,7 +49,7 @@ export function renderScreen(state: ScreenRouterState): void {
     root.innerHTML = gameOverScreen(data);
     return;
   }
-  if (page === 'new') root.innerHTML = newCareerScreen(slots);
+  if (page === 'new') root.innerHTML = newCareerScreen(randomSeed().toString());
   else if (data && page === 'club-select') {
     root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
       <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>

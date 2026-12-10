@@ -1,5 +1,6 @@
 // Geliştirici yardımcı: önizleme sunucusunda Taktik ve Ana sayfa görüntüsü alır (coordinator kullanımı).
 import { spawn } from 'node:child_process';
+import { startCareer } from './lib/start.mjs';
 import { chromium } from 'playwright';
 import { openScreen } from './lib/nav.mjs';
 
@@ -20,8 +21,7 @@ try {
       const page = await browser.newPage({ viewport });
       page.on('pageerror', (error) => console.error('PAGEERROR', error.message));
       await page.goto('http://127.0.0.1:4179');
-      await page.getByLabel('Kariyer tohumu').fill('stage4-ui');
-      await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
+      await startCareer(page, 'stage4-ui');
       await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
       await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
       await page.locator('.home-screen').waitFor();

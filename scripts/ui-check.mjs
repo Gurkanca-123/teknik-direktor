@@ -47,13 +47,15 @@ try {
       + '</head><body><main id="app"></main></body></html>');
     await page.addStyleTag({ path: `dist/assets/${style}` });
     await page.addScriptTag({ path: `dist/assets/${script}` });
+    await page.locator('.title-screen').waitFor();
+    await page.locator('.title-advanced summary').click();
     await page.getByLabel('Kariyer tohumu').fill('ui-acceptance');
     let clicks = 0;
     const click = async (locator) => {
       await locator.click();
       clicks += 1;
     };
-    await click(page.getByRole('button', { name: 'Yeni kariyer başlat' }));
+    await click(page.locator('#start'));
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
     await click(page.getByRole('button', { name: 'Kulübü seç ve devam et' }));
     await page.locator('.home-screen').waitFor();

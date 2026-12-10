@@ -5,6 +5,7 @@ import { generateLeagueFixtures } from '../../sim/world/competitions';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import type { PersistedWorld } from '../../store/persistence';
 import { bindSaveActions } from './save-actions';
+import { hydrateTitleSlots } from './title-screen';
 import { formations } from '../../sim/world/squad/formations';
 import { autoSelect, selectFormation, setLineupPlayer, setSubstitute } from '../../store/commands/squad';
 import type { SquadSelection } from '../../sim/world/squad';
@@ -52,6 +53,16 @@ export function renderApp(root: HTMLElement): void {
   let lineupError = ''; const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
       selections, tacticDrafts, lineupError, nav, squadSort, transferState, financePeriod, tacticUi });
+    if (page === 'new') {
+      void hydrateTitleSlots(root, (loaded) => {
+        data = loaded; Object.assign(selections, loaded.squadSelections ?? {});
+        selectedClub = loaded.career?.userClubId ?? loaded.world.clubs[0]!.id;
+        currentLeague = loaded.world.leagues[0].id;
+        history.length = 0;
+        page = loaded.career?.userClubId ? 'home' : 'club-select';
+        render();
+      });
+    }
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
       if (input) input.value = randomSeed().toString();
