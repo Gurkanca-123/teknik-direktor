@@ -3,7 +3,7 @@ import type { SquadSelection } from '../../sim/world/squad';
 import type { CommandResult } from '../../store/commands/squad';
 import { benchPlayer, exchangeSubstitute, placePlayerInSlot, releaseFromMatchSquad, swapLineupSlots }
   from '../../store/commands/squad-board';
-import type { BoardPick, BoardTab, TacticBoardUi } from './tactics-board';
+import { formationChangeText, type BoardPick, type BoardTab, type TacticBoardUi } from './tactics-board';
 
 export interface BoardTarget { slot?: string; player?: string; zone?: 'bench' | 'reserve' }
 
@@ -73,8 +73,70 @@ function commit(context: BoardActionContext, source: BoardPick, target: BoardTar
   context.render();
 }
 
+/** Kartların saha içindeki yüzde konumları (oyuncu kimliğine göre). */
+function cardOffsets(pitch: HTMLElement): Record<string, { x: number; y: number }> {
+  const box = pitch.getBoundingClientRect();
+  const offsets: Record<string, { x: number; y: number }> = {};
+  pitch.querySelectorAll<HTMLElement>('.board-card[data-board-player]').forEach((card) => {
+    const rect = card.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    offsets[card.dataset.boardPlayer!] = { x: (rect.left - box.left) / box.width,
+      y: (rect.top - box.top) / box.height };
+  });
+  return offsets;
+}
+
+/** Diziliş değişince kartları eski yerlerinden yenisine kaydırır (FLIP) ve kısa
+ * "uyum hesaplanıyor" bildirimi verir. */
+function animateFormationChange(root: HTMLElement, ui: TacticBoardUi): void {
+  const pitch = root.querySelector<HTMLElement>('[data-testid="tactic-pitch"]');
+  if (!pitch) return;
+  const formation = pitch.dataset.formation ?? '';
+  const score = Number(root.querySelector('[data-team-score]')?.textContent ?? 0);
+  const fit = Number(root.querySelector('[data-fit-value]')?.textContent ?? 0);
+  const offsets = cardOffsets(pitch);
+  const previous = ui.last;
+  ui.last = { formation, score, fit, offsets };
+  if (!previous || previous.formation === formation) return;
+  const status = root.querySelector<HTMLElement>('[data-recalc]');
+  const result = formationChangeText(previous.formation, formation, previous.score, score, fit);
+  if (status) {
+    status.hidden = false;
+    status.dataset.result = result;
+    status.textContent = 'Uyum hesaplanıyor…';
+    status.classList.add('busy');
+    window.setTimeout(() => {
+      status.classList.remove('busy');
+      status.textContent = result;
+      window.setTimeout(() => { status.hidden = true; }, 2600);
+    }, 450);
+  }
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  const box = pitch.getBoundingClientRect();
+  pitch.querySelectorAll<HTMLElement>('.board-card[data-board-player]').forEach((card) => {
+    const before = previous.offsets[card.dataset.boardPlayer!];
+    const after = offsets[card.dataset.boardPlayer!];
+    if (!before || !after) { card.classList.add('board-enter'); return; }
+    const dx = (before.x - after.x) * box.width;
+    const dy = (before.y - after.y) * box.height;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    card.animate?.([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+      { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+
 export function bindTacticBoardActions(context: BoardActionContext): void {
   const { root, ui, render } = context;
+  animateFormationChange(root, ui);
+  root.querySelectorAll<HTMLButtonElement>('[data-recommend-player]').forEach((button) => {
+    button.onclick = () => {
+      const id = button.dataset.recommendPlayer ?? '';
+      ui.pick = ui.pick?.player === id && !ui.pick.slot ? null : { player: id };
+      ui.message = ui.pick ? 'Önerilen oyuncu seçildi; sahada bir yuvaya dokun.' : '';
+      render();
+    };
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-board-tab]').forEach((button) => {
     button.onclick = () => { ui.tab = button.dataset.boardTab as BoardTab; render(); };
   });

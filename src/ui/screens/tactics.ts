@@ -68,10 +68,10 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
     + `data-board-panel="${tab}"${ui.tab === tab ? '' : ' hidden'}>${body}</div>`;
   const score = selection ? teamScore(selection, squad) : 0;
   return `<header><h1>Taktik</h1>${nav}</header><main class="tactics-page tactics-board">
-    <section class="board-left">${selection ? pitchMarkup(selection, squad, ui, interactive)
+    <section class="board-left"><p class="board-recalc" data-recalc aria-live="polite" hidden></p>${selection ? pitchMarkup(selection, squad, ui, interactive)
       : '<p>İlk 11 henüz kurulmadı.</p>'}
       <div class="board-footer"><span>Takım puanı <b class="team-score" data-team-score>${score}</b></span>
-        <span>Taktik uyumu <b id="fit-value">${Math.round(fit)}</b>/100</span>
+        <span>Taktik uyumu <b data-fit-value id="fit-value">${Math.round(fit)}</b>/100</span>
         <span>Diziliş <b class="formation-indicator">${tactic.formation}</b></span></div>
       ${interactive ? '' : '<p class="board-hint">Önizleme: diziliş kaydedilince oyuncular yerleştirilebilir.</p>'}
       <p class="board-message" role="status">${ui.message}</p></section>

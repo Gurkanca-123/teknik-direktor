@@ -54,3 +54,30 @@ describe('taktik tahtası görünümü', () => {
     expect(html.match(/board-card[^"]*suggested/g)?.length ?? 0).toBe(suggested.size);
   });
 });
+
+describe('önerilen yedekler ve diziliş geri bildirimi', () => {
+  it('her hattan ilk 11 dışı, oynayabilir en uygun oyuncuları uyum yüzdesiyle önerir', async () => {
+    const { makeCareer } = await import('../world/match-world');
+    const { recommendedSubs, recommendedMarkup, formationChangeText, defaultBoardUi: ui } =
+      await import('../../src/ui/screens/tactics-board');
+    const data = makeCareer();
+    const clubId = data.world.clubs[0]!.id;
+    const selection = data.squadSelections![clubId]!;
+    const roster = data.players.filter((player) => player.clubId === clubId);
+    const subs = recommendedSubs(selection, roster);
+    expect(subs.length).toBeGreaterThan(0);
+    expect(subs.length).toBeLessThanOrEqual(5);
+    const starters = new Set(Object.values(selection.lineup));
+    for (const item of subs) {
+      expect(starters.has(item.player.id)).toBe(false);
+      expect(item.fit).toBeGreaterThanOrEqual(40);
+      expect(item.fit).toBeLessThanOrEqual(100);
+    }
+    expect(new Set(subs.map((item) => item.player.id)).size).toBe(subs.length);
+    const html = recommendedMarkup(selection, roster, ui());
+    expect(html).toContain('Önerilen yedekler');
+    expect(html.match(/data-recommend-player=/g)).toHaveLength(subs.length);
+    expect(html).toMatch(/%\d+/);
+    expect(formationChangeText('4-4-2', '4-3-3', 70, 67, 61)).toBe('4-4-2 → 4-3-3: takım puanı 67 (−3) · taktik uyumu 61');
+  });
+});

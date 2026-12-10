@@ -6,7 +6,11 @@ import { visibleOverall } from '../../sim/world/squad/visibleRating';
 
 export type BoardTab = 'squad' | 'formation' | 'instructions' | 'roles';
 export interface BoardPick { slot?: string; player?: string }
-export interface TacticBoardUi { tab: BoardTab; pick: BoardPick | null; message: string }
+export interface TacticBoardUi {
+  tab: BoardTab; pick: BoardPick | null; message: string;
+  /** Diziliş değişimi animasyonu için son çizimdeki kart konumları (saha yüzdesi) ve göstergeler. */
+  last?: { formation: string; score: number; fit: number; offsets: Record<string, { x: number; y: number }> };
+}
 export const defaultBoardUi = (): TacticBoardUi => ({ tab: 'squad', pick: null, message: '' });
 
 /** Kendi mevki kısaltmalarımız (Türkçe). */
@@ -104,7 +108,7 @@ export function boardCard(player: Player, options: CardOptions): string {
     + `<i class="board-form form-${form.tone}" title="${form.label}">${form.icon}</i></span>`
     + `<span class="board-name">${shortName(player)}</span>`
     + `<span class="board-meta"><em class="board-position">${positionShort[position]}</em>`
-    + `${options.fitFor ? `<small class="board-fit">%${fit}</small>` : ''}`
+    + `${options.fitFor || options.position ? `<small class="board-fit">%${fit}</small>` : ''}`
     + `${unavailable ? '<em class="board-out">Yok</em>' : ''}</span>`
     + `<span class="board-condition cond-${conditionTone}"><i style="width:${condition}%"></i></span></button>`;
 }
@@ -127,9 +131,12 @@ export function pitchMarkup(selection: SquadSelection, players: readonly Player[
       : emptySlot(slot.id, slot.position, picked, interactive);
     return `<div class="board-slot" data-drop-slot="${slot.id}" style="left:${at.x}%;top:${at.y}%">${inner}</div>`;
   }).join('');
-  return `<div class="board-pitch" data-testid="tactic-pitch"><div class="pitch-lines" aria-hidden="true">`
+  return `<div class="board-pitch" data-testid="tactic-pitch" data-formation="${selection.formation}">`
+    + '<div class="pitch-lines" aria-hidden="true">'
     + '<span class="half"></span><span class="circle"></span><span class="box top"></span>'
-    + `<span class="box bottom"></span></div>${cards}</div>`;
+    + `<span class="box bottom"></span></div>${cards}</div>`
+    + '<p class="fit-legend"><span class="fit-good">Uygun ≥75</span><span class="fit-partial">Kısmen 40–74</span>'
+    + '<span class="fit-bad">Uygun değil &lt;40</span></p>';
 }
 
 /** Seçili yuvanın mevkisine göre kadro dışı oyuncuların en uygun üçü. */
@@ -158,8 +165,68 @@ export function benchMarkup(selection: SquadSelection, players: readonly Player[
   const hint = position ? `<p class="board-hint">${positionShort[position]} için en uygun oyuncular vurgulandı.</p>`
     : '<p class="board-hint">Bir yuvaya ya da oyuncuya dokun, sonra hedefi seç; '
       + 'masaüstünde sürükleyip bırak.</p>';
-  return `${hint}<h3>Yedekler <small>${bench.length}/7</small></h3>`
+  return `${hint}${recommendedMarkup(selection, players, ui)}`
+    + `<h3>Yedekler <small>${bench.length}/7</small></h3>`
     + `<div class="board-grid" data-drop-zone="bench">${bench.map(card).join('')
       || '<p class="board-empty-note">Yedek yok; buraya bırak.</p>'}</div>`
     + `<h3>Kadro</h3><div class="board-grid" data-drop-zone="reserve">${reserves.map(card).join('')}</div>`;
+}
+
+export interface Recommendation { player: Player; position: Position; fit: number; onBench: boolean }
+
+const lineGroups: readonly (readonly Position[])[] = [
+  ['GK'], ['DL', 'DC', 'DR'], ['DM', 'MC', 'ML', 'MR', 'AMC'], ['ST'],
+];
+
+/** Her hat (kaleci, savunma, orta saha, hücum) için ilk 11 dışındaki en uygun oyuncu + en iyi kalanlar. */
+export function recommendedSubs(selection: SquadSelection, players: readonly Player[],
+  limit = 5): Recommendation[] {
+  const starters = new Set(Object.values(selection.lineup));
+  const slotPositions = [...new Set(formations[selection.formation].slots.map((slot) => slot.position))];
+  const pool = players.filter((player) => !starters.has(player.id) && !isUnavailable(player));
+  // En az "kısmen uygun" (≥40) mevkiler önerilir; uygun olmayan oyuncu yedek önerisine girmez.
+  const best = (player: Player, positions: readonly Position[]) => positions
+    .filter((position) => positionFit(player, position).rating >= 40)
+    .map((position) => ({ position, score: slotScore(player, position) }))
+    .sort((a, b) => b.score - a.score || a.position.localeCompare(b.position))[0];
+  const chosen: Recommendation[] = [];
+  const used = new Set<string>();
+  const pick = (positions: readonly Position[]) => {
+    const ranked = pool.filter((player) => !used.has(player.id))
+      .map((player) => ({ player, top: best(player, positions) }))
+      .filter((item): item is { player: Player; top: { position: Position; score: number } } => Boolean(item.top))
+      .sort((a, b) => b.top.score - a.top.score || a.player.id.localeCompare(b.player.id))[0];
+    if (!ranked) return;
+    used.add(ranked.player.id);
+    chosen.push({ player: ranked.player, position: ranked.top.position,
+      fit: positionFit(ranked.player, ranked.top.position).rating,
+      onBench: selection.substitutes.includes(ranked.player.id) });
+  };
+  for (const group of lineGroups) {
+    const positions = group.filter((position) => slotPositions.includes(position));
+    if (positions.length) pick(positions);
+  }
+  while (chosen.length < limit && used.size < pool.length) pick(slotPositions);
+  return chosen.slice(0, limit);
+}
+
+export function recommendedMarkup(selection: SquadSelection, players: readonly Player[], ui: TacticBoardUi): string {
+  const rows = recommendedSubs(selection, players).map((item) => `<li><button type="button" `
+    + `class="rec-row fit-${fitTone(item.fit)}${ui.pick?.player === item.player.id ? ' picked' : ''}" `
+    + `data-recommend-player="${item.player.id}" aria-label="${item.player.givenName} ${item.player.familyName}, `
+    + `${positionShort[item.position]} için uyum yüzde ${item.fit}">`
+    + `<b>${positionShort[item.position]}</b><span>${shortName(item.player)}</span>`
+    + `<em>%${item.fit}</em>`
+    + `<small>Güç ${visibleOverall(item.player)} · ${item.onBench ? 'Yedekte' : 'Kadroda'}</small>`
+    + '</button></li>').join('');
+  return rows ? `<section class="recommended-subs" data-recommended><h3>Önerilen yedekler</h3>`
+    + `<ol>${rows}</ol></section>` : '';
+}
+
+/** Diziliş değişince gösterilen kısa geri bildirim metni. */
+export function formationChangeText(from: string, to: string, scoreBefore: number, scoreAfter: number,
+  fit: number): string {
+  const delta = scoreAfter - scoreBefore;
+  const sign = delta > 0 ? `+${delta}` : delta < 0 ? `−${Math.abs(delta)}` : '±0';
+  return `${from} → ${to}: takım puanı ${scoreAfter} (${sign}) · taktik uyumu ${fit}`;
 }

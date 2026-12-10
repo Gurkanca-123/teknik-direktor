@@ -260,3 +260,9 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   Kulüp (Transfer, Antrenman, Finans, Yönetim) / Rekabet / Oyun (Ayarlar) başlıklı ikonlu ızgara; masaüstü
   yan menü ikonlu. Testler: `tests/ui/home-hierarchy.test.ts`, `tests/ui/shell.test.ts`; ui-check Yönetim/
   Ayarlar taşma + menü etiketleri. Görüntü: `screenshots-out/{ana-sayfa,menu}-*.png`.
+- [x] Adım 3 — taktik netliği: kartlarda 3 px uyum renkli kenar + renkli arka plan tonu, renkli mevki rozeti
+  ve her saha kartında uyum %'si; saha altında renk açıklaması. Diziliş değişince kartlar eski yerlerinden
+  yenisine kayar (FLIP, `prefers-reduced-motion`'a uyar), "Uyum hesaplanıyor…" → "4-4-2 → 4-3-3: takım puanı
+  X (±Δ) · taktik uyumu Y" bildirimi. Kadro sekmesinde "Önerilen yedekler" (her hattan ilk 11 dışı en uygun,
+  uyum ≥40, %'li; dokununca seçilir). Testler `tests/ui/tactics-board.test.ts`; E2E öneri seçimi + diziliş
+  değişimi. Görüntü: `screenshots-out/taktik-dizilis-{360x800,1366x768}.png`, `taktik-*.png`.

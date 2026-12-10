@@ -40,4 +40,23 @@ export async function exerciseTacticBoard(page, viewport) {
     const dropped = await page.locator('[data-drop-slot^="DC-"] .board-card').nth(0).getAttribute('data-board-player');
     if (dropped !== sourceId) throw new Error('Sürükle-bırak ile yer değiştirme olmadı.');
   }
+  const recommended = page.locator('[data-recommend-player]');
+  if (!(await recommended.count())) throw new Error('Önerilen yedekler bölümü yok.');
+  if (!/%\d+/.test(await recommended.first().innerText())) throw new Error('Önerilen yedekte uyum yüzdesi yok.');
+  await recommended.first().click();
+  if (!(await page.locator('.rec-row.picked').count())) throw new Error('Önerilen yedek seçilemedi.');
+  await recommended.first().click();
+  const pitch = page.locator('[data-testid="tactic-pitch"]');
+  const original = await pitch.getAttribute('data-formation');
+  const other = original === '4-3-3' ? '4-4-2' : '4-3-3';
+  await page.locator('[data-board-tab="formation"]').click();
+  await page.locator(`[data-formation-pick="${other}"]`).click();
+  if (await pitch.getAttribute('data-formation') !== other) throw new Error('Saha yeni dizilişe geçmedi.');
+  const recalc = page.locator('[data-recalc]');
+  await recalc.waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('[data-recalc]')?.textContent?.includes('takım puanı'));
+  if (!(await recalc.innerText()).includes(`→ ${other}`)) throw new Error('Diziliş geri bildirimi eksik.');
+  await page.screenshot({ path: `screenshots-out/taktik-dizilis-${viewport.width}x${viewport.height}.png` });
+  await page.locator(`[data-formation-pick="${original}"]`).click();
+  await page.locator('[data-board-tab="squad"]').click();
 }
