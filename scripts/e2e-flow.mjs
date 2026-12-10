@@ -150,10 +150,13 @@ async function runFlow(viewport) {
       .getAttribute('aria-sort');
     if (ageHeader !== 'descending') throw new Error('Yaş sıralaması tersine dönmedi.');
     await page.locator('[data-shell-home]').click();
+    const weekOf = async () => Number((await page.locator('.app-bar small').textContent())
+      .match(/Hafta (\d+)/)?.[1] ?? 0);
+    const weekBeforeDays = await weekOf();
     for (let day = 0; day < 7; day += 1) {
       await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
     }
-    if (!(await page.locator('.app-bar small').textContent()).includes('Hafta 2')) {
+    if ((await weekOf()) !== weekBeforeDays + 1) {
       throw new Error('Yedi günlük ilerleme takvim haftasını artırmadı.');
     }
     for (let day = 7; day < 40; day += 1) {
@@ -218,20 +221,23 @@ async function runFlow(viewport) {
     }
     await openScreen(page, 'Maç günü');
 
+    const weekLine = () => page.locator('.match-day > p').filter({ hasText: /Hafta \d+\/\d+/ }).first();
     let lastWeek = 0;
     let previousPlayed = 0;
     let previousPlayedByClub = new Map();
     for (let turn = 0; turn < 3; turn += 1) {
-      const beforeWeek = await page.locator('.match-day > p').first().textContent();
+      const beforeWeek = await weekLine().textContent();
       const beforeMatch = beforeWeek.match(/Hafta (\d+)\/(\d+)/);
       const targetWeek = Number(beforeMatch?.[1]);
       const weekTotal = Number(beforeMatch?.[2]);
       await page.locator('#play-match').click();
       await page.getByText(/Hafta \d+\/\d+/).waitFor();
-      const afterWeek = await page.locator('.match-day > p').first().textContent();
+      const afterWeek = await weekLine().textContent();
       const afterMatch = afterWeek.match(/Hafta (\d+)\/(\d+)/);
       const weekNumber = Number(afterMatch?.[1]);
-      if (Number(afterMatch?.[2]) !== weekTotal) throw new Error('Hafta toplamı ilerleme sırasında değişti.');
+      if (Number(afterMatch?.[2]) !== weekTotal) {
+        throw new Error(`Hafta toplamı ilerleme sırasında değişti (${beforeWeek} → ${afterWeek}).`);
+      }
       if (!weekNumber || weekNumber <= lastWeek || weekNumber < targetWeek) {
         throw new Error(`Maç haftası ${turn + 1}. tıklamada ilerlemedi (${beforeWeek} → ${afterWeek}).`);
       }
@@ -272,8 +278,16 @@ async function runFlow(viewport) {
     }
 
     await openScreen(page, 'Transfer');
+    const windowClosed = async () => (await page.locator('.transfer-summary').innerText()).includes('kapalı');
+    for (let day = 0; day < 21 && !(await windowClosed()); day += 1) {
+      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+      await openScreen(page, 'Transfer');
+    }
     const closedWeekText = await page.locator('.transfer-summary').innerText();
-    if (!closedWeekText.includes('kapalı')) throw new Error('İlerleyen takvimde transfer penceresi kapanmadı.');
+    if (!closedWeekText.includes('kapalı')) {
+      throw new Error(`İlerleyen takvimde transfer penceresi kapanmadı: ${closedWeekText}`);
+    }
+    await page.getByTestId('transfer-tab-market').click();
     const closedMarketPlayer = page.locator('.transfer-player-row').first();
     await closedMarketPlayer.click();
     if (!await page.getByTestId('make-transfer-offer').isDisabled()) {
@@ -315,6 +329,7 @@ try {
   console.log('E2E akışı 360×800 ve 1366×768 görünümlerinde başarılı.');
 } catch (error) {
   console.error(`E2E akışı başarısız: ${error.message}`);
+  console.error(error.stack?.split('\n').find((line) => line.includes('e2e-flow.mjs')) ?? '');
   process.exitCode = 1;
 } finally {
   server?.kill('SIGTERM');

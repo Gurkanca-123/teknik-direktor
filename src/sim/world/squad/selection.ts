@@ -37,3 +37,27 @@ export function chooseBestLineup(players: readonly Player[], formation: Formatio
   }
   return { clubId: players[0]?.clubId ?? '', formation, lineup, substitutes };
 }
+
+/** AI kadrosu için: tercih edilen dizilişte 11 tamamlanamazsa sırayla diğer dizilişleri dener (deterministik). */
+export function chooseValidLineup(players: readonly Player[], preferred: FormationId,
+  availability: Availability = {}): SquadSelection {
+  const order = [preferred, ...(Object.keys(formations) as FormationId[]).filter((id) => id !== preferred)];
+  for (const formation of order) {
+    const selection = chooseBestLineup(players, formation, availability);
+    if (Object.keys(selection.lineup).length === formations[formation].slots.length) return selection;
+  }
+  // Son çare: boş yuvalar mevki dışı en güçlü uygun oyuncuyla doldurulur (yalnız AI kulüpleri).
+  const fallback = chooseBestLineup(players, preferred, availability);
+  const used = new Set([...Object.values(fallback.lineup), ...fallback.substitutes]);
+  const lineup = { ...fallback.lineup };
+  const pool = players.filter((player) => !isUnavailable(player, availability))
+    .sort((a, b) => b.ca - a.ca || a.id.localeCompare(b.id));
+  for (const slot of formations[preferred].slots) {
+    if (lineup[slot.id]) continue;
+    const pick = pool.find((player) => !Object.values(lineup).includes(player.id))
+      ?? pool.find((player) => !used.has(player.id));
+    if (pick) lineup[slot.id] = pick.id;
+  }
+  const inLineup = new Set(Object.values(lineup));
+  return { ...fallback, lineup, substitutes: fallback.substitutes.filter((id) => !inLineup.has(id)) };
+}

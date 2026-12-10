@@ -34,9 +34,9 @@ describe('Transfer arayüzü saf yardımcıları', () => {
 
   it('pencere durumunu açık ve kapalı haftalar için Türkçe verir', () => {
     expect(transferWindowText(1)).toContain('Transfer dönemi açık: yaz');
-    expect(transferWindowText(9)).toContain("hafta 1'e kadar");
+    expect(transferWindowText(9)).toContain('9. hafta sonuna kadar (1 hafta)');
     expect(transferWindowText(10)).toContain('kapalı, sonraki pencere hafta 17');
-    expect(transferWindowText(20)).toContain("hafta 1'e kadar");
+    expect(transferWindowText(20)).toContain('20. hafta sonuna kadar (1 hafta)');
     expect(transferWindowText(21)).toContain('kapalı');
   });
 

@@ -151,6 +151,8 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Pencere/bütçe özeti; pencere kapalıyken teklif düğmesi pasif. Masaüstü yan menü, mobil Daha paneli ve ana sayfa transfer kartı eklendi.
 - [x] Kadro ve oyuncu kartında piyasa değeri/sözleşme bitişi gösteriliyor. Ekran projeksiyonu CA/PA/hiddenTraits alanlarını taşımıyor.
 - [x] DOM'suz UI filtre/sıralama, pencere metni ve gizli bilgi testleri eklendi.
-- [x] `scripts/e2e-flow.mjs`, `scripts/ui-check.mjs`, `scripts/screenshot-stage4.mjs` transfer akışına/ekranlarına güncellendi; bu ortamda Chromium betikleri çalıştırılmadı.
-- Hedefli doğrulama: transfer store/dünya/UI dosyalarında 19 test geçti; `npx tsc --noEmit`, betik sözdizimi ve `git diff --check` temiz.
-- [ ] Koordinatörün iki viewportta Playwright ve ekran görüntüsü doğrulaması bekliyor.
+- [x] `scripts/e2e-flow.mjs`, `scripts/ui-check.mjs`, `scripts/screenshot-stage4.mjs` transfer akışına/ekranlarına güncellendi.
+- [x] Koordinatör düzeltmeleri: AI kulübü transfer sonrası kadro kuramayınca hafta kilitleniyordu (deterministik yeniden kurulum); İleri ile maç gününe yönlendirmede geçmişe yinelenen kayıt; üst şerit hafta +1 kayması; pencere metni.
+- Doğrulama (koordinatör, 10 Ara 2026): 217 test, `tsc` + `build` temiz, `ui:check` ve `e2e` (Chromium, 360×800 ve 1366×768: al, AI teklifi/sat, kirala, pencere kapalıyken pasif) geçti. Şema v8.
+- Ekran görüntüleri: `screenshots-out/{transfer-pazar,transfer-teklifler}-{360x800,1366x768}.png`.
+- **Madde 2 (transfer pazarı) tamamlandı.** Açık: kadrodan ayrılan oyuncu haberi ana sayfa/maç gününde kalıcı duruyor (kapatma yok); sözleşme yenileme ve maaş madde 4'te.

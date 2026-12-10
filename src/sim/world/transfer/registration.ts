@@ -1,6 +1,6 @@
 import type { TransferKind, TransferOffer, TransferWorld } from './types';
 import { isWindowOpen } from './window';
-import { chooseBestLineup } from '../squad/selection';
+import { chooseBestLineup, chooseValidLineup } from '../squad/selection';
 
 export type RegistrationResult = { ok: true; data: TransferWorld } | { ok: false; reason: string };
 
@@ -19,7 +19,8 @@ function rebuildSelections(data: TransferWorld, players: TransferWorld['players'
     const prior = selections[clubId];
     if (!prior) continue;
     const roster = players.filter((player) => player.clubId === clubId);
-    selections[clubId] = chooseBestLineup(roster, prior.formation);
+    selections[clubId] = clubId === data.career?.userClubId
+      ? chooseBestLineup(roster, prior.formation) : chooseValidLineup(roster, prior.formation);
   }
   return selections;
 }

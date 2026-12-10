@@ -72,3 +72,5 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Pazarlıkta en fazla 2 karşı teklif turu vardır. AI hedef/teklif adımı haftada en fazla 24 adayı inceler, 8 teklif üretir ve 4 AI–AI transferini tamamlar; kullanıcı oyuncularına en fazla 2 AI teklifi üretilir.
 - Transfer ve kiralama sonrası kulüp kadrosu 20–24 oyuncu aralığında kalır. Kiralık oyuncu sezon sonunda asıl kulübüne döner.
 - Canlı maç sürerken transfer komutları reddedilir. Transfer arayüzü görünür nitelik/güç ve piyasa bilgilerini kullanır; CA, PA ve gizli özellikleri göstermez.
+- AI kulübü transferle bir mevkiyi kaybederse maç günü kadrosu deterministik yeniden kurulur: önce kendi dizilişi, sonra diğer dizilişler, son çare mevki dışı oyuncu. Kullanıcı kadrosu her zaman tam doğrulanır.
+- Takvim haftası üst şeritte ve ana sayfada `calendarWeek` olarak gösterilir (önceki +1 kayması kaldırıldı); transfer penceresi aynı haftayla denetlenir.

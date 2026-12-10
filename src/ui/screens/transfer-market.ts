@@ -22,8 +22,8 @@ export function defaultTransferUiState(): TransferUiState {
 }
 
 export function transferWindowText(week: number): string {
-  if (week >= 1 && week <= 9) return `Transfer dönemi açık: yaz, hafta ${10 - week}'e kadar`;
-  if (week >= 17 && week <= 20) return `Transfer dönemi açık: kış, hafta ${21 - week}'e kadar`;
+  if (week >= 1 && week <= 9) return `Transfer dönemi açık: yaz, 9. hafta sonuna kadar (${10 - week} hafta)`;
+  if (week >= 17 && week <= 20) return `Transfer dönemi açık: kış, 20. hafta sonuna kadar (${21 - week} hafta)`;
   if (week >= 21) return 'Transfer dönemi kapalı, sonraki pencere hafta 1 (sonraki sezon)';
   const next = week < 1 ? 1 : 17;
   return `Transfer dönemi kapalı, sonraki pencere hafta ${next}`;

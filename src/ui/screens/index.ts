@@ -79,7 +79,7 @@ export function renderApp(root: HTMLElement): void {
     });
     if (data?.career?.userClubId) {
       const calendarWeek = data.career.calendarWeek ?? data.career.currentWeek;
-      const date = `Sezon ${data.career.season} · Hafta ${calendarWeek + 1} · `
+      const date = `Sezon ${data.career.season} · Hafta ${Math.max(1, calendarWeek)} · `
         + `${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][data.career.dayOfWeek ?? 0]}`;
       const userClub = data.world.clubs.find((club) => club.id === data?.career?.userClubId);
       const status = userClub ? `Bütçe ${userClub.transferBudget.toLocaleString('tr-TR')}` : '';
@@ -95,7 +95,7 @@ export function renderApp(root: HTMLElement): void {
         const result = advanceCareerDay(data);
         if (!result.ok) return;
         data = result.data;
-        if (result.routeToMatchDay) { history.push(page); page = 'match-day'; }
+        if (result.routeToMatchDay && page !== 'match-day') { history.push(page); page = 'match-day'; }
         render();
       });
     }
