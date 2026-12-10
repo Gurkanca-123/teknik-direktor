@@ -93,8 +93,9 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
       + `${completedCup.decider === 'penalties'
         ? ` · Penaltılar ${completedCup.homePenalties}–${completedCup.awayPenalties}` : ''}`
       + ` · Kazanan: ${data.world.clubs.find((club) => club.id === completedCup.winnerClubId)?.name ?? 'Kulüp'}</p>` : ''}
-    ${!played && leagueFixture && !liveMatch && !warnings.length
-      ? `<button class="primary" data-live-start="${leagueFixture.id}">Maçı izle</button>` : ''}
+    ${leagueFixture && !data.career?.results[leagueFixture.id] && !liveMatch && !warnings.length
+      ? `<button class="primary" data-live-start="${leagueFixture.id}">${played ? 'Sonraki maçı izle' : 'Maçı izle'}</button>`
+      : ''}
     ${cupEliminated ? `<p class="cup-eliminated">Kupadan elendin; kupa diğer takımlarla devam ediyor. ${data.career?.cupChampion
       ? `Şampiyon: ${data.world.clubs.find((item) => item.id === data.career?.cupChampion?.clubId)?.name ?? 'Kulüp'}.` : ''}</p>` : ''}
     ${cupRound !== undefined && !cupFixture && !played

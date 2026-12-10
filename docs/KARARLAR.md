@@ -58,3 +58,11 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Taktik ve oyuncu yetenekleri sonuca GERÇEKTEN etki etmeli (ölçülebilir: iyi taktik/uyum ≈ +0.15–0.30 gol farkı/maç, kötü uyum aynı büyüklükte negatif; nitelik farkı K3'teki Elo dönüşümüyle sonuca yansır).
 - Lig ortalaması ≈ 3 gol/maç (2.75–3.44 bandı; varsayılan 2.95–3.05). Gol sayısını artırarak oyunu "kolaylaştırma" YOK; çok gol oyunu basitleştirir.
 - Güç farkıyla standart dışı skorlar (4-0, 5-1 vb.) normaldir; en güçlünün en zayıfa NADİREN yenilmesi doğrudur. Hedef: Elo farkı 400'de zayıf takımın galibiyeti **%5–10 kuyruk** (otomatik kalibrasyon kabul bandı %4–10; denemelerde %5–7), beklenen skor ≈ 0.85–0.87; Elo 200'de güçlü takım %60–63. Bu bantlar MAC_MOTORU §12 ve TEST_PLANI §6.6'da AYNI tabloda durur.
+
+## K12. Canlı maç (MUH-10 madde 1, 10 Ara 2026)
+- Canlı maç aynı `runFastMatch` generator'ı ile oynanır; komutlar yalnız zincir sınırında, RNG çekmeden uygulanır. Komutsuz duraklat/devam = `simulateFast` (500 seed testi).
+- Canlı maçta kullanıcı tarafının otomatik planlı değişiklikleri kapalıdır (`manualSubsFor`); sakatlık değişikliği otomatik kalır. Bu nedenle komutsuz canlı maç hızlı oynatmayla birebir aynı değildir; tabloya yazılan sonuç her zaman izlenen oturumun sonucudur.
+- Değişiklik kuralı: toplam 5 değişiklik, maç içinde en fazla 3 pencere; devre arası pencereye sayılmaz.
+- Kalıcılık: kayıt v7 `career.liveMatch` (girdi, komut günlüğü, oynatma dakikası); yeniden yüklemede günlükten replay.
+- Görsel iz motor RNG'sinden bağımsızdır (ayrı görsel seed); motor sonucunu değiştirmez.
+- Motor sabitleri (calibration.ts) değişmedi.

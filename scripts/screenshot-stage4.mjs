@@ -59,6 +59,35 @@ try {
       await page.screenshot({
         path: `screenshots-out/tablo-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await page.locator('[data-shell-home]').click();
+      await openScreen(page, 'Maç günü');
+      for (let day = 0; day < 46 * 7 && !(await page.locator('[data-live-start]').count()); day += 1) {
+        await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+        if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');
+      }
+      const liveStart = page.locator('[data-live-start]').first();
+      if (!(await liveStart.count())) { throw new Error('Canlı maç ekran görüntüsü için fikstür bulunamadı.'); }
+      await liveStart.click();
+      await page.getByTestId('live-pitch').waitFor();
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('[data-testid="live-pitch"]');
+        const context = canvas instanceof HTMLCanvasElement ? canvas.getContext('2d') : null;
+        return Boolean(context && context.getImageData(0, 0, canvas.width, canvas.height)
+          .data.some((value) => value !== 0));
+      });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: `screenshots-out/canli-mac-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.getByRole('button', { name: '8×' }).click();
+      await page.locator('[data-halftime]:not([hidden])').waitFor({ timeout: 30000 });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: `screenshots-out/devre-arasi-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.getByRole('button', { name: 'Sonuca atla' }).click();
+      await page.getByText('Neden?', { exact: true }).waitFor();
+      await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Maç günü');
       for (let week = 0; week < 3; week += 1) {
         await page.locator('#play-match').click();
@@ -68,32 +97,6 @@ try {
       await page.screenshot({
         path: `screenshots-out/kupa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
-      await page.locator('[data-shell-home]').click();
-      await openScreen(page, 'Maç günü');
-      for (let day = 0; day < 46 * 7 && !(await page.locator('[data-live-start]').count()); day += 1) {
-        await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
-        if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');
-      }
-      const liveStart = page.locator('[data-live-start]').first();
-      if (!(await liveStart.count())) throw new Error('Canlı maç ekran görüntüsü için fikstür bulunamadı.');
-      await liveStart.click();
-      await page.getByTestId('live-pitch').waitFor();
-      await page.waitForFunction(() => {
-        const canvas = document.querySelector('[data-testid="live-pitch"]');
-        const context = canvas instanceof HTMLCanvasElement ? canvas.getContext('2d') : null;
-        return Boolean(context && context.getImageData(0, 0, canvas.width, canvas.height)
-          .data.some((value) => value !== 0));
-      });
-      await page.screenshot({
-        path: `screenshots-out/canli-mac-${viewport.width}x${viewport.height}.png`, fullPage: true,
-      });
-      await page.getByRole('button', { name: '8×' }).click();
-      await page.locator('[data-halftime]:not([hidden])').waitFor({ timeout: 30000 });
-      await page.screenshot({
-        path: `screenshots-out/devre-arasi-${viewport.width}x${viewport.height}.png`, fullPage: true,
-      });
-      await page.getByRole('button', { name: 'Sonuca atla' }).click();
-      await page.getByText('Neden?', { exact: true }).waitFor();
       await page.close();
     }
   } finally { await browser.close(); }

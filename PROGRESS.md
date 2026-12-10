@@ -123,5 +123,8 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Canlı maç günü seçeneği, ana sayfa/maç günü dönüş bağlantısı ve shell router rotası eklendi; hızlı hafta oynatma korundu.
 - [x] Dikey Canvas saha, 22 oyuncu işareti/numarası ve top; 1×/2×/4×/8× oynatma, duraklat/devam, sonuca atla, Türkçe olay akışı ve erişilebilir skor/dakika.
 - [x] Taktik plan/talimat ve oyuncu değişikliği panelleri, devre arası duraklatma/özet/komut akışı tamamlandı.
-- [x] E2E, UI-check ve Aşama 4 ekran görüntüsü betikleri canlı akışa ve iki viewporta güncellendi; Chromium bu ortamda çalıştırılmadı.
-- Doğrulama: `npx tsc --noEmit` temiz; hedefli Vitest 3 dosyada 13 test geçti. `scripts/ui-check.mjs`, `scripts/e2e-flow.mjs` ve `scripts/screenshot-stage4.mjs` koordinatör tarafından Chromium ortamında çalıştırılmalı.
+- [x] E2E, UI-check ve Aşama 4 ekran görüntüsü betikleri canlı akışa ve iki viewporta güncellendi.
+- [x] Oynanmış haftadan sonra sonraki lig maçı da "Sonraki maçı izle" ile canlı izlenebilir.
+- Doğrulama (koordinatör, 10 Ara 2026): 195 test geçti, `tsc` + `build` temiz, `ui:check` ve `e2e` (Chromium, 360×800 ve 1366×768; canlı maç → 8× → devre arasında taktik + değişiklik → sonuca atla → Neden → tablo) geçti.
+- Ekran görüntüleri: `screenshots-out/{canli-mac,devre-arasi}-{360x800,1366x768}.png`.
+- **Madde 1 (canlı maç izleme) tamamlandı.** Açık: gerçek telefonda çizim fps ölçümü yapılmadı; canlı izleme yalnız lig maçlarında (kupa maçları hızlı yolla oynanır).

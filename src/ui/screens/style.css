@@ -132,6 +132,7 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
 .live-score > strong { font-size: 22px; }
 .live-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .live-controls button { flex: 1 1 54px; min-width: 48px; }
+.live-controls button[data-live-pause] { flex: 1.6 1 78px; white-space: nowrap; }
 .live-controls button[data-live-skip] { flex: 2 1 130px; }
 .live-pitch { display: block; width: 100%; height: auto; max-height: min(58vh, 480px);
   object-fit: contain; border: 1px solid #577864; border-radius: 10px; }
@@ -142,7 +143,7 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
 .screen-reader-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .live-events { min-height: 90px; }
-.live-events ol { margin: 0; padding-left: 22px; max-height: 210px; overflow: auto; }
+.live-events ol { margin: 0; padding-left: 0; list-style: none; max-height: 210px; overflow: auto; }
 .live-match details { display: grid; gap: 9px; }
 .live-match details[open] > * { margin-top: 8px; }
 .live-match details label { display: grid; gap: 4px; margin: 8px 0; }
