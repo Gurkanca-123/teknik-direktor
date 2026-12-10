@@ -1903,3 +1903,9 @@ Test, çok sayıda sabit seed üzerinde ortalama sonuç farkını karşılaştı
 - **İki model aynı istatistik tanımlarını paylaşır:** hızlı model sezon hacmini, uzamsal model izlenebilir maç deneyimini sağlar; kalibrasyon aralarındaki farkı denetler.
 - **İstatistikler hedef olarak zorlanmaz:** hedef tablo motoru kalibre etmek içindir. Her maçın sonucu şut, pozisyon, oyuncu ve maç durumu zincirinden doğar.
 - **Parametreler başlangıç değeridir:** kalibrasyon seti, hedef lig profili ve oyun testleri daha sonra katsayıları güncelleyebilir.
+# Canlı oturum/komut
+
+`runFastMatch` zincir sınırlarında duraklar; `createFastSession` bu noktaları ilerletir, olayları ve skoru
+okumaya açar. Komutlar aynı durak noktasında işlenir; `replayFastSession` kayıtlı komutları yeniden uygular.
+Canlı komut API'si `FastCommand` ile sınırlıdır. Otomatik değişiklik planı manuel değişiklik modu seçilse de
+aynı seed'li kurulum akışında üretilir.

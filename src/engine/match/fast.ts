@@ -28,6 +28,7 @@ import { normalizeTactics, staticOffsets, type NormalizedTactics, type StaticOff
 import type {
   EnginePosition, MatchEvent, MatchEventType, MatchInput, MatchOutput, PlayerFatigue, PlayerStats, ShotOutcome, TeamInput, TeamSide, TeamStats,
 } from './types';
+import { validateFastCommand, type FastCommand, type CommandResult, type FastCommandError } from './commands';
 
 const A = {
   shooting: attrIndex('shooting'), finishing: attrIndex('finishing'), longShots: attrIndex('long_shots'), penalties: attrIndex('penalties'),
@@ -131,9 +132,12 @@ export interface FastPausePoint {
   substitutionsLeft: [number, number];
   cards: [number[], number[]];
   injured: [number[], number[]];
+  events?: readonly MatchEvent[];
+  eventCount?: number;
+  commandResult?: CommandResult;
 }
 
-export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, MatchOutput, void> {
+export function* runFastMatch(input: MatchInput, options: { manualSubsFor?: TeamSide } = {}): Generator<FastPausePoint, MatchOutput, FastCommand | undefined> {
   validateTeam(input.homeTeam, 'homeTeam');
   validateTeam(input.awayTeam, 'awayTeam');
   const root = new Random(input.seed);
@@ -232,19 +236,44 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
 
   // --- zincir sayısı ve topa sahip olma -------------------------------
   const tempoMean = (centred(teams[0].tactics.tempo) + centred(teams[1].tactics.tempo)) / 2;
-  const totalChains = Math.max(60, Math.round(EP.chainsPerMatch * (1 + TACTIC_EFFECTS.tempoChains * tempoMean)) + rngSetup.int(-EP.chainsJitter, EP.chainsJitter));
-  const chainsPerTeam = totalChains / 2;
-  const tH = teams[0].tactics; const tA = teams[1].tactics;
-  const possessionHome = clamp(0.5 + POSSESSION.perG * (g0[0] - g0[1])
-    + 0.5 * TACTIC_EFFECTS.patiencePossession * (centred(tH.patience) - centred(tA.patience))
-    + 0.5 * TACTIC_EFFECTS.longBallPossession * (tH.passLength - tA.passLength)
-    + 0.5 * POSSESSION.pressShift * (centred(tH.press) - centred(tA.press))
-    + POSSESSION.homeShift * s, POSSESSION.min, POSSESSION.max);
-  teams[0].stats.possession = possessionHome;
-  teams[1].stats.possession = 1 - possessionHome;
+  const chainsJitter = rngSetup.int(-EP.chainsJitter, EP.chainsJitter);
+  let totalChains = Math.max(60, Math.round(EP.chainsPerMatch * (1 + TACTIC_EFFECTS.tempoChains * tempoMean)) + chainsJitter);
+  let chainsPerTeam = totalChains / 2;
+  let possessionHome = 0.5;
   const cornerChainMinutes = 0.25;
   const openTime = MATCH_MINUTES - 9.6 * cornerChainMinutes;
-  const chainDuration = [openTime * possessionHome / chainsPerTeam, openTime * (1 - possessionHome) / chainsPerTeam] as const;
+  let chainDuration: [number, number] = [openTime * possessionHome / chainsPerTeam, openTime * (1 - possessionHome) / chainsPerTeam];
+
+  const refreshTacticCaches = (): void => {
+    const home = teams[0].tactics;
+    const away = teams[1].tactics;
+    const tempo = (centred(home.tempo) + centred(away.tempo)) / 2;
+    totalChains = Math.max(60, Math.round(EP.chainsPerMatch * (1 + TACTIC_EFFECTS.tempoChains * tempo)) + chainsJitter);
+    chainsPerTeam = totalChains / 2;
+    possessionHome = clamp(0.5 + POSSESSION.perG * (g0[0] - g0[1])
+      + 0.5 * TACTIC_EFFECTS.patiencePossession * (centred(home.patience) - centred(away.patience))
+      + 0.5 * TACTIC_EFFECTS.longBallPossession * (home.passLength - away.passLength)
+      + 0.5 * POSSESSION.pressShift * (centred(home.press) - centred(away.press))
+      + POSSESSION.homeShift * s, POSSESSION.min, POSSESSION.max);
+    teams[0].stats.possession = possessionHome;
+    teams[1].stats.possession = 1 - possessionHome;
+    chainDuration = [openTime * possessionHome / chainsPerTeam, openTime * (1 - possessionHome) / chainsPerTeam];
+    teams[0].offsets = staticOffsets(home, away, defenderPace(teams[0]));
+    teams[1].offsets = staticOffsets(away, home, defenderPace(teams[1]));
+    for (const team of teams) {
+      let foulSum = 0;
+      let foulWeight = 0;
+      for (const slot of team.slots) {
+        const player = slot.player >= 0 ? team.squad[slot.player] : undefined;
+        if (!player) continue;
+        const weight = FOULER_WEIGHT[slot.position];
+        foulSum += weight * foulProbability(player, team.tactics, tolerance, team.side === 0 ? s : 0);
+        foulWeight += weight;
+      }
+      team.meanFoulProb = foulWeight ? foulSum / foulWeight : 0;
+    }
+  };
+  refreshTacticCaches();
 
   // --- olay günlüğü ----------------------------------------------------
   const events: MatchEvent[] = [];
@@ -254,6 +283,8 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
     events.push({ minute, seq, type, team, player, ...extra });
   };
   let clock = 0;
+  let chainsPlayed = 0;
+  const usedSubWindows: [Set<string>, Set<string>] = [new Set(), new Set()];
   const minuteNow = (): number => Math.min(MATCH_MINUTES, Math.floor(clock) + 1);
 
   // --- λ ve zincir başı şut olasılığı ---------------------------------
@@ -340,19 +371,25 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
       }
     }
   };
-  const bringOn = (team: TeamRuntime, slotIndex: number, minute: number, outgoing: number): boolean => {
+  const bringOn = (team: TeamRuntime, slotIndex: number, minute: number, outgoing: number, incoming?: number): boolean => {
     if (team.subsLeft <= 0) return false;
     const position = team.slots[slotIndex]!.position;
-    let best = -1; let bestScore = -Infinity;
-    for (let i = 11; i < team.squad.length; i += 1) {
-      if (team.benchUsed[i]) continue;
-      const p = team.squad[i]!;
-      const isGk = (p.source.positions?.GK ?? 0) >= 50;
-      if ((position === 'GK') !== isGk && p.source.positions) continue;
-      const score = slotSkill(p, position) * fatigueFactor(p.condition);
-      if (score > bestScore) { bestScore = score; best = i; }
+    let best = incoming ?? -1;
+    if (incoming === undefined) {
+      let bestScore = -Infinity;
+      for (let i = 11; i < team.squad.length; i += 1) {
+        if (team.benchUsed[i]) continue;
+        const p = team.squad[i]!;
+        const isGk = (p.source.positions?.GK ?? 0) >= 50;
+        if ((position === 'GK') !== isGk && p.source.positions) continue;
+        const score = slotSkill(p, position) * fatigueFactor(p.condition);
+        if (score > bestScore) { bestScore = score; best = i; }
+      }
     }
-    if (best < 0) return false;
+    if (best < 11 || best >= team.squad.length || team.benchUsed[best] || team.runtime[best]!.entry >= 0
+      || team.runtime[best]!.injured || team.runtime[best]!.red) return false;
+    const incomingIsGk = (team.squad[best]!.source.positions?.GK ?? 0) >= 50;
+    if ((position === 'GK') !== incomingIsGk && team.squad[best]!.source.positions) return false;
     team.benchUsed[best] = true;
     team.subsLeft -= 1;
     if (outgoing >= 0) team.runtime[outgoing]!.exit = minute;
@@ -361,6 +398,7 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
     slot.baseSkill = slotSkill(team.squad[best]!, position);
     team.runtime[best]!.entry = minute;
     team.dirty = true;
+    if (incoming === undefined) usedSubWindows[team.side].add(`zincir-${chainsPlayed}`);
     push(minute, 'substitution', team.side, outgoing, { secondaryPlayer: best });
     return true;
   };
@@ -551,7 +589,7 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
   };
   const processSubs = (minute: number): void => {
     for (const team of teams) {
-      while (team.subMinutes.length && team.subMinutes[0]! <= minute && team.subsLeft > 0) {
+      while (team.side !== options.manualSubsFor && team.subMinutes.length && team.subMinutes[0]! <= minute && team.subsLeft > 0) {
         team.subMinutes.shift();
         // En düşük kondisyonlu saha oyuncusu çıkar.
         let worst = -1; let worstCondition = Infinity;
@@ -566,13 +604,11 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
       }
     }
   };
-
   // --- ana döngü -------------------------------------------------------
   let owner: TeamSide = rngChain.next() < 0.5 ? 0 : 1;
   let halfTimeDone = false;
   let halfTimePauseEmitted = false;
   let pendingCorner = -1; // korner chain sahibi
-  let chainsPlayed = 0;
   while (chainsPlayed < totalChains || pendingCorner >= 0) {
     if (pendingCorner >= 0) {
       const attacker = teams[pendingCorner]!; const defender = teams[1 - pendingCorner]!;
@@ -590,11 +626,11 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
     // the exact same RNG and state path as the uninterrupted simulation.
     const halftimeWindow = halfTimeDone && !halfTimePauseEmitted;
     if (halftimeWindow) halfTimePauseEmitted = true;
-    yield {
+    const pausePoint: FastPausePoint = {
       minute: minuteNow(),
       score: { home: teams[0].goals, away: teams[1].goals },
       halfTime: halfTimeDone,
-      windowId: halftimeWindow ? 'devre-arasi' : null,
+      windowId: halftimeWindow ? 'devre-arasi' : `zincir-${chainsPlayed}`,
       onPitch: [teams[0].slots.map((slot) => slot.player).filter((index) => index >= 0),
         teams[1].slots.map((slot) => slot.player).filter((index) => index >= 0)],
       substitutionsLeft: [teams[0].subsLeft, teams[1].subsLeft],
@@ -602,7 +638,57 @@ export function* runFastMatch(input: MatchInput): Generator<FastPausePoint, Matc
         teams[1].runtime.flatMap((runtime, index) => runtime.red || runtime.yellows ? [index] : [])],
       injured: [teams[0].runtime.flatMap((runtime, index) => runtime.injured ? [index] : []),
         teams[1].runtime.flatMap((runtime, index) => runtime.injured ? [index] : [])],
+      events,
+      eventCount: events.length,
     };
+    let command = yield pausePoint;
+    while (command !== undefined) {
+      const teamState = (side: TeamSide) => {
+        const team = teams[side]!;
+        return {
+          side,
+          outPlayer: Number((command as { outPlayer?: unknown })?.outPlayer),
+          inPlayer: Number((command as { inPlayer?: unknown })?.inPlayer),
+          activePlayers: team.slots.flatMap((slot) => slot.player >= 0 ? [slot.player] : []),
+          substitutePlayers: team.squad.flatMap((_, index) => index >= 11 ? [index] : []),
+          redPlayers: team.runtime.flatMap((runtime, index) => runtime.red ? [index] : []),
+          injuredPlayers: team.runtime.flatMap((runtime, index) => runtime.injured ? [index] : []),
+          previouslyPlayedPlayers: team.runtime.flatMap((runtime, index) => runtime.entry >= 0 ? [index] : []),
+          exitedPlayers: team.runtime.flatMap((runtime, index) => runtime.exit >= 0 ? [index] : []),
+          substitutesLeft: team.subsLeft,
+          windowId: pausePoint.windowId ?? `zincir-${chainsPlayed}`,
+          halftime: pausePoint.windowId === 'devre-arasi',
+          usedWindows: [...usedSubWindows[side]],
+        };
+      };
+      const rawSide = command && typeof command === 'object' ? (command as { side?: unknown }).side : undefined;
+      const validSide = rawSide === 0 || rawSide === 1 ? rawSide : 0;
+      const parsed = validateFastCommand(command, teamState(validSide));
+      let result: CommandResult;
+      if (typeof parsed === 'string') result = { ok: false, code: parsed as FastCommandError };
+      else if (parsed.type === 'taktik') {
+        teams[parsed.side]!.tactics = normalizeTactics(parsed.tactics);
+        teams[parsed.side]!.dirty = true;
+        refreshTacticCaches();
+        result = { ok: true };
+      } else {
+        const team = teams[parsed.side]!;
+        const slotIndex = team.slots.findIndex((slot) => slot.player === parsed.outPlayer);
+        const slot = team.slots[slotIndex];
+        const incoming = team.squad[parsed.inPlayer];
+        const incomingIsGk = (incoming?.source.positions?.GK ?? 0) >= 50;
+        if (!slot || !incoming || ((slot.position === 'GK') !== incomingIsGk && incoming.source.positions)) {
+          result = { ok: false, code: 'YEDEK_GECERSIZ' };
+        } else if (!bringOn(team, slotIndex, minuteNow(), parsed.outPlayer, parsed.inPlayer)) {
+          result = { ok: false, code: 'YEDEK_GECERSIZ' };
+        } else {
+          const windowId = pausePoint.windowId ?? `zincir-${chainsPlayed}`;
+          if (windowId !== 'devre-arasi') usedSubWindows[parsed.side].add(windowId);
+          result = { ok: true };
+        }
+      }
+      command = yield { ...pausePoint, eventCount: events.length, commandResult: result };
+    }
     const side = owner;
     const attacker = teams[side]; const defender = teams[1 - side]!;
     clock += chainDuration[side];

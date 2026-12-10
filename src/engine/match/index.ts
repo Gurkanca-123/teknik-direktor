@@ -6,9 +6,11 @@ import { simulateFast } from './fast';
 import type { MatchInput, MatchOutput } from './types';
 
 export * from './types';
-export { simulateFast } from './fast';
-export { createFastSession } from './session';
-export type { FastSession } from './session';
+export { runFastMatch, simulateFast } from './fast';
+export type { FastPausePoint } from './fast';
+export { createFastSession, replayFastSession } from './session';
+export type { FastSession, LiveCommandRecord } from './session';
+export type { FastCommand, FastCommandError, CommandResult } from './commands';
 export { modelOutcome, eloFromExpectedScore } from './eloModel';
 export { capMultiplier } from './math';
 export * as calibration from './calibration';
