@@ -284,3 +284,5 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   fiziksel), karakter ipuçları (sayısız, yalnız kendi oyuncular). Şema v12 (`career.playerHistory`, K19) göçle.
   Taktik tahtasında seçili karttan detay düğmesi. Testler `tests/ui/player-detail.test.ts`; E2E
   `scripts/lib/player-detail-flow.mjs`. Görüntü: `screenshots-out/oyuncu-detay{,-grafik}-*.png`. 282 test.
+- [x] Adım 6 — Finans ekranı haftalık gelir/maaş grafiği + sezon sonu kasa tahmini; ana sayfada "Son 5 maç" formu
+  ve takım kimyası çubuğu (K20). Testler `tests/ui/finance-form.test.ts`; E2E kimya/grafik kontrolü. 287 test.

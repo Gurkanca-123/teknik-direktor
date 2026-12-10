@@ -1,0 +1,8 @@
+.finance-chart svg { width: 100%; height: auto; display: block; }
+.finance-chart svg text { fill: var(--muted); font-size: 8px; }
+.finance-chart .bar-income, .swatch-income { fill: var(--green); background: var(--green); }
+.finance-chart .bar-cost, .swatch-cost { fill: #ef4444; background: #ef4444; }
+.finance-chart .projection { margin: 8px 0 2px; font-size: 1rem; }
+.finance-chart .positive { color: var(--green); }
+.finance-chart .negative { color: #ef4444; }
+.finance-chart .dev-legend i { display: inline-block; }

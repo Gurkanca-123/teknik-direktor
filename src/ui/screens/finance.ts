@@ -1,5 +1,6 @@
 import type { PersistedWorld } from '../../store/persistence';
 import type { LedgerCategory } from '../../sim/world/economy';
+import { cashProjection, financeChart, weeklyFlows } from './finance-chart';
 
 export type FinancePeriod = 'week' | 'season';
 const labels: Record<string, string> = {
@@ -50,6 +51,9 @@ export function financeScreen(data: PersistedWorld, period: FinancePeriod = 'wee
   const model = financeProjection(data, period);
   const club = model.club;
   if (!club) return '<section class="finance-screen"><h1>Finans</h1><p>Kulüp bulunamadı.</p></section>';
+  const flows = weeklyFlows(data.career?.finances?.ledger ?? [], club.id, data.career?.season ?? 1);
+  const calendarWeek = data.career?.calendarWeek ?? data.career?.currentWeek ?? 0;
+  const projection = cashProjection(flows, club.balance, Math.max(calendarWeek, model.week));
   const bar = (label: string, value: number, max: number) => `<div class="budget-line"><span>${label}</span>`
     + `<b class="budget-track"><i style="width:${Math.min(100, max ? value / max * 100 : 0)}%"></i></b>`
     + `<strong>${money(value)}</strong></div>`;
@@ -61,7 +65,8 @@ export function financeScreen(data: PersistedWorld, period: FinancePeriod = 'wee
     + `aria-pressed="${period === 'week'}">Haftalık · ${model.week}. hafta</button>`
     + `<button data-finance-period="season" `
     + `aria-pressed="${period === 'season'}">Sezonluk</button></nav>`
-    + `<div class="finance-grid"><article class="card"><h2>Gelirler</h2>${rows(model.income)}`
+    + `<div class="finance-grid">${financeChart(flows, projection, club.balance)}`
+    + `<article class="card"><h2>Gelirler</h2>${rows(model.income)}`
     + `<p class="finance-total"><span>Dönem toplamı</span><b>${money(model.periodIncome)}</b></p></article>`
     + `<article class="card"><h2>Giderler</h2>${rows(model.expenses)}`
     + `<p class="finance-total"><span>Dönem toplamı</span><b>${money(model.periodExpenses)}</b></p></article>`

@@ -58,6 +58,7 @@ async function runFlow(viewport) {
     await page.getByLabel('Yöneteceğin kulüp').selectOption(transferClub);
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
+    if (!await page.locator('[data-home-pulse] [data-chemistry]').count()) throw new Error('Takım kimyası çubuğu yok.');
     await exerciseQuickActions(page);
     await exerciseTraining(page);
     await openScreen(page, 'Finans');
@@ -73,6 +74,11 @@ async function runFlow(viewport) {
     await openScreen(page, 'Finans');
     if (!(await page.locator('.finance-screen').innerText()).includes('Kasa')) {
       throw new Error('Hafta ilerledikten sonra kasa özeti görünmüyor.');
+    }
+    if (!await page.locator('[data-finance-chart]').count()) throw new Error('Finans grafiği yok.');
+    if (!(await page.locator('[data-cash-projection]').count()
+      || await page.locator('[data-finance-chart][data-weeks="0"]').count())) {
+      throw new Error('Sezon sonu kasa tahmini yok.');
     }
     await page.locator('[data-shell-home]').click();
     await openScreen(page, 'Transfer');

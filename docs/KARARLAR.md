@@ -178,3 +178,9 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Gizli karakter özellikleri sayı olarak gösterilmez; yalnız belirgin uçlar (≥16 / ≤5) cümleye dönüşür, en çok 3.
   Rakip oyuncular için ipucu üretilmez (bilgi sızıntısı yok).
 - Taktik tahtasında seçili karta "oyuncu detayı" düğmesi; kart dokunuşu yerleştirme için ayrılmış kalır.
+
+## K20 — Finans grafiği ve ana sayfa nabzı
+- Finans: son 14 haftanın gelir / (maaş+gider) çubukları (`finance-chart.ts`). "Sezon sonu tahmini kasa" =
+  kasa + kalan hafta (46 − geçen) × sezon ortalaması net tekrar eden akış; transfer ve kiralama tek seferlik, hariç.
+- Ana sayfa: "Son 5 maç" G/B/M noktaları (arşiv + sonuçlar) ve takım kimyası çubuğu = ilk 11 moral %45 +
+  mevki uyumu %35 + kondisyon %20 (eksik yuva oranıyla ölçeklenir). Yeni kayıt alanı yok (şema v12).
