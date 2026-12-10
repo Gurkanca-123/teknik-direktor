@@ -1,7 +1,7 @@
 import type { PersistedWorld } from '../../store/persistence';
-import { incomingTransferOffers, listedTransferPlayers, openTransferNegotiations } from
+import { incomingTransferOffers, openTransferNegotiations } from
   '../../store/projections/transfer-market';
-import { visibleOverall } from '../../sim/world/squad/visibleRating';
+import { sellTab } from './transfer-sell';
 import { transferHeader, transferMarketTab, type TransferUiState } from './transfer-market';
 
 function money(value: number): string { return `${value.toLocaleString('tr-TR')} kr`; }
@@ -36,43 +36,6 @@ function offersTab(data: PersistedWorld): string {
     + `<section><h2>Açık pazarlıklar</h2>${outgoing || '<p>Açık pazarlık yok.</p>'}</section>`;
 }
 
-function squadTab(data: PersistedWorld): string {
-  const disabled = closed(data) ? 'disabled title="Transfer dönemi kapalı"' : '';
-  const clubId = data.career?.userClubId;
-  const players = data.players.filter((player) => player.clubId === clubId);
-  const listings = listedTransferPlayers(data);
-  const rows = players.map((player) => {
-    const best = (Object.entries(player.positions) as [string, number][])
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? 'MC';
-    const until = player.contract
-      ? `${player.contract.until.season}. sezon · ${player.contract.until.week}. hafta`
-      : 'Sözleşme yok';
-    const targets = data.world.clubs.filter((club) => club.id !== clubId
-      && data.players.filter((item) => item.clubId === club.id).length < 24);
-    const listing = listings.find((item) => item.playerId === player.id);
-    const listedLabel = listing
-      ? `İlanda: ${listing.kind === 'loan' ? 'Kiralık' : 'Satış'}` : '';
-    return `<article class="transfer-row" data-player-id="${player.id}">`
-      + `<div><span class="position-badge">${best}</span> `
-      + `<strong>${player.givenName} ${player.familyName}</strong><small>`
-      + `${Math.floor(40 - player.birthDay / 52)} yaş · ${listedLabel} `
-      + `<span class="overall-badge">${visibleOverall(player)}`
-      + `</span> · ${money(player.marketValue)} · Bitiş: ${until}</small></div>`
-      + `<div class="transfer-actions"><button ${disabled || listing ? 'disabled' : ''} `
-      + `data-list-player="${player.id}" data-list-kind="permanent">`
-      + `Satışa çıkar</button><button ${disabled || listing ? 'disabled' : ''} `
-      + `data-list-player="${player.id}" data-list-kind="loan">`
-      + `Kiralığa çıkar</button>`
-      + `<select data-loan-target="${player.id}" aria-label="Kiralık hedef kulüp">${targets.map((club) =>
-        `<option value="${club.id}">${club.name}</option>`).join('')}</select>`
-      + `<input ${disabled} data-loan-fee="${player.id}" aria-label="Kiralık bedeli" type="number" min="0" value="0">`
-      + `<button ${disabled} data-loan-out="${player.id}" ${targets.length ? '' : 'disabled'}>Kiralığa ver</button>`
-      + (listing ? `<button ${disabled} data-transfer-cancel="${listing.listingId}">İlanı kaldır</button>` : '')
-      + '</div></article>';
-  }).join('');
-  return `<div class="transfer-player-list">${rows}</div>`;
-}
-
 function historyTab(data: PersistedWorld): string {
   const entries = [...(data.career?.transferHistory ?? [])].reverse().map((entry) => {
     const player = data.players.find((item) => item.id === entry.playerId);
@@ -87,9 +50,11 @@ function historyTab(data: PersistedWorld): string {
 }
 
 export function transferScreen(data: PersistedWorld, state: TransferUiState): string {
-  const tabs = [['market', 'Pazar'], ['offers', 'Teklifler'], ['squad', 'Kadrom'], ['history', 'Geçmiş']] as const;
+  const tabs = [['market', 'Pazar'], ['offers', 'Teklifler'], ['squad', 'Sat / Kirala'],
+    ['history', 'Geçmiş']] as const;
   const body = state.tab === 'market' ? transferMarketTab(data, state)
-    : state.tab === 'offers' ? offersTab(data) : state.tab === 'squad' ? squadTab(data) : historyTab(data);
+    : state.tab === 'offers' ? offersTab(data)
+      : state.tab === 'squad' ? sellTab(data, state, closed(data)) : historyTab(data);
   const tabButtons = tabs.map(([key, label]) => `<button data-transfer-tab="${key}" `
     + `aria-pressed="${state.tab === key}" data-testid="transfer-tab-${key}">${label}</button>`).join('');
   return `<section class="transfer-screen" data-testid="transfer-screen"><header><div><p class="eyebrow">`

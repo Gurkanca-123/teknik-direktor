@@ -94,19 +94,26 @@ async function runFlow(viewport) {
     const purchaseBudget = Number((await page.locator('.transfer-summary').innerText())
       .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
     if (purchaseBudget !== budget - offerFee) throw new Error('Transfer bedeli bütçeden düşmedi.');
-    const rosterRows = page.locator('.transfer-screen .transfer-row');
-    const loanRow = rosterRows.first();
-    const loanPlayer = await loanRow.locator('[data-loan-out]').getAttribute('data-loan-out');
-    const loanFee = loanRow.locator(`[data-loan-fee="${loanPlayer}"]`);
-    await loanFee.fill('1000');
-    const beforeLoanBudget = Number((await page.locator('.transfer-summary').innerText())
-      .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
-    await loanRow.locator(`[data-loan-out="${loanPlayer}"]`).click();
-    await page.getByTestId('transfer-tab-squad').waitFor();
-    const afterLoanBudget = Number((await page.locator('.transfer-summary').innerText())
-      .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
-    if (afterLoanBudget !== beforeLoanBudget + 1000) throw new Error('Kiralama bedeli bütçeye yansımadı.');
-    await page.locator(`[data-loan-out="${loanPlayer}"]`).waitFor({ state: 'detached' });
+    if (!(await page.locator('.sell-pitch [data-sell-pick]').count())) throw new Error('Satış alanında saha kartları yok.');
+    if (await page.locator('[data-loan-target], [data-loan-fee], [data-loan-out]').count()) {
+      throw new Error('Kart başına kulüp seçimi / fiyat kutusu kaldırılmalıydı.');
+    }
+    await page.locator('.sell-pitch [data-sell-pick]').first().click();
+    const sellId = await page.locator('[data-sell-bar] [data-list-player]').first().getAttribute('data-list-player');
+    await page.locator('[data-sell-bar] [data-list-kind="loan"]').click();
+    const listingRow = page.locator('[data-listing-row]').first();
+    await listingRow.waitFor();
+    await listingRow.locator('[data-listing-price]').fill('4321');
+    await listingRow.locator('[data-listing-save]').click();
+    await page.locator('[data-listing-price]').first().waitFor();
+    if (await page.locator('[data-listing-price]').first().inputValue() !== '4321') {
+      throw new Error('İstenen bedel liste ekranında kaydedilmedi.');
+    }
+    await page.screenshot({ path: `screenshots-out/transfer-sat-${viewport.width}x${viewport.height}.png`,
+      fullPage: true });
+    await page.locator(`[data-transfer-cancel]`).first().click();
+    await page.locator('[data-listing-row]').waitFor({ state: 'detached' });
+    if (!sellId) throw new Error('Satış oyuncusu bulunamadı.');
     await assertNoHorizontalOverflow(page, viewport.width);
     await page.locator('[data-shell-home]').click();
     await openScreen(page, 'Kadro');

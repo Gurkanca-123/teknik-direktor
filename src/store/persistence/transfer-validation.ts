@@ -51,7 +51,9 @@ export function validateTransferState(
   if (listings !== undefined && (!Array.isArray(listings) || listings.length > 10_000
     || listings.some((entry) => !isRecord(entry) || typeof entry.id !== 'string'
       || !playerIds.has(String(entry.playerId)) || !kinds.includes(String(entry.kind))
-      || !['listed', 'cancelled', 'completed'].includes(String(entry.status))))) return false;
+      || !['listed', 'cancelled', 'completed'].includes(String(entry.status))
+      || entry.askingPrice !== undefined && (!Number.isSafeInteger(entry.askingPrice)
+        || Number(entry.askingPrice) < 0)))) return false;
   if (Array.isArray(listings) && new Set(listings.map((entry) =>
     isRecord(entry) ? entry.id : undefined)).size !== listings.length) return false;
   const commandIds = career.transferCommandIds;

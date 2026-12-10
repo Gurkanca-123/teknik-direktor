@@ -86,7 +86,7 @@ export function teamScore(selection: SquadSelection, players: readonly Player[])
 }
 
 interface CardOptions { slot?: string; position?: Position; picked: boolean; suggested?: boolean;
-  fitFor?: Position; interactive: boolean }
+  fitFor?: Position; interactive: boolean; sell?: boolean; badge?: string }
 
 export function boardCard(player: Player, options: CardOptions): string {
   const position = options.position ?? bestPosition(player);
@@ -97,8 +97,9 @@ export function boardCard(player: Player, options: CardOptions): string {
   const condition = Math.max(0, Math.min(100, Math.round(player.condition)));
   const conditionTone = condition >= 75 ? 'high' : condition >= 50 ? 'mid' : 'low';
   const fitLabel = tone === 'neutral' ? '' : ` · ${positionShort[options.fitFor ?? position]} için ${fitWords[tone]}`;
-  const attributes = [`data-board-player="${player.id}"`, options.slot ? `data-board-slot="${options.slot}"` : '',
-    options.interactive ? 'draggable="true"' : 'disabled'].filter(Boolean).join(' ');
+  const attributes = options.sell ? `data-sell-pick="${player.id}"`
+    : [`data-board-player="${player.id}"`, options.slot ? `data-board-slot="${options.slot}"` : '',
+      options.interactive ? 'draggable="true"' : 'disabled'].filter(Boolean).join(' ');
   const classes = ['board-card', `fit-${tone}`, options.picked ? 'picked' : '', options.suggested ? 'suggested' : '',
     unavailable ? 'unavailable' : ''].filter(Boolean).join(' ');
   return `<button type="button" class="${classes}" ${attributes} `
@@ -109,7 +110,8 @@ export function boardCard(player: Player, options: CardOptions): string {
     + `<span class="board-name">${shortName(player)}</span>`
     + `<span class="board-meta"><em class="board-position">${positionShort[position]}</em>`
     + `${options.fitFor || options.position ? `<small class="board-fit">%${fit}</small>` : ''}`
-    + `${unavailable ? '<em class="board-out">Yok</em>' : ''}</span>`
+    + `${unavailable ? '<em class="board-out">Yok</em>' : ''}${options.badge
+      ? `<em class="board-badge">${options.badge}</em>` : ''}</span>`
     + `<span class="board-condition cond-${conditionTone}"><i style="width:${condition}%"></i></span></button>`;
 }
 
@@ -120,17 +122,21 @@ function emptySlot(slot: string, position: Position, picked: boolean, interactiv
     + '<span class="board-meta">Oyuncu bırak</span></button>';
 }
 
+export interface SellView { picked: string; listed: ReadonlySet<string> }
+
 export function pitchMarkup(selection: SquadSelection, players: readonly Player[], ui: TacticBoardUi,
-  interactive: boolean): string {
+  interactive: boolean, sell?: SellView): string {
   const lookup = new Map(players.map((player) => [player.id, player]));
   const coordinates = slotCoordinates(selection.formation);
   const cards = formations[selection.formation].slots.map((slot) => {
     const at = coordinates[slot.id] ?? { x: 50, y: 50 };
     const player = lookup.get(selection.lineup[slot.id] ?? '');
-    const picked = ui.pick?.slot === slot.id;
-    const inner = player ? boardCard(player, { slot: slot.id, position: slot.position, picked, interactive })
+    const picked = sell ? sell.picked === player?.id : ui.pick?.slot === slot.id;
+    const inner = player ? boardCard(player, { slot: slot.id, position: slot.position, picked, interactive,
+      ...(sell ? { sell: true, ...(sell.listed.has(player.id) ? { badge: 'İlanda' } : {}) } : {}) })
       : emptySlot(slot.id, slot.position, picked, interactive);
-    return `<div class="board-slot" data-drop-slot="${slot.id}" style="left:${at.x}%;top:${at.y}%">${inner}</div>`;
+    const dropAttr = sell ? 'data-sell-slot' : 'data-drop-slot';
+    return `<div class="board-slot" ${dropAttr}="${slot.id}" style="left:${at.x}%;top:${at.y}%">${inner}</div>`;
   }).join('');
   return `<div class="board-pitch" data-testid="tactic-pitch" data-formation="${selection.formation}">`
     + '<div class="pitch-lines" aria-hidden="true">'

@@ -132,3 +132,15 @@
   background: rgb(12 20 32 / 55%); border: 1px dashed var(--line); border-radius: 10px; }
 .board-actions-row { margin: 6px 0; }
 @media (min-width: 900px) { .bench-grid { grid-template-columns: repeat(7, 1fr); } }
+
+/* Transfer / satış: kadro sahada, seçili oyuncu için tek dokunuş çubuğu, ilan listesi. */
+.sell-pitch { display: grid; gap: 8px; max-width: 540px; margin-bottom: 12px; }
+.sell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.sell-bar span { flex: 1 1 140px; }
+.sell-bar.hint { color: var(--muted); font-size: 13px; }
+.board-badge { font-style: normal; font-size: 9px; font-weight: 800; padding: 0 4px; border-radius: 4px;
+  color: #451a03; background: #fbbf24; }
+.listing-row .price-box { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
+.listing-row .price-box input { width: 120px; }
+.listing-list h2 { font-size: 1rem; }

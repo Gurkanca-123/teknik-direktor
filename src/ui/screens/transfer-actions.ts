@@ -1,4 +1,4 @@
-import { cancel, counterOffer, listPlayer, loanOut, makeOffer, respondToOffer } from '../../store/commands';
+import { cancel, counterOffer, listPlayer, makeOffer, respondToOffer, setAskingPrice } from '../../store/commands';
 import type { PersistedWorld } from '../../store/persistence';
 import type { TransferUiState } from './transfer-market';
 
@@ -80,12 +80,18 @@ export function bindTransferActions(options: TransferActionOptions): void {
     button.onclick = () => run((data, id) => listPlayer(data, id,
       button.dataset.listPlayer ?? '', button.dataset.listKind === 'loan' ? 'loan' : 'permanent'));
   });
-  root.querySelectorAll<HTMLButtonElement>('[data-loan-out]').forEach((button) => {
+  root.querySelectorAll<HTMLButtonElement>('[data-sell-pick]').forEach((card) => {
+    card.onclick = () => {
+      const id = card.dataset.sellPick ?? '';
+      state.sellPick = state.sellPick === id ? '' : id;
+      render();
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-listing-save]').forEach((button) => {
     button.onclick = () => {
-      const playerId = button.dataset.loanOut ?? '';
-      const target = root.querySelector<HTMLSelectElement>(`[data-loan-target="${playerId}"]`);
-      const fee = Number(root.querySelector<HTMLInputElement>(`[data-loan-fee="${playerId}"]`)?.value ?? 0);
-      run((data, id) => loanOut(data, id, playerId, target?.value ?? '', fee));
+      const listingId = button.dataset.listingSave ?? '';
+      const input = root.querySelector<HTMLInputElement>(`[data-listing-price="${listingId}"]`);
+      run((data, id) => setAskingPrice(data, id, listingId, Math.round(Number(input?.value ?? 0))));
     };
   });
 }

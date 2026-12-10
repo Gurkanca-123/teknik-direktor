@@ -13,12 +13,13 @@ export interface TransferUiState {
   maxValue: string;
   clubId: string;
   selectedPlayerId: string;
+  sellPick: string;
   page: number;
 }
 
 export function defaultTransferUiState(): TransferUiState {
   return { tab: 'market', query: '', position: '', minAge: '', maxAge: '',
-    minValue: '', maxValue: '', clubId: '', selectedPlayerId: '', page: 0 };
+    minValue: '', maxValue: '', clubId: '', selectedPlayerId: '', sellPick: '', page: 0 };
 }
 
 export function transferWindowText(week: number): string {

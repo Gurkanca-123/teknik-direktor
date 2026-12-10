@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { generateWorld } from '../../src/data/generators/world';
 import { generateWorldPlayers } from '../../src/data/generators/player';
 import { chooseBestLineup } from '../../src/sim/world/squad/selection';
-import { returnSeasonLoans, sellerThreshold } from '../../src/sim/world/transfer';
-import { cancel, listPlayer, loanIn, loanOut, makeOffer, respondToOffer,
+import { returnSeasonLoans, sellerThreshold, tickTransferMarket, type TransferWorld } from '../../src/sim/world/transfer';
+import { cancel, listPlayer, loanIn, loanOut, makeOffer, respondToOffer, setAskingPrice,
   counterOffer } from '../../src/store/commands/transfer';
 import { incomingTransferOffers, openTransferNegotiations, transferMarket,
   userTransferBudget } from '../../src/store/projections/transfer-market';
@@ -193,5 +193,51 @@ describe('komutlar: transfer pazarı', () => {
     const json = JSON.stringify(projections);
     expect(json).not.toMatch(/hiddenTraits|\bca\b|\bpa\b/);
     expect(projections.market.items.length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('ilan fiyatı ve AI teklifleri', () => {
+  it('ilan varsayılan bedelle açılır; fiyat liste ekranından güncellenir ve sınırları doğrulanır', () => {
+    const data = makeWorld();
+    const userId = data.career!.userClubId!;
+    const player = data.players.find((item) => item.clubId === userId)!;
+    const listed = listPlayer(data, 'l1', player.id, 'permanent');
+    if (!listed.ok) throw new Error(listed.code);
+    const listing = listed.data.career!.transferListings![0]!;
+    expect(listing.askingPrice).toBe(player.marketValue);
+    const loan = listPlayer(listed.data, 'l2', data.players.filter((p) => p.clubId === userId)[1]!.id, 'loan');
+    if (!loan.ok) throw new Error(loan.code);
+    expect(loan.data.career!.transferListings![1]!.askingPrice).toBeLessThan(player.marketValue);
+    const updated = setAskingPrice(listed.data, 'p1', listing.id, 1234);
+    if (!updated.ok) throw new Error(updated.code);
+    expect(updated.data.career!.transferListings![0]!.askingPrice).toBe(1234);
+    const tooHigh = setAskingPrice(listed.data, 'p2', listing.id, player.marketValue * 4);
+    expect(tooHigh.ok).toBe(false);
+    expect(setAskingPrice(listed.data, 'p3', 'yok', 10).ok).toBe(false);
+  });
+
+  it('haftalık pazar turu ilandaki oyuncuya istenen bedelle (tavanı aşmadan) teklif getirir', () => {
+    const data = makeWorld();
+    const userId = data.career!.userClubId!;
+    const player = data.players.find((item) => item.clubId === userId)!;
+    const listed = listPlayer(data, 'l1', player.id, 'permanent');
+    if (!listed.ok) throw new Error(listed.code);
+    const cheap = setAskingPrice(listed.data, 'p1', listed.data.career!.transferListings![0]!.id, 5000);
+    if (!cheap.ok) throw new Error(cheap.code);
+    const ticked = tickTransferMarket(cheap.data as TransferWorld, 1) as PersistedWorld;
+    const offer = ticked.career!.transferOffers!.find((item) => item.playerId === player.id
+      && item.fromClubId === userId);
+    expect(offer?.fee).toBe(5000);
+    expect(incomingTransferOffers(ticked).some((item) => item.id === offer?.id)).toBe(true);
+    const greedy = setAskingPrice(listed.data, 'p4', listed.data.career!.transferListings![0]!.id,
+      player.marketValue * 3);
+    if (!greedy.ok) throw new Error(greedy.code);
+    const capped = tickTransferMarket(greedy.data as TransferWorld, 1) as PersistedWorld;
+    const high = capped.career!.transferOffers!.find((item) => item.playerId === player.id);
+    expect(high?.fee ?? 0).toBeLessThan(player.marketValue * 2);
+    const again = tickTransferMarket({ ...capped, career: { ...capped.career!, lastTransferTickWeek: -1 } } as TransferWorld,
+      1) as PersistedWorld;
+    expect(again.career!.transferOffers!.filter((item) => item.playerId === player.id
+      && item.status === 'pending')).toHaveLength(1);
   });
 });

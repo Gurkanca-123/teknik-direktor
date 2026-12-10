@@ -4,6 +4,7 @@ import { generateWorldPlayers } from '../../src/data/generators/player';
 import { defaultTransferUiState, filterTransferPlayers, transferWindowText } from
   '../../src/ui/screens/transfer-market';
 import { transferScreen } from '../../src/ui/screens/transfer';
+import { chooseBestLineup } from '../../src/sim/world/squad/selection';
 import type { PersistedWorld } from '../../src/store/persistence';
 
 function makeWorld(): PersistedWorld {
@@ -52,5 +53,24 @@ describe('Transfer arayüzü saf yardımcıları', () => {
       ...defaultTransferUiState(), selectedPlayerId: player?.playerId ?? '',
     });
     expect(closedHtml).toContain('data-testid="make-transfer-offer" disabled');
+  });
+
+  it('satış alanı: kadro sahada, tek dokunuşla ilan düğmeleri, kart başına kulüp/fiyat kutusu yok', () => {
+    const data = makeWorld();
+    const clubId = data.career!.userClubId!;
+    const roster = data.players.filter((player) => player.clubId === clubId);
+    data.squadSelections = { [clubId]: chooseBestLineup(roster, '4-4-2') };
+    const listed = roster.find((player) => player.id === Object.values(data.squadSelections![clubId]!.lineup)[0])!;
+    data.career = { ...data.career!, transferListings: [{ id: 'l1', playerId: listed.id, kind: 'loan',
+      status: 'listed', askingPrice: 777 }] };
+    const html = transferScreen(data, { ...defaultTransferUiState(), tab: 'squad', sellPick: roster.find((player) => player.id !== listed.id)!.id });
+    expect(html.match(/data-sell-pick=/g)?.length).toBeGreaterThanOrEqual(11);
+    expect(html).toContain('data-sell-bar');
+    expect(html).toContain(`data-list-player="${roster.find((player) => player.id !== listed.id)!.id}" data-list-kind="permanent"`);
+    expect(html).toContain('data-listing-price="l1"');
+    expect(html).toContain('value="777"');
+    expect(html).not.toMatch(/data-loan-target|data-loan-fee|data-loan-out/);
+    const listedCard = html.match(new RegExp(`<button[^>]*data-sell-pick="${listed.id}"[^>]*>[\\s\\S]*?</button>`))?.[0] ?? '';
+    expect(listedCard).toContain('İlanda');
   });
 });

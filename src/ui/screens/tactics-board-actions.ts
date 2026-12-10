@@ -167,7 +167,7 @@ export function bindTacticBoardActions(context: BoardActionContext): void {
       select.dispatchEvent(new Event('change', { bubbles: true }));
     };
   });
-  root.querySelectorAll<HTMLElement>('.board-card:not([disabled])').forEach((card) => {
+  root.querySelectorAll<HTMLElement>('.board-card[data-board-player]:not([disabled])').forEach((card) => {
     card.onclick = (event) => {
       event.stopPropagation();
       const picked = pickFrom(card);

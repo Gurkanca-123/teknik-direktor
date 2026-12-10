@@ -21,7 +21,8 @@ export function listPlayer(data: PersistedWorld, commandId: string, playerId: st
   }
   const listings = (data.career?.transferListings ?? []).filter((item) =>
     item.playerId !== playerId || item.status !== 'listed');
-  const listing = { id: `listing_${commandId}`, playerId, kind, status: 'listed' as const };
+  const askingPrice = kind === 'loan' ? Math.round(player.marketValue * 0.08) : player.marketValue;
+  const listing = { id: `listing_${commandId}`, playerId, kind, status: 'listed' as const, askingPrice };
   const listed = { ...data, career: { ...data.career!, transferListings: [...listings, listing] } };
   return { ok: true, data: finish(listed, commandId) };
 }
@@ -90,3 +91,22 @@ export function cancel(data: PersistedWorld, commandId: string, targetId: string
   return { ok: true, data: finish({ ...data, career: { ...data.career!, transferListings } }, commandId) };
 }
 
+
+/** İlandaki oyuncunun istenen bedelini liste ekranından günceller (0 – 3 × piyasa değeri). */
+export function setAskingPrice(data: PersistedWorld, commandId: string, listingId: string,
+  price: number): TransferCommandResult {
+  const issue = canTrade(data, commandId);
+  if (issue) return issue;
+  if (isRepeated(data, commandId)) return { ok: true, data };
+  const listing = data.career?.transferListings?.find((item) => item.id === listingId);
+  const player = listing && data.players.find((item) => item.id === listing.playerId);
+  if (!listing || !player || listing.status !== 'listed' || player.clubId !== data.career?.userClubId) {
+    return fail('ILAN_BULUNAMADI', 'Açık ilan bulunamadı.');
+  }
+  if (!Number.isSafeInteger(price) || price < 0 || price > Math.max(1, player.marketValue) * 3) {
+    return fail('FIYAT_GECERSIZ', 'İstenen bedel 0 ile piyasa değerinin 3 katı arasında olmalı.');
+  }
+  const transferListings = data.career!.transferListings!.map((item) => item.id === listing.id
+    ? { ...item, askingPrice: price } : item);
+  return { ok: true, data: finish({ ...data, career: { ...data.career!, transferListings } }, commandId) };
+}

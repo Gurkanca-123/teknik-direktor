@@ -1,5 +1,5 @@
 import { estimateMarketValue } from './value';
-import { chooseAiTargets } from './ai';
+import { chooseAiTargets, chooseListedTargets } from './ai';
 import { resolveOffer } from './negotiation';
 import { registerTransfer } from './registration';
 import { isWindowOpen } from './window';
@@ -14,7 +14,9 @@ const MAX_USER_OFFERS = 2;
 export function tickTransferMarket(data: TransferWorld, week = data.career?.calendarWeek ?? 0): TransferWorld {
   if (!isWindowOpen(week) || !data.career) return data;
   if ((data.career.lastTransferTickWeek ?? -1) >= week) return data;
-  const candidates = chooseAiTargets(data, week, MAX_CANDIDATES);
+  const listed = chooseListedTargets(data, week);
+  const candidates = [...listed, ...chooseAiTargets(data, week, MAX_CANDIDATES)
+    .filter((item) => !listed.some((entry) => entry.player.id === item.player.id))];
   const offers = [...(data.career.transferOffers ?? [])];
   const negotiations = [...(data.career.negotiations ?? [])];
   let current = data;
@@ -24,12 +26,14 @@ export function tickTransferMarket(data: TransferWorld, week = data.career?.cale
   for (const [index, target] of candidates.entries()) {
     if (created >= MAX_NEW_OFFERS || aiTransfers >= MAX_AI_TRANSFERS && userOffers >= MAX_USER_OFFERS) break;
     const sellerId = target.player.clubId;
+    if (target.fee !== undefined && offers.some((offer) => offer.playerId === target.player.id
+      && (offer.status === 'pending' || offer.status === 'countered'))) continue;
     if (!sellerId) continue;
     const isUserTarget = sellerId === data.career.userClubId;
     if (target.buyerClubId === data.career.userClubId) continue;
     if (isUserTarget && userOffers >= MAX_USER_OFFERS) continue;
     if (!isUserTarget && aiTransfers >= MAX_AI_TRANSFERS) continue;
-    const fee = estimateMarketValue(target.player, current, current.career?.season, week);
+    const fee = target.fee ?? estimateMarketValue(target.player, current, current.career?.season, week);
     const buyer = current.world.clubs.find((club) => club.id === target.buyerClubId);
     if (!buyer || buyer.transferBudget < fee) continue;
     const id = `ai_${current.career?.season ?? 1}_${week}_${target.player.id}_${target.buyerClubId}`;

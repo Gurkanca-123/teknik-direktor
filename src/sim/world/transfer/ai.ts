@@ -3,7 +3,7 @@ import { isLocalPlayer } from '../../../shared/nationality';
 import type { TransferKind, TransferOffer, TransferWorld } from './types';
 import { estimateMarketValue } from './value';
 
-export interface AiTarget { player: Player; buyerClubId: string; score: number; kind: TransferKind; }
+export interface AiTarget { player: Player; buyerClubId: string; score: number; kind: TransferKind; fee?: number }
 
 function squad(world: TransferWorld, clubId: string): Player[] {
   return world.players.filter((player) => player.clubId === clubId);
@@ -90,4 +90,36 @@ export function chooseAiTargets(world: TransferWorld, week: number, limit = 24):
   }
   return candidates.sort((a, b) => b.score - a.score || a.player.id.localeCompare(b.player.id)
     || a.buyerClubId.localeCompare(b.buyerClubId));
+}
+
+/** AI alıcıların en çok ödeyeceği oran (değer çarpanı); istenen bedel bunu aşarsa teklif tavana iner. */
+export const LISTED_PRICE_CAP = 1.35;
+
+/** Kullanıcının ilana koyduğu oyuncular için alıcılar: teklif bedeli = min(istenen bedel, tavan). */
+export function chooseListedTargets(world: TransferWorld, week: number): AiTarget[] {
+  const userId = world.career?.userClubId;
+  if (!userId) return [];
+  const clubs = [...world.world.clubs].sort((a, b) => a.id.localeCompare(b.id));
+  const targets: AiTarget[] = [];
+  for (const listing of world.career?.transferListings ?? []) {
+    const player = world.players.find((item) => item.id === listing.playerId);
+    if (listing.status !== 'listed' || !player || player.clubId !== userId || player.loan !== null) continue;
+    if (squad(world, userId).length <= 20) continue;
+    const value = estimateMarketValue(player, world, world.career?.season, week);
+    const asking = listing.askingPrice ?? (listing.kind === 'loan' ? Math.round(value * 0.08) : value);
+    const cap = Math.round(value * (listing.kind === 'loan' ? 0.15 : LISTED_PRICE_CAP));
+    const fee = Math.min(asking, cap);
+    let best: AiTarget | undefined;
+    for (const buyer of clubs) {
+      const reservedReturns = world.players.filter((item) => item.loan?.fromClubId === buyer.id).length;
+      if (buyer.id === userId || squad(world, buyer.id).length + reservedReturns >= 24
+        || buyer.transferBudget < fee || !hasForeignRoom(world, buyer.id, player)) continue;
+      const score = buyerNeedScore(player, squad(world, buyer.id));
+      if (!best || score > best.score || score === best.score && buyer.id.localeCompare(best.buyerClubId) < 0) {
+        best = { player, buyerClubId: buyer.id, score: score + 10_000, kind: listing.kind, fee };
+      }
+    }
+    if (best) targets.push(best);
+  }
+  return targets.sort((a, b) => b.score - a.score || a.player.id.localeCompare(b.player.id));
 }

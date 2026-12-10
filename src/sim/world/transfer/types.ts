@@ -51,6 +51,8 @@ export interface TransferListing {
   playerId: string;
   kind: TransferKind;
   status: 'listed' | 'cancelled' | 'completed';
+  /** İstenen bedel (satış bonservisi ya da kiralama bedeli); eski kayıtlarda yoksa piyasa değeri sayılır. */
+  askingPrice?: number;
 }
 
 export interface TransferWorld {
