@@ -40,7 +40,8 @@ export function matchDayBanner(data: PersistedWorld, club: Club, info: NextMatch
     + `<h2>${club.name} – ${opponent?.name ?? 'Rakip'}</h2><p>${info.competition} · `
     + `${kickoffs[hash(info.fixture.id) % kickoffs.length]}</p></div>`
     + '<div class="matchday-actions">'
-    + (info.canWatch ? `<button class="primary watch-big" data-live-start="${info.fixture.id}">▶ Maçı izle</button>` : '')
+    + (info.canWatch
+      ? `<button class="primary watch-big" data-live-start="${info.fixture.id}">▶ Maçı izle</button>` : '')
     + `<button class="${info.canWatch ? '' : 'primary'}" data-quick-play>Maçı oyna (hızlı)</button>`
     + '<button data-page="tactics">Taktik</button></div></section>';
 }
