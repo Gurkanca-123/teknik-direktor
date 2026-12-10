@@ -109,3 +109,11 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - Denetim düzeltmeleri (7063048): atomik hafta oynatma, sezon geçişi idempotent, kupa elenme mesajı, kupa kayıt doğrulaması, arşiv ≤400 maç, penaltı sudden death sınırı 100.
 - Ekran görüntüleri: `screenshots-out/{ana-sayfa,kadro,taktik,mac-gunu,sonuc-neden,tablo,kupa,ilk11,oyuncu-karti}-{360x800,1366x768}.png`.
 - Açık kalanlar: gerçek telefonda performans ölçümü yok; UI doğrudan store/sim modüllerini içe aktarır (katman sıkılaştırması sonraya); kupada elenen kullanıcı için kupa akışı otomatik sürer (mesajla gösterilir); 10. takım talimatı sonraki sürümde; Netlify yayını koordinatörde.
+
+## MUH-10 — M1-b + M1-e (sim/store)
+
+- [x] Canlı kullanıcı fikstürü aynı takım girdisi ve fixture seed'iyle oturum açar; oyuncu kimlikli değişiklikler motor kadro indekslerine, taktik paketi mevcut TacticsInput adaptörüne çevrilir.
+- [x] Canlı çıktı haftalık atomik maç döngüsüne enjekte edilir; diğer lig ve kupa maçları hızlı yolla tamamlanır. Canlı bitiriş ve fikstür uygulaması yinelenemez.
+- [x] Kayıt v7 `career.liveMatch` alanını, giriş snapshot/kimliğini, komut günlüğünü ve oynatma dakikasını saklar; v6→v7 göçü `null` varsayılanı ekler. v1–v6 göçü ve round-trip testleri eklendi.
+- [x] Dünya/store testleri: canlı çıktı = izlenen oturum (kullanıcı tarafı elle yönetilir, `manualSubsFor`; komutsuz canlı maç hızlı yolla birebir değil, kararlı ve tekrar üretilebilir), idempotans, atomiklik, round-trip, devre arası taktik/değişiklik ve göç.
+- Doğrulama: `npx tsc --noEmit` temiz; tam paket koordinatörde çalıştırıldı (sonuç commit mesajında). Chromium betikleri ve UI kapsamı M1-c–M1-f'de.

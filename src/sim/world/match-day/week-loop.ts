@@ -31,7 +31,8 @@ function errorResult(error: unknown): WeekLoopResult {
   return { ok: false, ...matchDayError(code) };
 }
 
-export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): WeekLoopResult {
+export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
+  suppliedUserOutput?: ReturnType<typeof simulateFixture>): WeekLoopResult {
   if (requestedFixtureId && data.career?.results[requestedFixtureId]) {
     return { ok: false, ...matchDayError('MAC_OYNANMIS') };
   }
@@ -75,8 +76,10 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string): Week
       const playedFixture = { ...fixture, round: week };
       const home = buildMatchTeam(data, fixture.homeClubId, fixture.homeClubId === userClubId);
       const away = buildMatchTeam(data, fixture.awayClubId, fixture.awayClubId === userClubId);
-      const output = simulateFixture(playedFixture, data.career?.season ?? 1, SIM_VERSION,
-        home.team, away.team);
+      const output = fixture.id === requestedFixtureId && suppliedUserOutput
+        ? suppliedUserOutput
+        : simulateFixture(playedFixture, data.career?.season ?? 1, SIM_VERSION,
+          home.team, away.team);
       staged.push({
         fixture: playedFixture,
         output,

@@ -138,6 +138,13 @@ export async function migrateRecord(record: SaveRecord): Promise<SaveRecord> {
         results: {}, archive: [] }), dayOfWeek: career?.dayOfWeek ?? 0 } };
       const json = stableJson(migrated);
       current = { ...current, schemaVersion: 6, json, hash: checksum(json) };
+    } else if (current.schemaVersion === 6) {
+      const legacy = JSON.parse(current.json) as LegacyPayload;
+      const career = legacy.career as Record<string, unknown> | undefined;
+      const migrated = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
+        results: {}, archive: [] }), liveMatch: null } };
+      const json = stableJson(migrated);
+      current = { ...current, schemaVersion: 7, json, hash: checksum(json) };
     } else throw new Error(`Şema ${current.schemaVersion} için göç tanımlı değil.`);
   }
   return current;
@@ -180,6 +187,12 @@ export function migrateExportPayload(payload: unknown, fromVersion: number): { p
       current = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
         results: {}, archive: [] }), dayOfWeek: career?.dayOfWeek ?? 0 } };
       version = 6;
+    } else if (version === 6) {
+      const legacy = current as Record<string, unknown>;
+      const career = legacy.career as Record<string, unknown> | undefined;
+      current = { ...legacy, career: { ...(career ?? { season: 1, currentWeek: 0,
+        results: {}, archive: [] }), liveMatch: null } };
+      version = 7;
     } else throw new Error(`Şema ${version} için göç tanımlı değil.`);
   }
   return { payload: current, schemaVersion: version };

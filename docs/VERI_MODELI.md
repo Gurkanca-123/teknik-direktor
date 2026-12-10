@@ -609,6 +609,8 @@ Tarayıcı kaydı IndexedDB `teknik-direktor` veritabanında `slots` nesne depos
 
 Dosya dışa aktarımı `TEKNIK-DIREKTOR-SAVE` başlığı, şema ve simülasyon sürümü, payload sağlama toplamı ve dünya hash'i taşır. İçe aktarım bütün başlık/sürüm/hash alanlarını doğrular ve tutarsız ya da bozuk veriyi reddeder. Hash, JSON sırası sabitlenmiş kayıt üzerinde hesaplanır.
 
+Kayıt şeması v7'de `career.liveMatch` alanı bulunur. Alan `null` ya da `{ fixtureId, seed, inputId, input, userSide, commands, playedMinute }` biçimindedir. `input`, maç başında kullanılan motor girdisinin değişmez snapshot'ıdır; `inputId` bu girdinin deterministik kimliğidir. Komut günlüğü ve oynatma dakikası yüklemede hızlı oturumu yeniden kurmak için kullanılır; saha kareleri ve duvar saati kaydedilmez. v6 ve daha eski kayıtlar göçte `liveMatch: null` alır.
+
 ### 19.1 Kadro seçimi (şema v2)
 
 Kalıcı dünya anlık görüntüsü isteğe bağlı `squadSelections` haritası taşır. Anahtar kulüp kimliği; değer `{ clubId, formation, lineup: slotId → playerId, substitutes: playerId[] }` biçimindedir. İlk 11 diziliş yuvalarıyla, yedekler en fazla 7 oyuncuyla sınırlandırılır. Eksik alan eski kayıtlar için boş seçim anlamına gelir; kayıt şema sürümü v2 olarak kalır.

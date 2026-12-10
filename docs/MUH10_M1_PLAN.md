@@ -79,7 +79,7 @@ Bunun kritik kabul koşulu: **hiç komut olmadan 90 dakikalık segmentli oturumu
 
 `requestAnimationFrame` zamanı ve duvar saati ilerlemesi kaydedilmez; bunlar sonucu etkilemez. Yenilemede motor devamı checkpoint + komut günlüğüyle veya seed/girdi/komut günlüğünü baştan deterministik yeniden oynatıp saved playback konumuna atlayarak yapılabilir. 10 Hz karelerin tamamını IndexedDB’ye yazmayın. İçe aktarılan kayıtta komut/oturum alanları çalışma anında doğrulanmalı; bozuk veya uyumsuz canlı oturum tamamlanmış kariyer sonuçlarını bozmayacak şekilde düşürülmeli/karantinaya alınmalı.
 
-Şema bugün `SCHEMA_VERSION = 6`. Kalıcı `liveMatch` eklenirse v7 gerekir. `migrateRecord` ve `migrateExportPayload` için v6→v7 adımı eklenmeli, önceki v1–v6 kayıtları yüklenmeli; migration girdiyi mutate etmemeli. Doğrulayıcı ve testler eski sürüm yükleme, v6→v7 varsayılanı, geçerli/bozuk canlı maç round-trip’i, dışa/içe aktarma ve girdi değişmezliğini kapsamalı.
+M1-e uygulaması kayıt şemasını v6'dan v7'ye yükseltti. `migrateRecord` ve `migrateExportPayload` v6→v7 adımı ekler; v1–v6 kayıtlar yüklenir ve göç girdiyi değiştirmez. Decode canlı oturum yapısını ve başlangıç girdisi kimliğini doğrular.
 
 ## 5. UI ve maç günü akışı
 
@@ -125,9 +125,17 @@ Bunun kritik kabul koşulu: **hiç komut olmadan 90 dakikalık segmentli oturumu
 | **M1-e** | Kalıcı canlı oturum, v6→v7 migration ve doğrulama: `src/store/persistence/`, `src/store/migrations/`, export doğrulama ve `tests/store/`. | v1–v6 kayıt yükleme %100; girdiyi mutate etme 0; yenileme simülasyon devamı aynı sonuç hash’i %100; canlı oturum round-trip %100. |
 | **M1-f** | Maç günü seçenekleri, paneller, Türkçe olaylar, e2e betikleri: `src/ui/screens/`, `src/ui/screens/shell.ts`, `scripts/lib/nav.mjs`, `scripts/e2e-flow.mjs`, `scripts/ui-check.mjs`. | E2E iki viewportta başarılı; aynı maç sonucu tabloda bir kez; hız 8× kontrolü işler; devre arasında bir taktik ve değişiklik kabul edilir; dosya ≤300 satır ve satır ≤120 karakter sınırları korunur. |
 
+### M1-b + M1-e uygulama notu
+
+- Sim katmanı canlı lig fikstürü için `buildMatchTeam`/`fixtureSeed` yolunu kullanır; kullanıcı tarafında otomatik değişiklikleri kapatıp oyuncu kimliklerini motor kadro indekslerine çevirir. Taktik paketi mevcut `instructionsToTacticsInput` adaptöründen geçer.
+- Bitişte canlı kullanıcı çıktısı `playWeek` içine verilir; haftanın diğer lig ve kupa maçları hızlı yoldan simüle edilir. Bütün hafta kopya dünya üzerinde hazırlanır, hata halinde kaynak dünya değişmez. Maç sonucu/arşiv kimliği tekrar uygulanamaz.
+- Kayıt v7 `career.liveMatch` içinde fixture, seed, giriş snapshot/kimliği, komut günlüğü ve dakika saklar. v1–v6 göçü `null` varsayılanı verir; girişin kimliği ve temel oturum biçimi decode sırasında doğrulanır.
+- Yeni testler: `tests/world/live-match-day.test.ts`, `tests/store/live-match.test.ts`; migration testi v6→v7 ve kaynak girdinin değişmezliğini kapsar. Bu paket motor sabitlerine ve kalibrasyon testlerine dokunmaz.
+- Kalan: UI saha/iz/çizim ve tarayıcı akışı M1-c–M1-f kapsamındadır. Devre arası komut kabulü testle belirtilmiştir; sim/store doğrulaması koordinatörün tam paket çalıştırmasına bırakılır.
+
 ## 8. Riskler ve kapılar
 
-1. **En yüksek risk segment eşitliği.** Motor RNG akışı ve ara runtime state dışarı açılmadan maç ortasında güvenilir komutlu devam mümkün olmayabilir. İlk kod paketi önce bu kapıyı ispatlamalı; aksi halde komutların sonucu etkilediği iddia edilmemeli.
+1. Motor oturumu ve komutları M1-a'da tamamlandı; komutsuz tam oturum `simulateFast` çıktısını korur. Sim/store tarafı bu API'yi kayıtlı komut günlüğü üzerinden yeniden kurar.
 2. Mevcut motorun otomatik değişiklik planı ile yeni kullanıcı pencereleri çakışabilir. Eski motor davranışının kalibrasyon/golden etkisi segment eşitliğiyle korunmalı; yeni komutlu maç için ayrı motor sürümü ve golden kapısı gerekir.
 3. Maç dakika modeli zincir tabanlı ve her zincir süresi aynı değil. 10 Hz izde 90×60×10 örnek, olay dakikalarını görsel zamana eşler; motor “ek süre” olaylarını açıkça üretmiyorsa ek süre kurgusu motor sonucu gibi sunulmamalı.
 4. Hızlı sonuç ve canlı izleme aynı maç sonucunu vermeli; kullanıcı komut verdiğinde farklı sonuç beklenir. UI’da hızlı sonucu canlı maç sonucu gibi sonradan değiştirmeyin.

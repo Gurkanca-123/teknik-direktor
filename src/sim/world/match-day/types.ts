@@ -5,6 +5,7 @@ import type { Player } from '../../../data/generators/player';
 import type { SquadSelection } from '../squad';
 import type { TacticPackage } from '../squad/tactics';
 import type { CupFixture, CupTieResult } from '../competitions/cup';
+import type { LiveMatchState } from './live';
 
 export type { Fixture };
 export interface StoredResult extends Pick<Fixture, 'homeClubId' | 'awayClubId'> {
@@ -50,5 +51,6 @@ export interface MatchDayWorld {
     cupChampion?: { season: number; clubId: string };
     cupChampions?: Array<{ season: number; clubId: string }>;
     rolloverAppliedForSeason?: number;
+    liveMatch?: LiveMatchState | null;
   };
 }
