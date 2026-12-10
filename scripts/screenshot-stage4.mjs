@@ -29,8 +29,12 @@ try {
     for (const viewport of [{ width: 360, height: 800 }, { width: 1366, height: 768 }]) {
       const page = await browser.newPage({ viewport });
       await page.goto('http://127.0.0.1:4174');
+      await page.screenshot({ path: `screenshots-out/giris-${viewport.width}x${viewport.height}.png` });
       await startCareer(page, 'stage4-ui');
-      await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
+      await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
+      await page.screenshot({
+        path: `screenshots-out/kulup-secimi-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
       await pickClub(page);
       await page.screenshot({
         path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,

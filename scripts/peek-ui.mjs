@@ -22,7 +22,6 @@ try {
       page.on('pageerror', (error) => console.error('PAGEERROR', error.message));
       await page.goto('http://127.0.0.1:4179');
       await startCareer(page, 'stage4-ui');
-      await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
       await pickClub(page);
       await page.locator('.home-screen').waitFor();
       await page.screenshot({ path: `${out}/home-${viewport.width}.png`, fullPage: true });
