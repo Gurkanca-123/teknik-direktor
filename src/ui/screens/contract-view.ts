@@ -43,16 +43,16 @@ function negotiationMarkup(player: Player, offers: readonly ContractOffer[]): st
 }
 
 export function contractSection(player: Player, season: number, week: number,
-  offers: readonly ContractOffer[], ownPlayer: boolean): string {
+  offers: readonly ContractOffer[], ownPlayer: boolean, extraActions = ''): string {
   const head = `<section><h2>Sözleşme</h2><p>Piyasa değeri: ${money(player.marketValue)}</p>`
     + `<p>${contractMeta(player, season, week)}</p>`;
-  if (!ownPlayer || !player.contract || player.loan) return `${head}</section>`;
+  if (!ownPlayer || !player.contract || player.loan) return `${head}${extraActions}</section>`;
   const open = offers.some((offer) => offer.playerId === player.id);
   const demand = requestedWeeklyWage(player);
   const years = Array.from({ length: Math.min(3, CONTRACT_MAX_YEARS) }, (_, index) =>
     `<option value="${index + 1}"${index === 1 ? ' selected' : ''}>${index + 1}</option>`).join('');
-  return `${head}<button data-contract-open="${player.id}">Sözleşme yenile</button>`
-    + `<div class="contract-dialog" data-contract-dialog="${player.id}"${open ? '' : ' hidden'}>`
+  return `${head}<div class="contract-actions"><button data-contract-open="${player.id}">Sözleşme yenile</button>`
+    + `${extraActions}</div><div class="contract-dialog" data-contract-dialog="${player.id}"${open ? '' : ' hidden'}>`
     + `<h3>Sözleşme yenileme</h3><p>Oyuncunun beklentisi: yaklaşık ${money(demand)}/hafta</p>`
     + negotiationMarkup(player, offers)
     + `<form data-contract-form="${player.id}"><label>Süre (yıl)<select name="years">${years}</select></label>`

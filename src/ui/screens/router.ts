@@ -1,3 +1,4 @@
+import { transferWindowText } from './transfer-market';
 import { randomSeed } from '../../shared/random';
 import type { PersistedWorld } from '../../store/persistence';
 import type { SquadSelection } from '../../sim/world/squad';
@@ -66,7 +67,11 @@ export function renderScreen(state: ScreenRouterState): void {
     if (player) root.innerHTML = playerCardScreen(player, nav,
       data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0,
       data.career?.contractOffers ?? [], data.career?.userClubId,
-      data.career?.playerHistory?.[player.id] ?? []);
+      data.career?.playerHistory?.[player.id] ?? [],
+      { listings: data.career?.transferListings ?? [],
+        rosterSize: data.players.filter((item) => item.clubId === data.career?.userClubId).length,
+        windowClosed: !transferWindowText(data.career?.calendarWeek ?? data.career?.currentWeek ?? 0)
+          .includes('açık') });
   } else if (data && (page === 'lineup' || page === 'tactics')) {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);

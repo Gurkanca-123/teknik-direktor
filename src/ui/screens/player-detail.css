@@ -17,3 +17,28 @@
 .rating-col small { color: var(--muted); font-size: .7rem; }
 .trait-hints { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .board-detail { margin-left: 8px; }
+
+/* Oyuncu kartı özeti: 6 kutu, altında öne çıkan nitelik çubukları, detaylar kapalı. */
+.player-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+@media (min-width: 720px) { .player-summary { grid-template-columns: repeat(6, 1fr); } }
+.player-summary div { display: grid; gap: 2px; padding: 6px 8px; background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px; text-align: center; }
+.player-summary small { font-size: 11px; }
+.player-summary strong { font-size: 1.05rem; }
+.key-attributes { display: grid; gap: 6px; margin: 8px 0; padding: 10px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; }
+.key-attributes h2 { margin: 0; font-size: 1rem; }
+.key-attribute { display: grid; grid-template-columns: 92px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }
+.key-attribute b { display: block; height: 10px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
+.key-attribute i { display: block; height: 100%; border-radius: 5px; }
+.key-attribute i.high { background: #22c55e; }
+.key-attribute i.mid { background: #eab308; }
+.key-attribute i.low { background: #f97316; }
+.key-attribute strong { text-align: right; }
+.player-details { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; }
+.player-details > summary { cursor: pointer; padding: 12px 4px; font-weight: 700; }
+.player-details[open] { padding-bottom: 10px; }
+.contract-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.listing-state { flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.listing-state.warn { color: #fbbf24; }

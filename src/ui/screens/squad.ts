@@ -13,6 +13,8 @@ import { sortSquad, type SquadSortKey, type SortDirection } from './squad-sort';
 import { developmentSummary, directionMarkup } from './training-view';
 import type { ContractOffer } from '../../sim/world/management';
 import { contractMeta, contractSection, matchNotes } from './contract-view';
+import { keyAttributeBars, naturalPosition, positionLabel } from './player-summary';
+import { playerListingActions } from './player-listing-actions';
 
 const positionNames: Record<Position, string> = {
   GK: 'Kaleci', DC: 'Stoper', DL: 'Sol bek', DR: 'Sağ bek', DM: 'Ön libero',
@@ -109,9 +111,15 @@ function attributeSection(group: string, attributes: Record<AttributeKey, number
   return `<section class="attribute-group"><h3>${group}</h3><dl>${entries}</dl></section>`;
 }
 
+export interface PlayerCardListing {
+  listings: ReadonlyArray<{ id: string; playerId: string; kind: 'permanent' | 'loan'; status: string }>;
+  rosterSize: number;
+  windowClosed: boolean;
+}
+
 export function playerCardScreen(player: Player, nav = '', season = 1, week = 0,
   offers: readonly ContractOffer[] = [], userClubId?: string,
-  history: readonly PlayerHistoryPoint[] = []): string {
+  history: readonly PlayerHistoryPoint[] = [], listingInfo: PlayerCardListing | null = null): string {
   const own = Boolean(userClubId) && player.clubId === userClubId;
   const card = projectPlayerCard(player, ageFromBirthDay(player.birthDay), own ? traitHints(player)
     : [OUTSIDER_HINT]);
@@ -125,22 +133,33 @@ export function playerCardScreen(player: Player, nav = '', season = 1, week = 0,
   const footNames = { left: 'Sol', right: 'Sağ', both: 'İki' };
   const injury = card.injuryStatus === 'none' ? 'Sakatlık yok'
     : `Sakatlık · ${card.injuryDaysRemaining} gün kaldı`;
+  const formPercent = Math.round(player.formHistory.reduce((sum, value) => sum + value, 0)
+    / (player.formHistory.length || 1) + 100) / 2;
+  const summary = `<section class="player-summary" data-player-summary>`
+    + `<div><small>Güç</small><strong class="overall-badge">${visibleOverall(player)}</strong></div>`
+    + `<div><small>Form</small><strong>${formPercent}</strong></div>`
+    + `<div><small>Kondisyon</small><strong>${player.condition}%</strong></div>`
+    + `<div><small>Doğal mevki</small><strong>${positionLabel(naturalPosition(player))}</strong></div>`
+    + `<div><small>Yaş</small><strong>${card.age}</strong></div>`
+    + `<div><small>Sözleşme</small><strong>${player.contract
+      ? `S${player.contract.until.season} · H${player.contract.until.week}` : 'Yok'}</strong></div></section>`;
+  const listActions = own && listingInfo ? playerListingActions(player, listingInfo) : '';
   return `<article class="player-card"><header><div><p class="eyebrow">OYUNCU KARTI</p>`
     + `<h1>${card.name}</h1></div><div>${nationBadges(player)}</div>${nav}</header>`
-    + `<p>${card.age} yaş · ${card.heightCm} cm · ${card.weightKg ?? '—'} kg · `
-    + `${footNames[card.preferredFoot]} ayak</p><section><h2>Mevkiler ve uyum</h2>`
-    + `<div class="position-list">${positions}</div></section>`
-    + `<section><h2>Durum</h2>`
-    + `${meter('Form', card.form * 5)} ${meter('Kondisyon', card.condition)} `
-    + `${meter('Keskinlik', card.sharpness)}<p>${injury}</p></section>`
+    + `<p class="muted">${card.age} yaş · ${card.heightCm} cm · ${card.weightKg ?? '—'} kg · `
+    + `${footNames[card.preferredFoot]} ayak · ${injury}</p>`
+    + summary + keyAttributeBars(card.attributes, naturalPosition(player) === 'GK')
     + `<div class="player-insights">`
     + `<section class="insight-card"><h2>Son 5 maç notu</h2>${ratingBars(player)}`
     + `<p class="dev-trend">Son maç notları: ${matchNotes(player).join(' · ') || '—'}</p></section>`
-    + `<section class="insight-card"><h2>Gelişim grafiği</h2>${developmentChart(history)}</section>`
+    + `<section class="insight-card"><h2>Gelişim grafiği</h2>${developmentChart(history)}</section></div>`
+    + contractSection(player, season, week, offers, own, listActions)
+    + `<details class="player-details" data-detailed-attributes><summary>Detaylı nitelikler</summary>`
+    + `<section><h2>Mevkiler ve uyum</h2><div class="position-list">${positions}</div></section>`
+    + `${meter('Keskinlik', card.sharpness)}`
+    + `<div class="attribute-grid">${groups}</div>`
     + `<section class="insight-card" data-trait-hints><h2>Karakter ipuçları</h2>`
     + `<ul class="trait-hints">${card.hints.map((hint) => `<li>${hint}</li>`).join('')}</ul>`
     + `<p class="muted">${own ? 'Antrenman gözlemlerinden izlenimler; kesin değerler gizli.'
-      : 'Karakter ipuçları yalnız kendi oyuncuların için oluşur.'}</p></section></div>`
-    + `<div class="attribute-grid">${groups}</div>`
-    + contractSection(player, season, week, offers, own) + '</article>';
+      : 'Karakter ipuçları yalnız kendi oyuncuların için oluşur.'}</p></section></details></article>`;
 }
