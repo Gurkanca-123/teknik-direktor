@@ -17,26 +17,54 @@ function hash(text: string): number {
   return value;
 }
 
-export function nextMatchCard(data: PersistedWorld, club: Club, fixture: Fixture | undefined,
-  calendarWeek: number | undefined): string {
+export type NextMatchInfo = {
+  fixture: Fixture | undefined;
+  week: number | undefined;
+  daysUntil: number;
+  matchDay: boolean;
+  competition: string;
+  canWatch: boolean;
+};
+
+function countdown(info: NextMatchInfo): string {
+  if (info.matchDay) return 'Bugün';
+  return info.daysUntil === 1 ? 'Yarın' : `${info.daysUntil} gün sonra`;
+}
+
+/** Maç günü şeridi: takvim maç oynanmadan ilerlemez, iki seçenek öne çıkar. */
+export function matchDayBanner(data: PersistedWorld, club: Club, info: NextMatchInfo): string {
+  if (!info.matchDay || !info.fixture || data.career?.liveMatch) return '';
+  const opponentId = info.fixture.homeClubId === club.id ? info.fixture.awayClubId : info.fixture.homeClubId;
+  const opponent = data.world.clubs.find((item) => item.id === opponentId);
+  return `<section class="matchday-banner" role="alert" data-matchday-banner><div><p class="eyebrow">MAÇ GÜNÜ</p>`
+    + `<h2>${club.name} – ${opponent?.name ?? 'Rakip'}</h2><p>${info.competition} · Başlama `
+    + `${kickoffs[hash(info.fixture.id) % kickoffs.length]}. Takvim, maç oynanmadan ilerlemez.</p></div>`
+    + '<div class="matchday-actions">'
+    + (info.canWatch ? `<button class="primary" data-live-start="${info.fixture.id}">Maçı izle</button>` : '')
+    + `<button class="${info.canWatch ? '' : 'primary'}" data-quick-play>Maçı oyna (hızlı)</button>`
+    + '<button data-page="tactics">Taktik</button></div></section>';
+}
+
+export function nextMatchCard(data: PersistedWorld, club: Club, info: NextMatchInfo): string {
+  const fixture = info.fixture;
   if (!fixture) {
     return `<article class="card home-hero"><h2>Sıradaki maç</h2><p>Fikstür bekleniyor.</p>`
       + '<div class="hero-actions"><button data-page="fixtures">Fikstür</button></div></article>';
   }
   const home = data.world.clubs.find((item) => item.id === fixture.homeClubId) ?? club;
   const away = data.world.clubs.find((item) => item.id === fixture.awayClubId) ?? club;
-  const league = data.world.leagues.find((item) => item.id === club.leagueId);
   const side = (team: Club) => `<div class="hero-team${team.id === club.id ? ' own' : ''}">${clubCrest(team, 72)}`
     + `<strong>${team.name}</strong><small>Güç ${team.reputation}</small></div>`;
-  return `<article class="card home-hero" data-next-match><p class="eyebrow">SIRADAKİ MAÇ</p>`
+  return `<article class="card home-hero${info.matchDay ? ' is-matchday' : ''}" data-next-match>`
+    + `<p class="eyebrow">${info.matchDay ? 'BUGÜN MAÇ VAR' : 'SIRADAKİ MAÇ'} · `
+    + `<span data-countdown>${countdown(info)}</span></p>`
     + `<div class="hero-teams">${side(home)}<span class="hero-vs">–</span>${side(away)}</div>`
-    + `<ul class="hero-meta"><li>${league?.name ?? 'Lig'} · ${fixture.round}. hafta</li>`
-    + `<li>Sezon ${data.career?.season ?? 1} · Takvim haftası ${calendarWeek ?? '—'} · Cumartesi</li>`
-    + `<li>Başlama ${kickoffs[hash(fixture.id) % kickoffs.length]}</li><li>${home.city} Stadyumu · `
-    + `${home.stadiumCapacity.toLocaleString('tr-TR')} kişilik</li></ul>`
+    + `<ul class="hero-meta"><li>${info.competition}</li>`
+    + `<li>Hafta ${info.week ?? '—'} · Cumartesi ${kickoffs[hash(fixture.id) % kickoffs.length]}</li>`
+    + `<li>${home.city} Stadyumu · ${home.stadiumCapacity.toLocaleString('tr-TR')} kişilik</li></ul>`
     + '<div class="hero-actions"><button data-page="lineup">Takım</button>'
     + '<button data-page="tactics">Taktikler</button>'
-    + '<button class="primary" data-page="match-day">Maç günü</button></div></article>';
+    + `<button class="${info.matchDay ? '' : 'primary'}" data-page="match-day">Maç günü</button></div></article>`;
 }
 
 export function inboxCard(newsMarkup: string, unread: number): string {

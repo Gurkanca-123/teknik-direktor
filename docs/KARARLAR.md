@@ -145,3 +145,16 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
   deterministik başlama saati, ev sahibinin şehir stadyumu ve kapasitesi, Takım/Taktikler/Maç günü), öne çıkan
   oyuncu, gelen kutusu, yönetim, lig özeti (kendi sıramızın çevresi), son transferler, sakat/cezalı, finans
   özeti, tesisler ve kulüp. Reklam/mağaza alanı yok.
+
+## K17. Takvim ve maç günü bağı (Gurkan oyun testi, 10 Ara 2026)
+
+- Takvim haftası W'nin maçı, W haftasının **cumartesi** günü oynanır (`MATCH_DAY_OF_WEEK = 5`). Eski
+  "cumartesi = bir sonraki haftanın maçı" kayması kaldırıldı.
+- Sıradaki maç takvimden değil, oynanmamış ilk maç haftasından (`currentWeek` sonrası) türetilir
+  (`src/sim/world/match-day/schedule.ts` → `matchDayStatus`).
+- Kullanıcının maçı varken maç günü (ya da gecikmiş eski kayıtta sonrası) gün ilerletilemez:
+  `advanceCareerDay` → `MAC_GUNU`. Üst çubuktaki "İleri" düğmesi "Maç günü" olur, ana sayfada "Maç günü"
+  şeridi "Maçı izle" ve "Maçı oyna (hızlı)" seçenekleriyle öne çıkar. Canlı maç sürerken de ilerletilemez.
+- Kullanıcının maçı olmayan hafta (ör. elendikten sonraki kupa turu) gün geçerken otomatik oynatılır.
+- Maç erken oynanırsa (Maç günü ekranındaki "Haftayı oyna") takvim o haftanın cumartesisine sıçrar;
+  geç oynanırsa takvim geri gitmez. Kayıt şeması değişmedi (v11); `calendarWeek`/`dayOfWeek` zaten kayıtlı.

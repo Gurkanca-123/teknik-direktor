@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { openScreen } from './lib/nav.mjs';
+import { advanceDay, openScreen } from './lib/nav.mjs';
+import { assertMatchDayStops } from './lib/matchday-flow.mjs';
+import { mkdirSync } from 'node:fs';
 import { assertNoHorizontalOverflow, assertStandings, tableSnapshot } from './lib/e2e-table.mjs';
 import { exerciseTacticBoard } from './lib/tactic-board-flow.mjs';
 import { dismissHomeNews, exerciseTraining } from './lib/training-flow.mjs';
@@ -64,7 +66,7 @@ async function runFlow(viewport) {
       throw new Error('Finans ekranında bilet veya maaş kalemi görünmüyor.');
     }
     await page.locator('[data-shell-home]').click();
-    for (let day = 0; day < 7; day += 1) await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    for (let day = 0; day < 7; day += 1) await page.locator('[data-shell-next]').click();
     await openScreen(page, 'Finans');
     if (!(await page.locator('.finance-screen').innerText()).includes('Kasa')) {
       throw new Error('Hafta ilerledikten sonra kasa özeti görünmüyor.');
@@ -143,17 +145,16 @@ async function runFlow(viewport) {
       .match(/Hafta (\d+)/)?.[1] ?? 0);
     const weekBeforeDays = await weekOf();
     for (let day = 0; day < 7; day += 1) {
-      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+      await page.locator('[data-shell-next]').click();
     }
     if ((await weekOf()) !== weekBeforeDays + 1) {
       throw new Error('Yedi günlük ilerleme takvim haftasını artırmadı.');
     }
-    for (let day = 7; day < 40; day += 1) {
-      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    for (let day = 7; day < 60 && !(await page.locator('[data-matchday-banner]').count()); day += 1) {
+      await page.locator('[data-shell-next]').click();
     }
-    await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
-    await page.getByRole('button', { name: 'Geri' }).click();
-    await page.locator('.home-screen').waitFor();
+    mkdirSync('screenshots-out', { recursive: true });
+    await assertMatchDayStops(page, `screenshots-out/mac-gunu-${viewport.width}x${viewport.height}.png`);
     if (!firstAgeOrder.length) throw new Error('Kadro sırası boş.');
 
     await openScreen(page, 'İlk 11');
@@ -272,7 +273,7 @@ async function runFlow(viewport) {
     await openScreen(page, 'Transfer');
     const windowClosed = async () => (await page.locator('.transfer-summary').innerText()).includes('kapalı');
     for (let day = 0; day < 21 && !(await windowClosed()); day += 1) {
-      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+      await advanceDay(page);
       await openScreen(page, 'Transfer');
     }
     const closedWeekText = await page.locator('.transfer-summary').innerText();

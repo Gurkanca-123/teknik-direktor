@@ -19,13 +19,15 @@ import { createDefaultTacticPackage } from '../squad/tactics';
 import { formations } from '../squad/formations';
 import { positionFit } from '../squad/eligibility';
 
+/** Haftanın maç günü: 0 = Pazartesi, 5 = Cumartesi. */
+export const MATCH_DAY_OF_WEEK = 5;
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
 export type WeekLoopResult =
   | { ok: true; data: MatchDayWorld; fixtureId: string }
   | { ok: false; code: string; message: string };
 
-function fixturesForWeek(data: MatchDayWorld, leagueRound: number): Fixture[] {
+export function fixturesForWeek(data: MatchDayWorld, leagueRound: number): Fixture[] {
   if (leagueRound < 1) return [];
   return Object.values(data.fixtures).flatMap((rounds) => {
     const fixtures = rounds as Fixture[][];
@@ -196,7 +198,11 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
   next = { ...next, players: next.players.map((player) =>
     playedPlayerIds.has(player.id) ? player : advanceRestWeek(player)) };
   const { rolloverAppliedForSeason: _rolloverMarker, ...activeCareer } = next.career!;
-  next = { ...next, career: { ...activeCareer, currentWeek: week, calendarWeek: week } };
+  // Maç, takvim haftasının cumartesi günü oynanır; erken oynanırsa takvim maç gününe sıçrar.
+  const priorCalendar = activeCareer.calendarWeek ?? currentWeek;
+  const reachedMatchDay = priorCalendar > week || (priorCalendar === week && (activeCareer.dayOfWeek ?? 0) >= 5);
+  next = { ...next, career: { ...activeCareer, currentWeek: week, calendarWeek: Math.max(priorCalendar, week),
+    dayOfWeek: reachedMatchDay ? activeCareer.dayOfWeek ?? MATCH_DAY_OF_WEEK : MATCH_DAY_OF_WEEK } };
   for (let transferWeek = currentWeek + 1; transferWeek <= week; transferWeek += 1) {
     if (isWindowOpen(transferWeek)) next = tickTransferMarket(next, transferWeek) as MatchDayWorld;
   }
@@ -209,7 +215,7 @@ export function playWeek(data: MatchDayWorld, requestedFixtureId?: string,
   return { ok: true, data: rollover.data, fixtureId: userFixture?.id ?? '' };
 }
 
-function findNextMatchWeek(data: MatchDayWorld, afterWeek: number): number | undefined {
+export function findNextMatchWeek(data: MatchDayWorld, afterWeek: number): number | undefined {
   for (let week = afterWeek + 1; week <= WORLD_CONFIG.matchWeekCount; week += 1) {
     const event = generateCalendar().find((item) => item.week === week && item.type === 'league');
     const round = event ? Number(event.label.replace('Lig haftası ', '')) : 0;
@@ -234,7 +240,7 @@ function restWeeks(data: MatchDayWorld, fromWeek: number, throughWeek: number): 
   return next;
 }
 
-function getCupFixtures(data: MatchDayWorld, round: number): CupFixture[] {
+export function getCupFixtures(data: MatchDayWorld, round: number): CupFixture[] {
   const career = data.career!;
   if (career.cupFixtures) return career.cupFixtures.filter((fixture) => fixture.round === round);
   const clubIds = data.world.clubs.map((club) => club.id);

@@ -242,3 +242,12 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Testler: `tests/store/squad-board.test.ts`, `tests/ui/tactics-board.test.ts`, `tests/ui/home.test.ts`;
   E2E'ye taktik tahtası akışı (`scripts/lib/tactic-board-flow.mjs`), ui-check'e sekme ve ana sayfa taşma
   kontrolleri, stage4'e `taktik-secim` ve `taktik-talimatlar` görüntüleri.
+
+## MUH-10 — oyun testi turu (Gurkan geri bildirimi, Codex/Claude Code kullanılmadan)
+
+- [x] Adım 1 — tarih/maç günü senkronu (K17): `schedule.ts` (`matchDayStatus`), `day-advance.ts` maç gününde
+  durur (`MAC_GUNU`), AI'ye özel haftaları otomatik oynatır; `playWeek` takvimi cumartesiye hizalar.
+  Ana sayfa: "Maç günü" şeridi (Maçı izle / Maçı oyna (hızlı) / Taktik), sıradaki maç kartında geri sayım;
+  üst çubukta "Maç günü" düğmesi (`shell-actions.ts`). Testler: `tests/world/day-advance.test.ts` (6),
+  `tests/ui/home.test.ts` maç günü senaryosu; E2E `scripts/lib/matchday-flow.mjs` (takvim maçsız ilerlemiyor),
+  `advanceDay` yardımcı. Görüntü: `screenshots-out/mac-gunu-{360x800,1366x768}.png`.

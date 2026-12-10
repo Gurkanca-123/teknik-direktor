@@ -52,3 +52,22 @@
   .hero-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero-actions button { min-width: 0; padding-inline: 4px; }
 }
+/* Maç günü şeridi: takvim maç oynanmadan ilerlemez; iki seçenek en üstte. */
+.matchday-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 10px; padding: 12px 14px; color: #fff; border: 2px solid #f59e0b; border-radius: 12px;
+  background: linear-gradient(120deg, #7c2d12 0%, #9a3412 40%, #14532d 100%);
+  box-shadow: 0 0 0 3px rgb(245 158 11 / 25%); animation: matchday-pulse 2.4s ease-in-out infinite; }
+.matchday-banner h2 { margin: 2px 0; font-size: 19px; }
+.matchday-banner p { margin: 0; font-size: 13px; }
+.matchday-banner .eyebrow { color: #fde68a; font-weight: 800; letter-spacing: .08em; }
+.matchday-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.matchday-actions button { min-height: 44px; font-weight: 700; }
+.home-hero.is-matchday { border-color: #f59e0b; }
+.app-bar .matchday-next { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+@keyframes matchday-pulse { 50% { box-shadow: 0 0 0 6px rgb(245 158 11 / 12%); } }
+@media (prefers-reduced-motion: reduce) { .matchday-banner { animation: none; } }
+@media (max-width: 620px) {
+  .matchday-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .matchday-actions button:last-child { grid-column: 1 / -1; }
+}
+.matchday-banner { scroll-margin-top: 84px; }

@@ -22,12 +22,16 @@ export function appShell(
   status: string,
   _legacyNavigation: string,
   content: string,
+  matchDay = false,
 ): string {
+  const next = matchDay
+    ? `<button class="primary matchday-next" aria-label="Maç günü: önce maçı oyna" data-shell-next>Maç günü `
+    : `<button class="primary" aria-label="İleri (1 gün)" data-shell-next>İleri (1 gün) `;
   return `<div class="app-shell"><header class="app-bar">`
     + `<button aria-label="Geri" data-shell-back>${icon('M15 18l-6-6 6-6')}</button>`
     + `<button aria-label="Ana sayfa" data-shell-home>${icon('M3 10.5L12 3l9 7.5M5 9v12h14V9M9 21v-7h6v7')}</button>`
     + `<div class="club-heading"><strong>${clubName}</strong><small>${date} · ${status}</small></div>`
-    + `<button class="primary" aria-label="İleri (1 gün)" data-shell-next>İleri (1 gün) `
+    + next
     + `${icon('M9 18l6-6-6-6')}</button></header>`
     + `<aside class="side-nav">${desktopNavigation()}</aside>`
     + `<main class="screen-content">${content}</main>`

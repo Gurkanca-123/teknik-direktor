@@ -1,24 +1,20 @@
 import type { PersistedWorld } from '../../store/persistence';
-import { generateCalendar } from '../../sim/world/calendar';
+import { matchDayStatus } from '../../sim/world/match-day/schedule';
 import { incomingTransferOffers } from '../../store/projections/transfer-market';
 import { transferWindowText } from './transfer-market';
 import { careerNewsMarkup } from './news-view';
 import { managementPanel } from './management-view';
 import { availabilityCard, facilitiesCard, financeSummaryCard, inboxCard, leagueSummaryCard, newsTicker,
-  nextMatchCard, spotlightCard, transfersCard } from './home-cards';
+  matchDayBanner, nextMatchCard, spotlightCard, transfersCard, type NextMatchInfo } from './home-cards';
 
 const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-type Fixture = { id: string; round: number; homeClubId: string; awayClubId: string };
 
 export function homeScreen(data: PersistedWorld): string {
   const clubId = data.career?.userClubId ?? '';
   const club = data.world.clubs.find((item) => item.id === clubId);
   const calendarWeek = data.career?.calendarWeek ?? 0;
   if (!club) return '<section class="home-screen"><h1>Ana sayfa</h1><p>Kulüp seçilmedi.</p></section>';
-  const upcoming = generateCalendar().find((event) => event.week > calendarWeek && event.type === 'league');
-  const nextRound = upcoming ? Number(upcoming.label.replace('Lig haftası ', '')) : Number.MAX_SAFE_INTEGER;
-  const fixture = Object.values(data.fixtures).flatMap((rounds) => rounds as Fixture[][]).flat()
-    .find((item) => item.round === nextRound && (item.homeClubId === clubId || item.awayClubId === clubId));
+  const info = nextMatchInfo(data, club);
   const roster = data.players.filter((player) => player.clubId === clubId);
   const unread = (data.career?.news ?? []).filter((item) => !item.dismissed && !item.read).length;
   const live = data.career?.liveMatch ? '<article class="card home-live"><h2>Canlı maç</h2>'
@@ -27,9 +23,10 @@ export function homeScreen(data: PersistedWorld): string {
   return `<section class="home-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
     + `<h1>${club.name}</h1><p>Sezon ${data.career?.season ?? 1} · `
     + `Hafta ${Math.max(1, calendarWeek)} · ${days[data.career?.dayOfWeek ?? 0]}</p></div></header>`
+    + matchDayBanner(data, club, info)
     + newsTicker(data)
     + `<div class="home-grid home-cards">${live}`
-    + nextMatchCard(data, club, fixture, upcoming?.week)
+    + nextMatchCard(data, club, info)
     + spotlightCard(roster)
     + inboxCard(careerNewsMarkup(data), unread)
     + managementPanel(data)
@@ -39,4 +36,22 @@ export function homeScreen(data: PersistedWorld): string {
     + financeSummaryCard(data, club)
     + facilitiesCard(data, club, roster)
     + '</div></section>';
+}
+
+/** Sıradaki oynanmamış maçı takvimden değil, oynanan haftadan (currentWeek) türetir. */
+export function nextMatchInfo(data: PersistedWorld, club: { id: string; leagueId: string }): NextMatchInfo {
+  const status = matchDayStatus(data);
+  const league = data.world.leagues.find((item) => item.id === club.leagueId);
+  if (!status) {
+    return { fixture: undefined, week: undefined, daysUntil: 0, matchDay: false, competition: '', canWatch: false };
+  }
+  const cup = status.cupFixtureId
+    ? data.career?.cupFixtures?.find((item) => item.id === status.cupFixtureId) : undefined;
+  const fixture = status.leagueFixture ?? (cup ? { ...cup, round: cup.round } : undefined);
+  const competition = status.leagueFixture
+    ? `${league?.name ?? 'Lig'} · ${status.leagueRound}. hafta`
+    : cup ? `Kupa · ${cup.round}. tur` : '';
+  return { fixture, week: status.week, daysUntil: status.daysUntil,
+    matchDay: status.due && status.userPlays, competition,
+    canWatch: Boolean(status.leagueFixture) && !data.career?.liveMatch };
 }

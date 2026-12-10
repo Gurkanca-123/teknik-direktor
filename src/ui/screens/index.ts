@@ -13,10 +13,9 @@ import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import { bindMatchActions } from './match-actions';
 import { bindTacticActions } from './tactic-actions';
 import { saveTactic } from '../../store/commands/tactics';
-import { advanceCareerDay } from '../../store/commands/day-advance';
 import { startLiveMatch } from '../../store/commands/match-day';
 import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
-import { appShell } from './shell';
+import { bindQuickPlay, wrapInShell } from './shell-actions';
 import { bindLiveMatchActions } from './live-match-actions';
 import { bindTransferActions } from './transfer-actions';
 import { defaultTransferUiState } from './transfer-market';
@@ -88,26 +87,12 @@ export function renderApp(root: HTMLElement): void {
       render();
     });
     if (data?.career?.userClubId && data.career.management?.status !== 'dismissed') {
-      const calendarWeek = data.career.calendarWeek ?? data.career.currentWeek;
-      const date = `Sezon ${data.career.season} · Hafta ${Math.max(1, calendarWeek)} · `
-        + `${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][data.career.dayOfWeek ?? 0]}`;
-      const userClub = data.world.clubs.find((club) => club.id === data?.career?.userClubId);
-      const status = userClub ? `Bütçe ${userClub.transferBudget.toLocaleString('tr-TR')}` : '';
-      const content = root.innerHTML;
-      root.innerHTML = appShell(userClub?.name ?? '', date, status, nav, content);
-      root.querySelector('[data-shell-back]')?.addEventListener('click', () => {
-        page = history.pop() ?? 'home';
-        render();
-      });
-      root.querySelector('[data-shell-home]')?.addEventListener('click', () => { page = 'home'; render(); });
-      root.querySelector('[data-shell-next]')?.addEventListener('click', () => {
-        if (!data) return;
-        const result = advanceCareerDay(data);
-        if (!result.ok) return;
-        data = result.data;
-        if (result.routeToMatchDay && page !== 'match-day') { history.push(page); page = 'match-day'; }
-        render();
-      });
+      wrapInShell({ root, data, page, nav, history, setData: (next) => { data = next; },
+        goTo: (target, remember = true) => {
+          if (remember && target !== page) history.push(page);
+          page = target; render();
+        },
+        notify: (message) => alert(message) });
     }
     root.querySelectorAll<HTMLElement>('[data-page]').forEach((element) => {
       element.onclick = () => {
@@ -243,6 +228,9 @@ export function renderApp(root: HTMLElement): void {
         alert(message);
       },
     });
+    bindQuickPlay(root, () => data, (next) => { data = next; },
+      () => { if (page !== 'match-day') history.push(page); page = 'match-day'; render(); },
+      (message) => alert(message));
     root.querySelectorAll<HTMLButtonElement>('[data-live-start]').forEach((button) =>
       button.addEventListener('click', () => {
         if (!data) return;

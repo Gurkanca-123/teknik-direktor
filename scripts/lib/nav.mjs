@@ -36,3 +36,16 @@ export async function openScreen(page, name) {
   await extraScreen.waitFor({ state: 'visible' });
   await extraScreen.click();
 }
+
+/** Bir gün ilerletir; maç günüyse ana sayfadaki şeritten maçı hızlı oynatır (takvim maçsız geçmez). */
+export async function advanceDay(page) {
+  const next = page.locator('[data-shell-next]');
+  if ((await next.getAttribute('class'))?.includes('matchday-next')) {
+    await next.click();
+    await page.locator('[data-matchday-banner] [data-quick-play]').click();
+    await page.locator('.match-day').waitFor();
+    return 'played';
+  }
+  await next.click();
+  return 'advanced';
+}

@@ -46,6 +46,7 @@ export interface MatchDayWorld {
     season: number;
     currentWeek: number;
     calendarWeek?: number;
+    dayOfWeek?: number;
     results: Record<string, unknown>;
     archive: unknown[];
     userClubId?: string;

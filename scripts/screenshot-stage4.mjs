@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
-import { openScreen } from './lib/nav.mjs';
+import { advanceDay, openScreen } from './lib/nav.mjs';
 import { mkdir } from 'node:fs/promises';
 
 function run(command, args, options = {}) {
@@ -97,7 +97,7 @@ try {
       await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Maç günü');
       for (let day = 0; day < 46 * 7 && !(await page.locator('[data-live-start]').count()); day += 1) {
-        await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+        await page.locator('[data-shell-next]').click();
         if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');
       }
       const liveStart = page.locator('[data-live-start]').first();
@@ -164,7 +164,7 @@ try {
         }
         if (capturedDevelopment) break;
         for (let day = 0; day < 7; day += 1) {
-          await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+          await advanceDay(page);
           if (await page.locator('.match-day').count()) await page.locator('[data-shell-home]').click();
         }
       }

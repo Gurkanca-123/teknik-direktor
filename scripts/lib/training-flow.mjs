@@ -7,7 +7,7 @@ export async function exerciseTraining(page) {
   await page.getByRole('button', { name: 'Ayarları kaydet' }).click();
   await page.locator('[data-individual-focus]').first().selectOption('physical');
   for (let day = 0; day < 14; day += 1) {
-    await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    await page.locator('[data-shell-next]').click();
   }
   await openScreen(page, 'Antrenman');
   await page.locator('.training-player').first().waitFor();
