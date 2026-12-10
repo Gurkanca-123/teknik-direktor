@@ -35,6 +35,14 @@ try {
       await page.screenshot({
         path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await openScreen(page, 'Antrenman');
+      await page.locator('#training-focus').selectOption('attack');
+      await page.locator('#training-intensity').selectOption('high');
+      await page.getByRole('button', { name: 'Ayarları kaydet' }).click();
+      await page.screenshot({
+        path: `screenshots-out/antrenman-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Transfer');
       await page.screenshot({
         path: `screenshots-out/transfer-pazar-${viewport.width}x${viewport.height}.png`, fullPage: true,
@@ -106,6 +114,29 @@ try {
       await page.screenshot({
         path: `screenshots-out/kupa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      let capturedDevelopment = false;
+      for (let week = 0; week < 30 && !capturedDevelopment; week += 1) {
+        await openScreen(page, 'Kadro');
+        const players = page.locator('.squad-table [data-player]');
+        for (let index = 0; index < await players.count(); index += 1) {
+          await players.nth(index).click();
+          if (await page.locator('.attribute-change').count()) {
+            await page.screenshot({
+              path: `screenshots-out/oyuncu-karti-gelisim-${viewport.width}x${viewport.height}.png`,
+              fullPage: true,
+            });
+            capturedDevelopment = true;
+            break;
+          }
+          await page.locator('[data-shell-back]').click();
+        }
+        if (capturedDevelopment) break;
+        for (let day = 0; day < 7; day += 1) {
+          await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+          if (await page.locator('.match-day').count()) await page.locator('[data-shell-home]').click();
+        }
+      }
+      if (!capturedDevelopment) throw new Error('Gelişim oku içeren oyuncu kartı bulunamadı.');
       await page.close();
     }
   } finally { await browser.close(); }

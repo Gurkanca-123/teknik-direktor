@@ -64,6 +64,11 @@
 - [ ] §5 UI bu turda ertelendi; Antrenman ekranı, haber projeksiyonu/kapatma UI'si ve tarayıcı betik güncellemeleri sonraki run kapsamıdır.
 - [x] Doğrulama: `npx tsc --noEmit` temiz; 9 hedefli test dosyasında 40 test geçti (antrenman, komutlar, v1–v9 göçleri, sezon/kupa/gün döngüsü, transfer haberi, projeksiyon sınırı ve golden hash).
 
+### M3-B UI tamamlama notu (10 Ara 2026)
+
+- Antrenman ekranı, kadro/oyuncu kartı gelişim yönleri, sakatlık durumları, haber okuma/kapatma ve kullanıcı ilk 11'inde tek oyuncu değişimi eklendi.
+- Masaüstü/Mobil gezinme, DOM'suz arayüz testleri ve koordinatörde çalıştırılacak Playwright akışları güncellendi. Bu ortamda Chromium betikleri çalıştırılmaz.
+
 ## 7. Küçük transfer işi
 
 Transfer tescil akışında kullanıcı kulübünden ayrılan oyuncu için `transferHistory` kaydına bağlı tekil haber oluştur. Haber `read` ve `dismissed` durumlarını kariyerde sakla; ana sayfa “Haber ve olay” projeksiyonu kapatılan haberleri filtrelesin. Bu iş antrenman paketine dahil edilir; haber için ayrı bir genel bildirim sistemi kapsamı açılmaz.

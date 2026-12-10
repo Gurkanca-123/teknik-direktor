@@ -16,6 +16,8 @@ import { tickTrainingThrough } from '../training/tick';
 import { chooseValidLineup } from '../squad/selection';
 import { isUnavailable } from '../squad/eligibility';
 import { createDefaultTacticPackage } from '../squad/tactics';
+import { formations } from '../squad/formations';
+import { positionFit } from '../squad/eligibility';
 
 export const LEAGUE_WEEK_COUNT = (WORLD_CONFIG.clubsPerLeague - 1) * 2;
 
@@ -47,7 +49,56 @@ function refreshUnavailableSelections(data: MatchDayWorld): MatchDayWorld {
     const hasUnavailable = selectedIds.some((id) => {
       const player = data.players.find((item) => item.id === id);
       return !player || isUnavailable(player);
+    }) || formations[selection.formation].slots.some((slot) => {
+      const player = data.players.find((item) => item.id === selection.lineup[slot.id]);
+      return Boolean(player && positionFit(player, slot.position).rating === 0);
     });
+    if (!hasUnavailable) continue;
+    if (clubId === data.career?.userClubId) {
+      const roster = data.players.filter((player) => player.clubId === clubId);
+      const lineup = { ...selection.lineup };
+      const used = new Set(Object.values(lineup).filter((id): id is string => Boolean(id)
+        && roster.some((player) => player.id === id && !isUnavailable(player))));
+      const replacements: string[] = [];
+      for (const slot of formations[selection.formation].slots) {
+        const id = lineup[slot.id];
+        const player = roster.find((item) => item.id === id);
+        if (player && !isUnavailable(player) && positionFit(player, slot.position).rating > 0) continue;
+        const availableMatches = roster.filter((item) => !isUnavailable(item) && !used.has(item.id)
+          && positionFit(item, slot.position).rating > 0);
+        const replacement = roster.filter((item) => !isUnavailable(item) && !used.has(item.id)
+          && (positionFit(item, slot.position).rating > 0 || availableMatches.length === 0))
+          .sort((a, b) => positionFit(b, slot.position).rating - positionFit(a, slot.position).rating
+            || b.condition - a.condition || a.id.localeCompare(b.id))[0];
+        if (!replacement) continue;
+        lineup[slot.id] = replacement.id;
+        used.add(replacement.id);
+        if (player && player.injuryStatus !== 'none') {
+          replacements.push(`${player.givenName} ${player.familyName} sakatlandı; ilk 11'de `
+            + `${replacement.givenName} ${replacement.familyName} ile değiştirildi.`);
+        }
+      }
+      const substitutes = selection.substitutes.map((id) => {
+        const player = roster.find((item) => item.id === id);
+        if (player && !isUnavailable(player) && !used.has(id)) { used.add(id); return id; }
+        const replacement = roster.filter((item) => !isUnavailable(item) && !used.has(item.id))
+          .sort((a, b) => b.condition - a.condition || a.id.localeCompare(b.id))[0];
+        if (replacement) used.add(replacement.id);
+        return replacement?.id ?? '';
+      }).filter(Boolean);
+      selections[clubId] = { ...selection, lineup, substitutes };
+      if (replacements.length) {
+        const career = data.career!;
+        const existing = career.news ?? [];
+        const extra = replacements.map((text, index) => ({
+          id: `news_injury_${career.season}_${career.currentWeek + 1}_${index}`,
+          text, season: career.season, week: career.currentWeek + 1, read: false, dismissed: false,
+        }));
+        data = { ...data, career: { ...career,
+          news: [...existing, ...extra.filter((item) => !existing.some((entry) => entry.id === item.id))] } };
+      }
+      continue;
+    }
     if (hasUnavailable) {
       selections[clubId] = chooseValidLineup(data.players.filter((player) => player.clubId === clubId),
         selection.formation);

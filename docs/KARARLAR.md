@@ -74,3 +74,9 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Canlı maç sürerken transfer komutları reddedilir. Transfer arayüzü görünür nitelik/güç ve piyasa bilgilerini kullanır; CA, PA ve gizli özellikleri göstermez.
 - AI kulübü transferle bir mevkiyi kaybederse maç günü kadrosu deterministik yeniden kurulur: önce kendi dizilişi, sonra diğer dizilişler, son çare mevki dışı oyuncu. Kullanıcı kadrosu her zaman tam doğrulanır.
 - Takvim haftası üst şeritte ve ana sayfada `calendarWeek` olarak gösterilir (önceki +1 kayması kaldırıldı); transfer penceresi aynı haftayla denetlenir.
+
+## K14. Antrenman ve gelişim (MUH-10 madde 3, 10 Ara 2026)
+- Gelişim ipuçları yalnız yaş ve son dört haftadaki görünür nitelik değişimlerinden türetilir; CA, PA ve `hiddenTraits` hiçbir kullanıcı görünümüne girmez.
+- Yüksek yoğunluk daha hızlı nitelik gelişimi sağlar; kondisyon kaybını ve sakatlık olasılığını artırır. Gelişim yalnız sezonun 1–38. haftalarında işler.
+- Kullanıcının ilk 11'inde sakatlanan/ayrılan oyuncu varsa yalnız uygun olmayan oyuncu aynı yuvaya kadrodaki en uygun yedekle değiştirilir; diğer seçimler korunur ve sakatlık değişimi kariyer haberi olur. Eksik yuva maç günü doğrulamasında reddedilir. AI kadroları deterministik yeniden kurulur.
+- Kariyer haberleri okunmamış vurgusu ve kalıcı kapatma durumu taşır. Kadrodan ayrılma haberi ana sayfa ile maç günü ekranında aynı haber kaydından görünür; kapatılması iki ekrandan da kaldırır.

@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
 import { openScreen } from './lib/nav.mjs';
+import { assertNoHorizontalOverflow, assertStandings, tableSnapshot } from './lib/e2e-table.mjs';
+import { dismissHomeNews, exerciseTraining } from './lib/training-flow.mjs';
 
 const previewUrl = 'http://127.0.0.1:4175';
 const viewports = [{ width: 360, height: 800 }, { width: 1366, height: 768 }];
@@ -23,56 +25,6 @@ async function waitForPreview() {
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   throw new Error('Vite preview 4175 portunda 15 saniye içinde başlamadı.');
-}
-
-async function assertNoHorizontalOverflow(page, width) {
-  const overflow = await page.evaluate(() => ({
-    page: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    app: document.querySelector('#app').scrollWidth > document.querySelector('#app').clientWidth,
-  }));
-  if (overflow.page || overflow.app) {
-    throw new Error(`${width}px görünümde yatay taşma var.`);
-  }
-}
-
-async function tableSnapshot(page) {
-  return page.locator('.standings-table tbody tr').evaluateAll((rows) => rows.map((row) => {
-    const cell = (label) => Number(row.querySelector(`[data-label="${label}"]`).textContent.trim());
-    return {
-      club: row.querySelector('[data-label="Kulüp"]').textContent.trim(),
-      clubId: row.querySelector('[data-label="Kulüp"] [data-club]').dataset.club,
-      played: cell('Oynanan'),
-      wins: cell('Galibiyet'),
-      draws: cell('Beraberlik'),
-      losses: cell('Mağlubiyet'),
-      points: cell('Puan'),
-      difference: cell('Averaj'),
-      goalsFor: cell('Attığı gol'),
-    };
-  }));
-}
-
-function assertStandings(rows, screen) {
-  if (!rows.length) throw new Error(`${screen}: lig tablosunda kulüp satırı bulunamadı.`);
-  rows.forEach((row) => {
-    if (row.points !== 3 * row.wins + row.draws) {
-      throw new Error(`${screen}: ${row.club} puanı ${row.points}; 3G+B=${3 * row.wins + row.draws}.`);
-    }
-    if (row.played !== row.wins + row.draws + row.losses) {
-      throw new Error(`${screen}: ${row.club} oynanan maç toplamı tutarsız.`);
-    }
-  });
-  for (let index = 1; index < rows.length; index += 1) {
-    const previous = rows[index - 1];
-    const current = rows[index];
-    const isOrdered = previous.points > current.points
-      || (previous.points === current.points && previous.difference > current.difference)
-      || (previous.points === current.points && previous.difference === current.difference
-        && previous.goalsFor > current.goalsFor)
-      || (previous.points === current.points && previous.difference === current.difference
-        && previous.goalsFor === current.goalsFor && previous.clubId.localeCompare(current.clubId) <= 0);
-    if (!isOrdered) throw new Error(`${screen}: kulüp satırları puan/averaj sırasına uymuyor.`);
-  }
 }
 
 async function runFlow(viewport) {
@@ -101,6 +53,7 @@ async function runFlow(viewport) {
     await page.getByLabel('Yöneteceğin kulüp').selectOption(transferClub);
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
+    await exerciseTraining(page);
     await openScreen(page, 'Transfer');
     const budgetText = await page.locator('.transfer-summary').innerText();
     const budget = Number(budgetText.match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
@@ -301,6 +254,8 @@ async function runFlow(viewport) {
     const finalRows = await tableSnapshot(page);
     assertStandings(finalRows, 'Kaydetme öncesi tablo');
     const tableBeforeSave = JSON.stringify(finalRows);
+    const dismissedText = await dismissHomeNews(page);
+    await openScreen(page, 'Lig tablosu');
     await page.locator('[data-save="1"]').click();
     await openScreen(page, 'Kulüpler');
     await openScreen(page, 'Lig tablosu');
@@ -310,6 +265,12 @@ async function runFlow(viewport) {
     assertStandings(loadedRows, 'Yükleme sonrası tablo');
     if (JSON.stringify(loadedRows) !== tableBeforeSave) {
       throw new Error('Yuva 1 kaydı yüklenince lig tablosu değişti.');
+    }
+    if (dismissedText) {
+      await page.locator('[data-shell-home]').click();
+      if ((await page.locator('.home-screen').innerText()).includes(dismissedText)) {
+        throw new Error('Kapatılan haber kayıt yüklemesinden sonra yeniden göründü.');
+      }
     }
     await assertNoHorizontalOverflow(page, viewport.width);
     if (consoleErrors.length) throw new Error(`Tarayıcı konsol hatası: ${consoleErrors.join('; ')}`);

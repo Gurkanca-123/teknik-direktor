@@ -83,6 +83,9 @@ try {
     await openScreen(page, 'Maç günü');
     await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);
+    await openScreen(page, 'Antrenman');
+    await page.getByRole('heading', { name: 'Antrenman' }).waitFor();
+    await assertNoHorizontalOverflow(page, 'Antrenman', viewport.width);
     for (let day = 0; day < 50 && !(await page.locator('[data-live-start]').count()); day += 1) {
       await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
       if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');

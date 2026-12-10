@@ -7,6 +7,7 @@ import { tacticSummary } from './tactics';
 import { generateCalendar } from '../../sim/world/calendar';
 import { cupRoundForWeek } from '../../sim/world/competitions/cup';
 import { WORLD_CONFIG } from '../../shared/constants';
+import { careerNewsMarkup } from './news-view';
 
 export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string): string {
   const currentWeek = data.career?.currentWeek ?? 0;
@@ -68,7 +69,9 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
     && (item as { season?: number; week?: number }).season === (data.career?.season ?? 1)
     && (item as { week?: number }).week === week).length ?? 0;
   return `<header><h1>Maç günü</h1>${nav}</header><main class="match-day">
-    ${data.career?.seasonMessage ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
+    ${careerNewsMarkup(data, true)}
+    ${data.career?.seasonMessage && !data.career.seasonMessage.includes('kadrodan ayrıldı')
+      ? `<p class="season-message">${data.career.seasonMessage}</p>` : ''}
     <p>${visibleCupRound ? `Kupa — ${visibleCupRound}. tur · ` : ''}Hafta ${played ? currentWeek : week}/${WORLD_CONFIG.matchWeekCount}
       · Lig haftası ${leagueWeek}/${LEAGUE_WEEK_COUNT}
       · ${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'}</p>

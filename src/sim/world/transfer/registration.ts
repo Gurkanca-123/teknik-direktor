@@ -1,15 +1,47 @@
 import type { TransferKind, TransferOffer, TransferWorld } from './types';
 import { isWindowOpen } from './window';
-import { chooseBestLineup, chooseValidLineup } from '../squad/selection';
+import { chooseValidLineup } from '../squad/selection';
+import { formations } from '../squad/formations';
+import { isUnavailable, positionFit } from '../squad/eligibility';
 
 export type RegistrationResult = { ok: true; data: TransferWorld } | { ok: false; reason: string };
 
 function removeFromSelection(data: TransferWorld, clubId: string, playerId: string) {
   const selection = data.squadSelections?.[clubId];
   if (!selection) return data.squadSelections;
+  // Kullanıcı tercihi maç haftası yenilemesinde eski oyuncu yuvasından onarılır.
+  if (clubId === data.career?.userClubId) return data.squadSelections;
   const lineup = Object.fromEntries(Object.entries(selection.lineup).filter(([, id]) => id !== playerId));
   const substitutes = selection.substitutes.filter((id) => id !== playerId);
   return { ...data.squadSelections, [clubId]: { ...selection, lineup, substitutes } };
+}
+
+function repairUserSelection(prior: NonNullable<TransferWorld['squadSelections']>[string],
+  roster: TransferWorld['players']): typeof prior {
+  const lineup = { ...prior.lineup };
+  const used = new Set(Object.values(lineup).filter((id): id is string => Boolean(id)
+    && roster.some((player) => player.id === id && !isUnavailable(player))));
+  for (const slot of formations[prior.formation].slots) {
+    const currentId = lineup[slot.id];
+    const current = roster.find((player) => player.id === currentId);
+    if (current && !isUnavailable(current) && positionFit(current, slot.position).rating > 0) continue;
+    const availableFits = roster.filter((player) => !isUnavailable(player) && !used.has(player.id)
+      && positionFit(player, slot.position).rating > 0);
+    const replacement = (availableFits.length ? availableFits : roster.filter((player) =>
+      !isUnavailable(player) && !used.has(player.id)))
+      .sort((a, b) => positionFit(b, slot.position).rating - positionFit(a, slot.position).rating
+        || b.condition - a.condition || a.id.localeCompare(b.id))[0];
+    if (replacement) { lineup[slot.id] = replacement.id; used.add(replacement.id); }
+  }
+  const substitutes = prior.substitutes.filter((id) => !used.has(id)
+    && roster.some((player) => player.id === id && !isUnavailable(player)));
+  for (const player of roster.filter((item) => !isUnavailable(item) && !used.has(item.id))
+    .sort((a, b) => b.condition - a.condition || a.id.localeCompare(b.id))) {
+    if (substitutes.length >= 7) break;
+    substitutes.push(player.id);
+    used.add(player.id);
+  }
+  return { ...prior, lineup, substitutes };
 }
 
 function rebuildSelections(data: TransferWorld, players: TransferWorld['players'], clubIds: string[]) {
@@ -20,7 +52,7 @@ function rebuildSelections(data: TransferWorld, players: TransferWorld['players'
     if (!prior) continue;
     const roster = players.filter((player) => player.clubId === clubId);
     selections[clubId] = clubId === data.career?.userClubId
-      ? chooseBestLineup(roster, prior.formation) : chooseValidLineup(roster, prior.formation);
+      ? repairUserSelection(prior, roster) : chooseValidLineup(roster, prior.formation);
   }
   return selections;
 }
@@ -73,11 +105,6 @@ export function registerTransfer(
   const squadSelections = selections
     ? rebuildSelections({ ...data, squadSelections: selections }, players, [from.id, to.id])
     : undefined;
-  const oldMessage = data.career?.seasonMessage;
-  const seasonMessage = movedFromUser
-    ? [oldMessage, `${player.givenName} ${player.familyName} kadrodan ayrıldı; ilk 11 otomatik yenilendi.`]
-      .filter(Boolean).join(' ')
-    : oldMessage;
   const news = data.career?.news ?? [];
   const newsId = `news_${entryId}`;
   const careerNews = movedFromUser && !news.some((item) => item.id === newsId)
@@ -91,8 +118,7 @@ export function registerTransfer(
     ...(squadSelections ? { squadSelections } : {}),
     career: { ...data.career!, transferHistory,
       news: careerNews,
-      transferListings,
-      ...(seasonMessage ? { seasonMessage } : {}) } } };
+      transferListings } } };
 }
 
 export function returnSeasonLoans(data: TransferWorld, season = data.career?.season ?? 1): TransferWorld {

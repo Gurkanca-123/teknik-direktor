@@ -15,6 +15,7 @@ import { cupScreen } from './cup';
 import { homeScreen } from './home';
 import { liveMatchScreen } from './live-match';
 import { transferScreen } from './transfer';
+import { trainingScreen } from './training';
 import type { TransferUiState } from './transfer-market';
 import type { SquadSortKey, SortDirection } from './squad-sort';
 
@@ -54,7 +55,8 @@ export function renderScreen(state: ScreenRouterState): void {
       state.squadSort);
   } else if (data && page === 'player') {
     const player = data.players.find((item) => item.id === state.selectedPlayer);
-    if (player) root.innerHTML = playerCardScreen(player, nav);
+    if (player) root.innerHTML = playerCardScreen(player, nav,
+      data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0);
   } else if (data && page === 'lineup') {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);
@@ -83,5 +85,7 @@ export function renderScreen(state: ScreenRouterState): void {
     root.innerHTML = cupScreen(data, data.career?.userClubId ?? state.selectedClub, nav);
   } else if (data && page === 'transfer') {
     root.innerHTML = transferScreen(data, state.transferState);
+  } else if (data && page === 'training') {
+    root.innerHTML = trainingScreen(data, nav);
   } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
 }

@@ -163,5 +163,15 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Deterministik saf haftalık tick: gelişim 1–38. haftalarda, sakatlık toparlanması 1–46. haftalarda; yaş/potansiyel/kişilik/odak/yoğunluk profilleri; PA ve nitelik sınırları; idempotans. Gün ilerletme ve `playWeek` aynı tick işaretini kullanır.
 - [x] Sakatlanan seçili oyuncu maç girdisine alınmaz; uygun kadro deterministik yenilenir. Transfer ayrılış haberi tekil; sezon sonunda 24 kişilik sınırı aşmadan kulüp başına 1–2 deterministik altyapı oyuncusu eklenir, kullanıcı kulübü için haber oluşturulur.
 - [x] Store komutları takım/bireysel antrenman ayarlarını ve haber okundu/kapatıldı durumunu doğrular; kullanıcıya yönelik haber metni dışında CA/PA/gizli nitelik projeksiyonu eklenmedi.
-- [ ] Antrenman ve haber arayüzü ile Chromium betikleri sonraki run'da.
+- [x] Antrenman ve haber arayüzü ile iki viewport için Chromium betikleri tamamlandı.
 - Doğrulama: `npx tsc --noEmit` temiz; 9 hedefli dosyada 40 test geçti (antrenman, komutlar, v1–v9 göçleri, sezon/kupa/gün döngüsü, transfer haberi, projeksiyon sınırı ve golden hash). Tam Vitest paketi ve UI/Chromium akışı koordinatörde.
+
+## MUH-10 — madde 3 (M3-B antrenman ve gelişim arayüzü)
+
+- [x] Antrenman ekranı: takım odağı/yoğunluğu, yüksek yoğunluk etkisi, bireysel odak, mevki/yaş/gelişim ipucu, son 4 hafta değişim sayısı, kondisyon ve sakatlık günü.
+- [x] Kadro ve oyuncu kartı form/kondisyon/sakatlık bilgisi ile nitelik başına erişilebilir ↑/↓ değişim yönü gösterir. İlk 11 seçeneklerinde uygun olmayan oyuncu pasif ve açıklamalı.
+- [x] Ana sayfa haberleri okunmamış vurgusu ve kalıcı kapatma ile çalışır; ayrılık haberi ana sayfa ve maç gününde aynı haber kaydından görünür.
+- [x] Kullanıcı ilk 11'inde sakat oyuncunun yalnız kendi yuvası en uygun müsait oyuncuyla değiştirilir; diğer tercihler korunur ve haber üretilir. AI kadro davranışı korunur.
+- [x] Shell masaüstü ve mobil Daha navigasyonu, router, DOM'suz UI testleri, `ui-check`, E2E ve stage4 ekran görüntüsü betikleri güncellendi.
+- [x] Hedefli doğrulama: 7 dosyada 35 test geçti; `npx tsc --noEmit` temiz. Playwright betiklerinde sözdizimi kontrolü yapıldı; Chromium akışı ve tam Vitest koordinatörde çalıştırılacak.
+- Açık madde: koordinatör iki viewportta E2E/UI-check/ekran görüntüsü betiklerini ve tam Vitest paketini çalıştırmalı.

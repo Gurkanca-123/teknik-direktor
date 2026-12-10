@@ -5,6 +5,7 @@ import { makeTeam } from '../engine/helpers';
 import { makeCareer } from './match-world';
 import { playUserMatch } from '../../src/store/commands/match-day';
 import { generateLeagueFixtures } from '../../src/sim/world/competitions/league';
+import { playWeek } from '../../src/sim/world/match-day/week-loop';
 
 describe('maç günü çekirdeği', () => {
   it('fikstür tohumu bağımsız çağrı sırasıyla sabittir ve 1000 tekrar aynı çıktıyı verir', () => {
@@ -40,6 +41,33 @@ describe('maç günü çekirdeği', () => {
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.code).toBe('ILK_ON_BIR_TAM_OLMALI');
     }
+  });
+
+  it('kullanıcı kadrosunda sakat oyuncunun yalnız yerini değiştirir ve haber üretir', () => {
+    const data = makeCareer();
+    const rounds = data.fixtures[data.world.leagues[0]!.id] as ReturnType<typeof generateLeagueFixtures>;
+    const fixture = rounds[0]![0]!;
+    const clubId = fixture.homeClubId;
+    data.career = { ...data.career!, userClubId: clubId };
+    const original = data.squadSelections![clubId]!;
+    const slot = Object.keys(original.lineup)[0]!;
+    const injuredId = original.lineup[slot]!;
+    const injured = data.players.find((player) => player.id === injuredId)!;
+    injured.injuryStatus = 'injured';
+    injured.injuryDaysRemaining = 90;
+    const result = playWeek(data);
+    expect(result.ok, result.ok ? '' : result.message).toBe(true);
+    if (!result.ok) return;
+    const updated = result.data.squadSelections![clubId]!;
+    expect(updated.lineup[slot]).not.toBe(injuredId);
+    for (const [slotId, playerId] of Object.entries(original.lineup)) {
+      if (slotId !== slot) expect(updated.lineup[slotId]).toBe(playerId);
+    }
+    const selected = new Set(Object.values(updated.lineup));
+    expect(Object.values(updated.lineup)).toHaveLength(11);
+    expect(selected.size).toBe(11);
+    expect(result.data.career?.news?.some((item) => item.text.includes('sakatlandı; ilk 11\'de'))).toBe(true);
+    expect(result.data.career?.news?.some((item) => item.text.startsWith('Maç tamamlandı:'))).toBe(true);
   });
 
   it('12 maçlık hafta süresini warm-up sonrasında ölçer', () => {

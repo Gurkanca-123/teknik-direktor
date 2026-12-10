@@ -20,8 +20,8 @@ import { appShell } from './shell';
 import { bindLiveMatchActions } from './live-match-actions';
 import { bindTransferActions } from './transfer-actions';
 import { defaultTransferUiState } from './transfer-market';
+import { bindTrainingActions } from './training-actions';
 import './style.css';
-
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
   let selectedClub = '';
@@ -39,11 +39,9 @@ export function renderApp(root: HTMLElement): void {
     + '<button data-page="squad">Kadro</button>'
     + '<button data-page="lineup">İlk 11</button><button data-page="tactics">Taktik</button>'
     + '<button data-page="match-day">Maç günü</button><button data-page="cup">Kupa</button></nav>';
-  let lineupError = '';
-  const render = (): void => {
+  let lineupError = ''; const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
       selections, tacticDrafts, lineupError, nav, squadSort, transferState });
-
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
       if (input) input.value = randomSeed().toString();
@@ -225,6 +223,7 @@ export function renderApp(root: HTMLElement): void {
       render, showResult: () => { page = 'match-day'; } });
     bindTransferActions({ root, getData: () => data, setData: (next) => { data = next; },
       state: transferState, render, showMessage: (message) => alert(message) });
+    bindTrainingActions(root, () => data, (next) => { data = next; }, render);
     root.querySelectorAll<HTMLElement>('[data-league]').forEach((element) => {
       element.onclick = () => { currentLeague = element.dataset.league ?? ''; render(); };
     });
@@ -282,7 +281,6 @@ export function renderApp(root: HTMLElement): void {
   };
   render();
 }
-
 function alignSavedTactic(
   data: PersistedWorld,
   clubId: string,

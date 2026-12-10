@@ -12,12 +12,14 @@ function slotMarkup(
   lookup: Map<string, PersistedWorld['players'][number]>,
 ): string {
   const current = lookup.get(selection.lineup[slot.id] ?? '');
-  const eligible = players.filter((player) => positionFit(player, slot.position).rating > 0 || player.id === current?.id);
+  const eligible = players.filter((player) => positionFit(player, slot.position).rating > 0
+    || player.id === current?.id);
   const options = eligible.map((player) => {
     const fit = positionFit(player, slot.position).rating;
     const unavailable = isUnavailable(player);
     const unavailableLabel = player.injuryStatus !== 'none' ? 'Sakat' : player.suspendedMatches ? 'Cezalı' : '';
-    return `<option value="${player.id}" ${current?.id === player.id ? 'selected' : ''} ${unavailable ? 'disabled' : ''}>`
+    return `<option title="${unavailable ? `${unavailableLabel}; seçilemez` : ''}" `
+      + `value="${player.id}" ${current?.id === player.id ? 'selected' : ''} ${unavailable ? 'disabled' : ''}>`
       + `${player.givenName} ${player.familyName} (${fit}%)${unavailable ? ` · ${unavailableLabel}` : ''}</option>`;
   }).join('');
   const fitName = current ? `${positionFit(current, slot.position).class} uyum` : 'Boş';
@@ -32,7 +34,9 @@ function substituteOptions(players: PersistedWorld['players'], selection: SquadS
     && !selection.substitutes.includes(player.id)).map((player) => {
     const unavailable = isUnavailable(player);
     const label = player.injuryStatus !== 'none' ? 'Sakat' : player.suspendedMatches ? 'Cezalı' : '';
-    return `<option value="${player.id}" ${unavailable ? 'disabled' : ''}>${player.givenName} ${player.familyName}${unavailable ? ` · ${label}` : ''}</option>`;
+    return `<option title="${unavailable ? `${label}; seçilemez` : ''}" `
+      + `value="${player.id}" ${unavailable ? 'disabled' : ''}>`
+      + `${player.givenName} ${player.familyName}${unavailable ? ` · ${label}` : ''}</option>`;
   }).join('');
 }
 

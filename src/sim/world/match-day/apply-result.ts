@@ -51,5 +51,17 @@ export function applyMatchResult(
     output: undefined,
   }].slice(-MATCH_ARCHIVE_LIMIT);
   const fixtureStatus = { ...data.fixtureStatus, [fixture.id]: 'played' as const };
-  return { ...data, players, career: { ...career, results, archive }, fixtureStatus };
+  const userClubId = career.userClubId;
+  const isUserMatch = userClubId === fixture.homeClubId || userClubId === fixture.awayClubId;
+  const news = career.news ?? [];
+  const newsId = `news_match_${fixture.id}`;
+  const homeName = data.world.clubs.find((club) => club.id === fixture.homeClubId)?.name ?? 'Ev sahibi';
+  const awayName = data.world.clubs.find((club) => club.id === fixture.awayClubId)?.name ?? 'Deplasman';
+  const nextNews = isUserMatch && !news.some((item) => item.id === newsId)
+    ? [...news, { id: newsId,
+      text: `Maç tamamlandı: ${homeName} ${output.score.homeGoals}–${output.score.awayGoals} ${awayName}.`,
+      season: career.season, week: fixture.round, read: false, dismissed: false }]
+    : news;
+  return { ...data, players, career: { ...career, results, archive,
+    ...(isUserMatch ? { news: nextNews } : {}) }, fixtureStatus };
 }

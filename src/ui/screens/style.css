@@ -54,6 +54,30 @@ a { color: #86efac; }
 .extra-nav { position: fixed; z-index: 7; right: 8px; bottom: calc(60px + env(safe-area-inset-bottom)); display: flex; flex-direction: column;
   gap: 5px; padding: 8px; background: #182435; border: 1px solid var(--line); border-radius: 10px; }
 .extra-nav[hidden] { display: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.training-screen, .training-settings { display: grid; gap: 10px; }
+.training-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.training-settings label { display: grid; gap: 4px; }
+.training-settings p, .training-settings button, .training-settings [role="status"] { grid-column: 1 / -1; }
+.training-note { color: var(--muted); }
+.training-list { display: grid; gap: 5px; padding: 0; list-style: none; }
+.training-player { display: grid; grid-template-columns: 38px minmax(0, 1fr) 90px minmax(115px, 160px);
+  align-items: center; gap: 8px; min-width: 0; padding: 7px; background: var(--panel);
+  border: 1px solid #2a3b50; border-radius: 8px; }
+.training-name { display: grid; min-width: 0; }
+.training-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.training-name small { font-size: 11px; }
+.training-player select { min-height: 38px; padding: 5px; font-size: 12px; }
+.training-condition-wrap { display: flex; align-items: center; gap: 5px; }
+.training-condition { height: 8px; flex: 1; overflow: hidden; background: #405168; border-radius: 8px; }
+.training-condition i { display: block; height: 100%; background: var(--green); }
+.injury-badge, .development-hint { display: inline-block; padding: 2px 5px; color: #fed7aa;
+  background: #7c2d12; border-radius: 5px; font-size: 10px; }
+.career-news { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.career-news.unread { border-left: 3px solid var(--green); background: #1e332e; }
+.career-news button { min-height: 32px; margin: 3px 4px 0 0; padding: 3px 8px; font-size: 12px; }
+.attribute-change { margin-left: 4px; color: #86efac; font-weight: 900; }
 .welcome, .card, aside, .player-card section, .attribute-group, .instruction, .tactic-role {
   padding: 12px; background: var(--panel); border: 1px solid #2a3b50; border-radius: 10px; }
 .welcome { width: min(500px, calc(100% - 24px)); margin: 8vh auto; }
@@ -185,9 +209,13 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
   .attribute-grid { grid-template-columns: 1fr; }
   h1 { font-size: 16px; }
   .home-screen > header { margin-bottom: 8px; }
-  .squad-table th:nth-child(5) { display: none; }
-  .squad-table td:nth-child(5) { display: none; }
-  .squad-table th:nth-child(6) { width: 29%; }
+  .squad-table th:nth-child(1) { width: 13%; }
+  .squad-table th:nth-child(2) { width: 39%; }
+  .squad-table th:nth-child(3) { width: 10%; }
+  .squad-table th:nth-child(4) { width: 14%; }
+  .squad-table th:nth-child(5) { width: 12%; }
+  .squad-table th:nth-child(6) { width: 12%; }
+  .squad-table th:nth-child(7), .squad-table td:nth-child(7) { display: none; }
   .squad-table .meter { gap: 2px; }
   .squad-table .meter b { width: 24px; }
   .standings-table thead, .match-stats thead { display: none; }
@@ -199,6 +227,11 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
   .standings-table td::before, .match-stats td::before { content: attr(data-label); color: var(--muted); }
   .standings-table td[data-label="Kulüp"] { grid-column: 1/-1; font-size: 13px; font-weight: 700; }
   .match-stats th[data-label="Takım"] { grid-column: 1/-1; }
+}
+@media (max-width: 540px) {
+  .training-player { grid-template-columns: 32px minmax(0, 1fr) 78px; gap: 5px; }
+  .training-player select { grid-column: 2 / -1; width: 100%; }
+  .training-condition-wrap { justify-content: flex-end; }
 }
 @media (min-width: 1000px) {
   .app-shell { padding: 76px 0 0 190px; }

@@ -3,6 +3,7 @@ import { leagueTable } from '../../store/projections/match-day';
 import { generateCalendar } from '../../sim/world/calendar';
 import { incomingTransferOffers } from '../../store/projections/transfer-market';
 import { transferWindowText } from './transfer-market';
+import { careerNewsMarkup } from './news-view';
 
 const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -33,12 +34,7 @@ export function homeScreen(data: PersistedWorld): string {
   const averageCondition = roster.length
     ? Math.round(roster.reduce((sum, player) => sum + player.condition, 0) / roster.length) : 0;
   const day = data.career?.dayOfWeek ?? 0;
-  const newsItems = (data.career?.archive ?? []).slice(-5).reverse().map((item) => {
-    const entry = item as { summary?: { homeGoals?: number; awayGoals?: number } };
-    return entry.summary ? `<p>Maç tamamlandı: ${entry.summary.homeGoals}–${entry.summary.awayGoals}</p>` : '';
-  }).filter(Boolean);
-  if (data.career?.seasonMessage) newsItems.unshift(`<p>${data.career.seasonMessage}</p>`);
-  const news = newsItems.length ? newsItems.join('') : '<p>Henüz haber yok.</p>';
+  const news = careerNewsMarkup(data) || '<p>Henüz haber yok.</p>';
   const incomingCount = incomingTransferOffers(data).length;
   return `<section class="home-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
     + `<h1>${club?.name ?? 'Ana sayfa'}</h1><p>Sezon ${data.career?.season ?? 1} · `
