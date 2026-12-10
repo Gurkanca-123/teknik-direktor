@@ -93,9 +93,49 @@ async function runFlow(viewport) {
     await page.getByLabel('Kariyer tohumu').fill('e2e-flow');
     await page.getByRole('button', { name: 'Yeni kariyer başlat' }).click();
     await page.getByRole('heading', { name: 'Kulübünü seç' }).waitFor();
-    await page.getByLabel('Yöneteceğin kulüp').selectOption({ index: 0 });
+    const transferClub = await page.locator('#user-club option').evaluateAll((options) => {
+      const eligible = options.find((option) => Number(option.dataset.rosterSize) > 20
+        && Number(option.dataset.rosterSize) < 24);
+      return eligible?.value ?? options[0].value;
+    });
+    await page.getByLabel('Yöneteceğin kulüp').selectOption(transferClub);
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
+    await openScreen(page, 'Transfer');
+    const budgetText = await page.locator('.transfer-summary').innerText();
+    const budget = Number(budgetText.match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
+    const candidates = await page.locator('.transfer-player-row').evaluateAll((rows) => rows.map((row) => ({
+      id: row.getAttribute('data-testid').replace('transfer-player-', ''),
+      value: Number(row.getAttribute('data-market-value')),
+    })));
+    const candidate = candidates.find((item) => Math.ceil(item.value * 1.5) <= budget);
+    if (!candidate) throw new Error('Bütçeye uygun transfer pazarı oyuncusu bulunamadı.');
+    const offerFee = Math.ceil(candidate.value * 1.5);
+    await page.getByTestId(`transfer-player-${candidate.id}`).click();
+    await page.locator('[data-transfer-offer] input[name="fee"]').fill(String(offerFee));
+    await page.getByTestId('make-transfer-offer').click();
+    await page.locator('.transfer-screen').waitFor();
+    await page.getByTestId('transfer-tab-squad').click();
+    const boughtPlayer = page.locator(`[data-player-id="${candidate.id}"]`);
+    await boughtPlayer.waitFor();
+    const purchaseBudget = Number((await page.locator('.transfer-summary').innerText())
+      .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
+    if (purchaseBudget !== budget - offerFee) throw new Error('Transfer bedeli bütçeden düşmedi.');
+    const rosterRows = page.locator('.transfer-screen .transfer-row');
+    const loanRow = rosterRows.first();
+    const loanPlayer = await loanRow.locator('[data-loan-out]').getAttribute('data-loan-out');
+    const loanFee = loanRow.locator(`[data-loan-fee="${loanPlayer}"]`);
+    await loanFee.fill('1000');
+    const beforeLoanBudget = Number((await page.locator('.transfer-summary').innerText())
+      .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
+    await loanRow.locator(`[data-loan-out="${loanPlayer}"]`).click();
+    await page.getByTestId('transfer-tab-squad').waitFor();
+    const afterLoanBudget = Number((await page.locator('.transfer-summary').innerText())
+      .match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
+    if (afterLoanBudget !== beforeLoanBudget + 1000) throw new Error('Kiralama bedeli bütçeye yansımadı.');
+    await page.locator(`[data-loan-out="${loanPlayer}"]`).waitFor({ state: 'detached' });
+    await assertNoHorizontalOverflow(page, viewport.width);
+    await page.locator('[data-shell-home]').click();
     await openScreen(page, 'Kadro');
     const firstAgeOrder = await page.locator('.squad-table tbody tr').evaluateAll((rows) =>
       rows.map((row) => row.querySelector('[data-age]').dataset.age));
@@ -231,6 +271,18 @@ async function runFlow(viewport) {
       await openScreen(page, 'Maç günü');
     }
 
+    await openScreen(page, 'Transfer');
+    const closedWeekText = await page.locator('.transfer-summary').innerText();
+    if (!closedWeekText.includes('kapalı')) throw new Error('İlerleyen takvimde transfer penceresi kapanmadı.');
+    const closedMarketPlayer = page.locator('.transfer-player-row').first();
+    await closedMarketPlayer.click();
+    if (!await page.getByTestId('make-transfer-offer').isDisabled()) {
+      throw new Error('Pencere kapalıyken Teklif yap düğmesi aktif.');
+    }
+    await page.getByTestId('transfer-tab-squad').click();
+    if (await page.locator('[data-list-player]').first().isEnabled()) {
+      throw new Error('Pencere kapalıyken kadro transfer aksiyonu aktif.');
+    }
     await openScreen(page, 'Lig tablosu');
     const finalRows = await tableSnapshot(page);
     assertStandings(finalRows, 'Kaydetme öncesi tablo');

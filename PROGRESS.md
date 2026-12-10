@@ -143,4 +143,14 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] `makeOffer`, `respondToOffer`, `counterOffer`, `listPlayer`, `loanOut`, `loanIn`, `cancel`: pencere, canlı maç, bütçe, kadro ve durum kontrolleri; atomik/idempotent sonuçlar ve Türkçe hata kodları.
 - [x] Pazar, gelen teklif, açık pazarlık, ilan ve kullanıcı bütçesi projeksiyonları; yalnız görünür alanlar döner.
 - Hedefli doğrulama: 5 dosyada 28 test geçti (`transfer-market`, kupa/sezon döngüsü, migration, yeni store komutları); `npx tsc --noEmit` temiz.
-- **Açık:** M2-d transfer ekranı ve M2-e UI/E2E/performance doğrulaması. Chromium betikleri bu pakette değiştirilmedi veya çalıştırılmadı.
+- M2-d/M2-e arayüz ve betik güncellemesi aşağıdaki bölümde tamamlandı; Chromium koordinatörde çalıştırılmayı bekliyor.
+
+## MUH-10 — madde 2 (M2-d + M2-e arayüz)
+
+- [x] Transfer ekranı: oyuncu arama/filtreleri, görünür güç ve değer kartı, bonservis/kiralık teklif formu, gelen teklifler ve açık pazarlıklar, kadrom ve transfer geçmişi.
+- [x] Pencere/bütçe özeti; pencere kapalıyken teklif düğmesi pasif. Masaüstü yan menü, mobil Daha paneli ve ana sayfa transfer kartı eklendi.
+- [x] Kadro ve oyuncu kartında piyasa değeri/sözleşme bitişi gösteriliyor. Ekran projeksiyonu CA/PA/hiddenTraits alanlarını taşımıyor.
+- [x] DOM'suz UI filtre/sıralama, pencere metni ve gizli bilgi testleri eklendi.
+- [x] `scripts/e2e-flow.mjs`, `scripts/ui-check.mjs`, `scripts/screenshot-stage4.mjs` transfer akışına/ekranlarına güncellendi; bu ortamda Chromium betikleri çalıştırılmadı.
+- Hedefli doğrulama: transfer store/dünya/UI dosyalarında 19 test geçti; `npx tsc --noEmit`, betik sözdizimi ve `git diff --check` temiz.
+- [ ] Koordinatörün iki viewportta Playwright ve ekran görüntüsü doğrulaması bekliyor.

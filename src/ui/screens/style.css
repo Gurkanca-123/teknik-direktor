@@ -59,6 +59,27 @@ a { color: #86efac; }
 .welcome { width: min(500px, calc(100% - 24px)); margin: 8vh auto; }
 .welcome .primary { width: 100%; margin-top: 12px; }
 .home-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.transfer-screen { display: grid; gap: 10px; min-width: 0; }
+.transfer-summary, .transfer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.transfer-summary { flex-wrap: wrap; }
+.transfer-content, .transfer-content section { display: grid; gap: 8px; min-width: 0; }
+.transfer-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.transfer-filters label, [data-transfer-offer] label { display: grid; gap: 3px; min-width: 0; font-size: 12px; }
+.transfer-filters input, .transfer-filters select { width: 100%; min-width: 0; }
+.transfer-player-list { display: grid; gap: 5px; min-width: 0; }
+.transfer-player-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 48px 38px auto;
+  align-items: center; gap: 5px; width: 100%; padding: 7px; text-align: left; font-size: 12px; }
+.transfer-player-row small, .transfer-row small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.transfer-player-row strong { white-space: nowrap; }
+.transfer-player-row .overall-badge, .transfer-row .overall-badge { min-width: 28px; display: inline-grid;
+  place-items: center; padding: 3px; color: #07140b; background: #86efac; border-radius: 5px; }
+.transfer-player-detail form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.transfer-player-detail form button, .transfer-player-detail form small { grid-column: 1 / -1; }
+.transfer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.transfer-actions button { min-height: 38px; padding: 5px 8px; font-size: 12px; }
+.transfer-row { flex-wrap: wrap; padding: 9px; background: var(--panel); border-radius: 8px; }
+.transfer-row > div:first-child { min-width: 0; }
+.player-market-meta { display: block; color: var(--muted); font-size: 10px; }
 .card { min-width: 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .tabs, .slots, .seed-row { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -189,6 +210,8 @@ th button { min-height: 36px; padding: 3px; border: 0; background: transparent; 
   .mobile-nav { display: none; }
   .extra-nav { display: none !important; }
   .home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .transfer-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .transfer-player-row { grid-template-columns: 48px minmax(180px, 1fr) 65px 55px 110px; font-size: 14px; }
   .squad-table th:nth-child(5), .squad-table td:nth-child(5) { display: table-cell; }
   .squad-table .meter > span { display: inline; }
 }

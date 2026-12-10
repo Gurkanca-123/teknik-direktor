@@ -1,6 +1,8 @@
 import type { PersistedWorld } from '../../store/persistence';
 import { leagueTable } from '../../store/projections/match-day';
 import { generateCalendar } from '../../sim/world/calendar';
+import { incomingTransferOffers } from '../../store/projections/transfer-market';
+import { transferWindowText } from './transfer-market';
 
 const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -37,6 +39,7 @@ export function homeScreen(data: PersistedWorld): string {
   }).filter(Boolean);
   if (data.career?.seasonMessage) newsItems.unshift(`<p>${data.career.seasonMessage}</p>`);
   const news = newsItems.length ? newsItems.join('') : '<p>Henüz haber yok.</p>';
+  const incomingCount = incomingTransferOffers(data).length;
   return `<section class="home-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
     + `<h1>${club?.name ?? 'Ana sayfa'}</h1><p>Sezon ${data.career?.season ?? 1} · `
     + `Hafta ${calendarWeek + 1} · ${days[day]}</p></div></header><div class="home-grid">`
@@ -57,5 +60,8 @@ export function homeScreen(data: PersistedWorld): string {
     + `${unavailable} eksik · Ort. kondisyon ${averageCondition}%</p>`
     + '<button data-page="lineup">İlk 11</button></article>'
     + '<article class="card"><h2>Taktik özeti</h2><p>Takım planını gözden geçir.</p>'
-    + '<button data-page="tactics">Taktiğe git</button></article></div></section>';
+    + '<button data-page="tactics">Taktiğe git</button></article>'
+    + `<article class="card"><h2>Transfer</h2><p>${incomingCount} bekleyen teklif</p>`
+    + `<p>${transferWindowText(calendarWeek)}</p><button data-page="transfer">Transfer pazarına git</button>`
+    + '</article></div></section>';
 }

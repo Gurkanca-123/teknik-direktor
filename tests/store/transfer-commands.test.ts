@@ -61,6 +61,7 @@ describe('komutlar: transfer pazarı', () => {
       toClubId: buyer.id, kind: 'permanent' as const, fee: 0, wageWeekly: 0,
       windowWeek: 1, createdWeek: 1, round: 0, status: 'pending' as const };
     const withOffer = { ...data, career: { ...data.career!, transferOffers: [offer] } };
+    expect(incomingTransferOffers(withOffer)).toHaveLength(1);
     const result = respondToOffer(withOffer, 'accept-sale', offer.id, 'accept');
     expect(result.ok).toBe(true);
     if (!result.ok) return;

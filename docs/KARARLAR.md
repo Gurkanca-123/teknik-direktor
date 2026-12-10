@@ -66,3 +66,9 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Kalıcılık: kayıt v7 `career.liveMatch` (girdi, komut günlüğü, oynatma dakikası); yeniden yüklemede günlükten replay.
 - Görsel iz motor RNG'sinden bağımsızdır (ayrı görsel seed); motor sonucunu değiştirmez.
 - Motor sabitleri (calibration.ts) değişmedi.
+
+## K13. Transfer pazarı (MUH-10 madde 2, 10 Ara 2026)
+- Transfer pencereleri takvim haftası 1–9 (yaz) ve 17–20 (kış) aralığıdır; pencere dışında teklif ve tescil yapılamaz.
+- Pazarlıkta en fazla 2 karşı teklif turu vardır. AI hedef/teklif adımı haftada en fazla 24 adayı inceler, 8 teklif üretir ve 4 AI–AI transferini tamamlar; kullanıcı oyuncularına en fazla 2 AI teklifi üretilir.
+- Transfer ve kiralama sonrası kulüp kadrosu 20–24 oyuncu aralığında kalır. Kiralık oyuncu sezon sonunda asıl kulübüne döner.
+- Canlı maç sürerken transfer komutları reddedilir. Transfer arayüzü görünür nitelik/güç ve piyasa bilgilerini kullanır; CA, PA ve gizli özellikleri göstermez.

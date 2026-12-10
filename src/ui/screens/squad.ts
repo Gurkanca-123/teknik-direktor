@@ -52,7 +52,10 @@ function playerRow(player: Player): string {
     + `data-overall="${visibleOverall(player)}" data-condition="${player.condition}" `
     + `data-form="${formPercent}"><td><span class="position-badge position-${group}">`
     + `${bestPosition}</span></td><td><button class="text-button" data-player="${player.id}">`
-    + `${player.givenName} ${player.familyName}</button> ${nationBadges(player)}</td>`
+    + `${player.givenName} ${player.familyName}</button> ${nationBadges(player)}`
+    + `<small class="player-market-meta">${player.marketValue.toLocaleString('tr-TR')} kr · `
+    + `${player.contract ? `Sözleşme ${player.contract.until.season}. sezon ${player.contract.until.week}. hafta`
+      : 'Sözleşmesiz'}</small></td>`
     + `<td data-age="${ageFromBirthDay(player.birthDay)}">${ageFromBirthDay(player.birthDay)}</td>`
     + `<td><span class="overall-badge">${visibleOverall(player)}</span></td>`
     + `<td>${meter('Form', formPercent)}</td><td>${meter('Kondisyon', player.condition)}</td></tr>`;
@@ -115,6 +118,7 @@ export function playerCardScreen(player: Player, nav = ''): string {
     + `${footNames[card.preferredFoot]} ayak</p><section><h2>Mevkiler ve uyum</h2>`
     + `<div class="position-list">${positions}</div></section>`
     + `<div class="attribute-grid">${groups}</div><section><h2>Sözleşme</h2>`
+    + `<p>Piyasa değeri: ${player.marketValue.toLocaleString('tr-TR')} kr</p>`
     + `<p>${contract}</p></section><section><h2>Durum</h2>`
     + `${meter('Form', card.form * 5)} ${meter('Kondisyon', card.condition)} `
     + `${meter('Keskinlik', card.sharpness)}<p>${injury}</p></section>`

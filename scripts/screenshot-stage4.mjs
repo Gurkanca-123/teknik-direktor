@@ -35,6 +35,15 @@ try {
       await page.screenshot({
         path: `screenshots-out/ana-sayfa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await openScreen(page, 'Transfer');
+      await page.screenshot({
+        path: `screenshots-out/transfer-pazar-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.getByTestId('transfer-tab-offers').click();
+      await page.screenshot({
+        path: `screenshots-out/transfer-teklifler-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Kadro');
       await page.screenshot({
         path: `screenshots-out/kadro-${viewport.width}x${viewport.height}.png`, fullPage: true,

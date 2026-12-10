@@ -70,12 +70,12 @@ export function transferMarket(data: PersistedWorld, filter: TransferMarketFilte
 
 export function incomingTransferOffers(data: PersistedWorld) {
   const clubId = data.career?.userClubId;
-  return (data.career?.transferOffers ?? []).filter((offer) => offer.toClubId === clubId
+  return (data.career?.transferOffers ?? []).filter((offer) => offer.fromClubId === clubId
     && ['pending', 'countered'].includes(offer.status))
     .sort((a, b) => a.createdWeek - b.createdWeek || a.id.localeCompare(b.id))
     .map((offer) => ({ ...offer,
       playerName: playerName(data, offer.playerId),
-      clubName: data.world.clubs.find((club) => club.id === offer.fromClubId)?.name ?? 'Kulüp',
+      clubName: data.world.clubs.find((club) => club.id === offer.toClubId)?.name ?? 'Kulüp',
     }));
 }
 

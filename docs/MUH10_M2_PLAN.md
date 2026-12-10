@@ -75,3 +75,12 @@ E2E akışı: pencere içinde oyuncu al → AI kulüp teklifi gelen kutusuna dü
 - **M2-e:** birim/UI testleri, E2E betik güncellemesi, performans sınırları ve dokümantasyon.
 
 Yeni dosyalar yaklaşık 300 satırı aşmamalı; sorumluluklar değerleme, pazar döngüsü, pazarlık, tescil, store komutları ve ekran bileşenlerine ayrılmalı.
+
+## İlerleme — M2-D + M2-E
+
+- [x] Transfer ekranı: Pazar filtreleri/oyuncu kartı, Teklifler, Kadrom ve Geçmiş sekmeleri; pencere durumu ve bütçe; kapalı dönemde teklif düğmesi pasif.
+- [x] Masaüstü yan menü, mobil Daha paneli, ana sayfa transfer kartı ve router bağlantısı eklendi.
+- [x] Kadro ve oyuncu kartında piyasa değeri ile sözleşme bitişi gösteriliyor.
+- [x] DOM'suz filtre/sıralama, pencere metni ve gizli bilgi sızıntısı testleri eklendi.
+- [x] UI-check, E2E ve ekran görüntüsü betikleri transfer akışını kapsayacak şekilde güncellendi; Chromium bu ortamda çalıştırılmadı.
+- [ ] Koordinatör Chromium akışını iki viewportta çalıştırıp ekran görüntülerini/performance sınırlarını doğrulayacak.

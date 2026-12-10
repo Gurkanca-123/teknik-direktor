@@ -18,6 +18,8 @@ import { startLiveMatch } from '../../store/commands/match-day';
 import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
 import { appShell } from './shell';
 import { bindLiveMatchActions } from './live-match-actions';
+import { bindTransferActions } from './transfer-actions';
+import { defaultTransferUiState } from './transfer-market';
 import './style.css';
 
 export function renderApp(root: HTMLElement): void {
@@ -28,6 +30,7 @@ export function renderApp(root: HTMLElement): void {
   let squadSort: { key: SquadSortKey; direction: SortDirection } | null = null;
   let currentLeague = '';
   let selectedPlayer = '';
+  const transferState = defaultTransferUiState();
   const selections: Record<string, SquadSelection> = {};
   const tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>> = {};
   const nav = '<nav class="legacy-nav"><button data-page="table">Lig tablosu</button>'
@@ -39,7 +42,7 @@ export function renderApp(root: HTMLElement): void {
   let lineupError = '';
   const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
-      selections, tacticDrafts, lineupError, nav, squadSort });
+      selections, tacticDrafts, lineupError, nav, squadSort, transferState });
 
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
@@ -56,7 +59,7 @@ export function renderApp(root: HTMLElement): void {
       data = { world, players: [...players.clubPlayers, ...players.freeAgents], fixtures };
       currentLeague = world.leagues[0].id;
       selectedClub = world.clubs[0]!.id;
-      data.career = { season: 1, currentWeek: 0, results: {}, archive: [],
+      data.career = { season: 1, currentWeek: 0, calendarWeek: 1, results: {}, archive: [],
         cupFixtures: initialCupRound(world.clubs.map((club) => club.id), seed, 1),
         cupByes: initialCupByes(world.clubs.map((club) => club.id), seed, 1), cupResults: [] };
       page = 'club-select';
@@ -220,6 +223,8 @@ export function renderApp(root: HTMLElement): void {
       }));
     bindLiveMatchActions({ root, getData: () => data, setData: (next) => { data = next; },
       render, showResult: () => { page = 'match-day'; } });
+    bindTransferActions({ root, getData: () => data, setData: (next) => { data = next; },
+      state: transferState, render, showMessage: (message) => alert(message) });
     root.querySelectorAll<HTMLElement>('[data-league]').forEach((element) => {
       element.onclick = () => { currentLeague = element.dataset.league ?? ''; render(); };
     });

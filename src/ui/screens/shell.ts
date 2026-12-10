@@ -6,12 +6,13 @@ function icon(path: string): string {
 const destinations = [
   ['home', 'Ana sayfa'], ['squad', 'Kadro'], ['lineup', 'İlk 11'],
   ['tactics', 'Taktik'], ['match-day', 'Maç günü'], ['fixtures', 'Fikstür'],
-  ['table', 'Lig tablosu'], ['cup', 'Kupa'], ['clubs', 'Kulüpler'],
+  ['table', 'Lig tablosu'], ['cup', 'Kupa'], ['clubs', 'Kulüpler'], ['transfer', 'Transfer'],
 ] as const;
 
 function desktopNavigation(): string {
   return `<nav class="desktop-nav" aria-label="Sayfalar">${destinations.map(([page, label]) =>
-    `<button data-page="${page}" aria-label="${label}">${label}</button>`).join('')}</nav>`;
+    `<button data-page="${page}" ${page === 'transfer' ? 'data-testid="nav-transfer-desktop"' : ''} `
+    + `aria-label="${label}">${label}</button>`).join('')}</nav>`;
 }
 
 export function appShell(
@@ -40,5 +41,7 @@ export function appShell(
     + '<button data-page="lineup" aria-label="İlk 11">İlk 11</button>'
     + '<button data-page="match-day" aria-label="Maç günü">Maç günü</button>'
     + '<button data-page="cup" aria-label="Kupa">Kupa</button>'
-    + '<button data-page="clubs" aria-label="Kulüpler">Kulüpler</button></nav></div>';
+    + '<button data-page="clubs" aria-label="Kulüpler">Kulüpler</button>'
+    + '<button data-page="transfer" data-testid="nav-transfer-extra" aria-label="Transfer">Transfer</button>'
+    + '</nav></div>';
 }

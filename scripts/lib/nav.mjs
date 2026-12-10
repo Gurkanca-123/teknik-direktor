@@ -1,4 +1,17 @@
 export async function openScreen(page, name) {
+  if (name === 'Transfer') {
+    const desktopTransfer = page.getByTestId('nav-transfer-desktop');
+    if (await desktopTransfer.isVisible()) {
+      await desktopTransfer.click();
+      return;
+    }
+    const more = page.getByRole('button', { name: 'Daha', exact: true });
+    if (await more.isVisible()) await more.click();
+    const extraTransfer = page.getByTestId('nav-transfer-extra');
+    await extraTransfer.waitFor({ state: 'visible' });
+    await extraTransfer.click();
+    return;
+  }
   const desktop = page.locator('.desktop-nav').getByRole('button', { name, exact: true });
   if (await desktop.count() === 1 && await desktop.isVisible()) {
     await desktop.click();

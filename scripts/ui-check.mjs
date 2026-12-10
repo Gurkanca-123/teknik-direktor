@@ -115,6 +115,9 @@ try {
     await assertNoHorizontalOverflow(page, 'Lig tablosu', viewport.width);
     await openScreen(page, 'Fikstür');
     await assertNoHorizontalOverflow(page, 'Fikstür', viewport.width);
+    await openScreen(page, 'Transfer');
+    await page.getByTestId('transfer-screen').waitFor();
+    await assertNoHorizontalOverflow(page, 'Transfer', viewport.width);
     if (consoleErrors.length) throw new Error(`UI konsol hatası: ${consoleErrors.join('; ')}`);
     await page.close();
   }

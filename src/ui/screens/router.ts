@@ -14,6 +14,8 @@ import { matchDayScreen } from './match-day';
 import { cupScreen } from './cup';
 import { homeScreen } from './home';
 import { liveMatchScreen } from './live-match';
+import { transferScreen } from './transfer';
+import type { TransferUiState } from './transfer-market';
 import type { SquadSortKey, SortDirection } from './squad-sort';
 
 export interface ScreenRouterState {
@@ -28,6 +30,7 @@ export interface ScreenRouterState {
   lineupError: string;
   nav: string;
   squadSort?: { key: SquadSortKey; direction: SortDirection } | null;
+  transferState: TransferUiState;
 }
 
 export function renderScreen(state: ScreenRouterState): void {
@@ -37,7 +40,8 @@ export function renderScreen(state: ScreenRouterState): void {
   else if (data && page === 'club-select') {
     root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
       <label for="user-club">Yöneteceğin kulüp</label><select id="user-club">${data.world.clubs.map((club) =>
-        `<option value="${club.id}">${club.name}</option>`).join('')}</select>
+        `<option value="${club.id}" data-roster-size="${data.players.filter((player) =>
+          player.clubId === club.id).length}">${club.name}</option>`).join('')}</select>
       <button id="confirm-club" class="primary">Kulübü seç ve devam et</button></section>${slots}`;
   } else if (data && page === 'home') root.innerHTML = homeScreen(data);
   else if (data && page === 'table') {
@@ -77,5 +81,7 @@ export function renderScreen(state: ScreenRouterState): void {
     root.innerHTML = liveMatchScreen(data, data.career.liveMatch);
   } else if (data && page === 'cup') {
     root.innerHTML = cupScreen(data, data.career?.userClubId ?? state.selectedClub, nav);
+  } else if (data && page === 'transfer') {
+    root.innerHTML = transferScreen(data, state.transferState);
   } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
 }
