@@ -21,6 +21,7 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
   const cupFixture = data.career?.cupFixtures?.find((item) => item.round === cupRound
     && (item.homeClubId === clubId || item.awayClubId === clubId));
   const upcoming = leagueFixture ?? cupFixture;
+  const liveMatch = data.career?.liveMatch;
   const completed = currentWeek > 0
     ? Object.values(data.career?.results ?? {}).find((result) => typeof result === 'object'
       && result !== null && ((result as Result).homeClubId === clubId
@@ -76,6 +77,7 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
     <h3>İlk 11</h3><ul>${lineupNames.map((name) => `<li>${name}</li>`).join('')}</ul>
     <p class="tactic-summary">${tactic.formation} · ${tacticSummary(tactic)}</p>
     ${warnings.length ? `<p class="lineup-warning" role="alert">${warnings.join(' ')}</p>` : ''}
+    ${liveMatch ? '<button class="primary" data-page="live-match">Canlı maça dön</button>' : ''}
     ${!played && !hasThisWeekFixture ? `<p>Bu hafta maçınız yok.</p><p>Haftanın lig maçları tamamlandı: ${weeklySummary} maç.</p>
       <button data-page="table">Lig tablosuna git</button>` : ''}
     ${report
@@ -91,6 +93,8 @@ export function matchDayScreen(data: PersistedWorld, clubId: string, nav: string
       + `${completedCup.decider === 'penalties'
         ? ` · Penaltılar ${completedCup.homePenalties}–${completedCup.awayPenalties}` : ''}`
       + ` · Kazanan: ${data.world.clubs.find((club) => club.id === completedCup.winnerClubId)?.name ?? 'Kulüp'}</p>` : ''}
+    ${!played && leagueFixture && !liveMatch && !warnings.length
+      ? `<button class="primary" data-live-start="${leagueFixture.id}">Maçı izle</button>` : ''}
     ${cupEliminated ? `<p class="cup-eliminated">Kupadan elendin; kupa diğer takımlarla devam ediyor. ${data.career?.cupChampion
       ? `Şampiyon: ${data.world.clubs.find((item) => item.id === data.career?.cupChampion?.clubId)?.name ?? 'Kulüp'}.` : ''}</p>` : ''}
     ${cupRound !== undefined && !cupFixture && !played

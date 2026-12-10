@@ -83,9 +83,33 @@ try {
     await openScreen(page, 'Maç günü');
     await page.getByRole('heading', { name: 'Maç günü' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Maç günü', viewport.width);
+    for (let day = 0; day < 50 && !(await page.locator('[data-live-start]').count()); day += 1) {
+      await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+      if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');
+    }
+    const liveStart = page.locator('[data-live-start]').first();
+    if (!(await liveStart.count())) throw new Error('Canlı maç için kullanıcı fikstürü bulunamadı.');
+    await liveStart.click();
+    const pitch = page.getByTestId('live-pitch');
+    await pitch.waitFor();
+    await page.getByTestId('live-score').waitFor();
+    await page.getByTestId('live-minute').waitFor();
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('[data-testid="live-pitch"]');
+      if (!(canvas instanceof HTMLCanvasElement)) return false;
+      const context = canvas.getContext('2d');
+      if (!context) return false;
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      return pixels.some((value) => value !== 0);
+    });
+    await assertNoHorizontalOverflow(page, 'Canlı maç', viewport.width);
+    await page.getByRole('button', { name: 'Sonuca atla' }).click();
+    await page.getByText('Neden?', { exact: true }).waitFor();
+    await assertNoHorizontalOverflow(page, 'Canlı maç sonucu', viewport.width);
+    await openScreen(page, 'Maç günü');
     await page.locator('#play-match').click();
     await page.getByText('Neden?', { exact: true }).waitFor();
-    await page.getByText(/Hafta 6\/46/).waitFor();
+    await page.getByText(/Hafta \d+\/46/).waitFor();
     await assertNoHorizontalOverflow(page, 'Sonuç', viewport.width);
     await openScreen(page, 'Lig tablosu');
     await assertNoHorizontalOverflow(page, 'Lig tablosu', viewport.width);

@@ -14,8 +14,10 @@ import { bindMatchActions } from './match-actions';
 import { bindTacticActions } from './tactic-actions';
 import { saveTactic } from '../../store/commands/tactics';
 import { advanceCareerDay } from '../../store/commands/day-advance';
+import { startLiveMatch } from '../../store/commands/match-day';
 import { toggleSort, type SquadSortKey, type SortDirection } from './squad-sort';
 import { appShell } from './shell';
+import { bindLiveMatchActions } from './live-match-actions';
 import './style.css';
 
 export function renderApp(root: HTMLElement): void {
@@ -209,6 +211,15 @@ export function renderApp(root: HTMLElement): void {
         alert(message);
       },
     });
+    root.querySelectorAll<HTMLButtonElement>('[data-live-start]').forEach((button) =>
+      button.addEventListener('click', () => {
+        if (!data) return;
+        const result = startLiveMatch(data, button.dataset.liveStart ?? '');
+        if (!result.ok) { alert(result.message); return; }
+        data = result.data; page = 'live-match'; render();
+      }));
+    bindLiveMatchActions({ root, getData: () => data, setData: (next) => { data = next; },
+      render, showResult: () => { page = 'match-day'; } });
     root.querySelectorAll<HTMLElement>('[data-league]').forEach((element) => {
       element.onclick = () => { currentLeague = element.dataset.league ?? ''; render(); };
     });

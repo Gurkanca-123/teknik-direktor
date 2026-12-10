@@ -13,6 +13,7 @@ import { tacticsScreen } from './tactics';
 import { matchDayScreen } from './match-day';
 import { cupScreen } from './cup';
 import { homeScreen } from './home';
+import { liveMatchScreen } from './live-match';
 import type { SquadSortKey, SortDirection } from './squad-sort';
 
 export interface ScreenRouterState {
@@ -72,6 +73,8 @@ export function renderScreen(state: ScreenRouterState): void {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);
     root.innerHTML = matchDayScreen(data, state.selectedClub, nav);
+  } else if (data && page === 'live-match' && data.career?.liveMatch) {
+    root.innerHTML = liveMatchScreen(data, data.career.liveMatch);
   } else if (data && page === 'cup') {
     root.innerHTML = cupScreen(data, data.career?.userClubId ?? state.selectedClub, nav);
   } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);

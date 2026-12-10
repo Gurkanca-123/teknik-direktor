@@ -140,6 +140,14 @@ M1-e uygulaması kayıt şemasını v6'dan v7'ye yükseltti. `migrateRecord` ve 
 - Hedefli Vitest ölçümü: 100 seed iz + kare üretimi **5.99 ms**, iz başına serileştirilmiş olay listesi **6,938 bayt**. Kare/anahtar kare tutulmaz; input/output ve olay kayıt nesneleri paylaşılır. `frameAt` istenen kareyi doğrudan hesaplar. Bu, CI/telefon performansı iddiası değildir.
 - Doğrulama: `tests/world/match-trace.test.ts` ve motor oturum/komut testleri geçti; `npx tsc --noEmit` temiz.
 
+### M1-d + M1-f uygulama notu
+
+- Canlı ekran `live-match.ts` ve `live-match-actions.ts` ile kabuk içindeki `live-match` rotasına bağlandı. Dikey Canvas sahası çizgileri, iki ceza alanı, orta çizgi/daire, 22 numaralı oyuncu ve topu içerir; kareler `requestAnimationFrame` ile interpolasyonla çizilir.
+- Maç günü ekranında uygun kullanıcı fikstürü için “Maçı izle” bulunur; hızlı “Haftayı oyna” akışı korunur. Ana sayfa ve maç günü kaydedilmiş `career.liveMatch` için “Canlı maça dön” bağlantısı gösterir.
+- Türkçe olay akışı görünür oyuncu adlarını kullanır. Taktik paneli planları ve takım talimatlarını mevcut taktik paketinden düzenler; oyuncu değişikliği paneli store komutunu kullanır. Devre arasında oynatma durur, özet ve karar kontrolleri görünür. Yeniden yüklemede 45. dakika görünümü de devre panelini açar.
+- E2E ve UI-check betiklerine canlı başlangıç, canvas/dakika/taşma kontrolleri ve maç bitirme eklendi. `screenshot-stage4.mjs`, her iki viewportta `canli-mac` ve `devre-arasi` görüntülerini alacak şekilde güncellendi.
+- Hedefli doğrulama: `npx tsc --noEmit` temiz; `npx vitest run tests/engine/commands.test.ts tests/engine/session.test.ts tests/ui/live-playback.test.ts` 3 dosya/13 test geçti. Chromium sandboxında çalışmadığı için UI-check, E2E ve ekran görüntüsü betikleri çalıştırılmadı; koordinatör çalıştırması bekleniyor.
+
 ## 8. Riskler ve kapılar
 
 1. Motor oturumu ve komutları M1-a'da tamamlandı; komutsuz tam oturum `simulateFast` çıktısını korur. Sim/store tarafı bu API'yi kayıtlı komut günlüğü üzerinden yeniden kurar.

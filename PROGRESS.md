@@ -117,3 +117,11 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
 - [x] Kayıt v7 `career.liveMatch` alanını, giriş snapshot/kimliğini, komut günlüğünü ve oynatma dakikasını saklar; v6→v7 göçü `null` varsayılanı ekler. v1–v6 göçü ve round-trip testleri eklendi.
 - [x] Dünya/store testleri: canlı çıktı = izlenen oturum (kullanıcı tarafı elle yönetilir, `manualSubsFor`; komutsuz canlı maç hızlı yolla birebir değil, kararlı ve tekrar üretilebilir), idempotans, atomiklik, round-trip, devre arası taktik/değişiklik ve göç.
 - Doğrulama: `npx tsc --noEmit` temiz; tam paket koordinatörde çalıştırıldı (sonuç commit mesajında). Chromium betikleri ve UI kapsamı M1-c–M1-f'de.
+
+## MUH-10 — M1-d + M1-f (canlı maç arayüzü)
+
+- [x] Canlı maç günü seçeneği, ana sayfa/maç günü dönüş bağlantısı ve shell router rotası eklendi; hızlı hafta oynatma korundu.
+- [x] Dikey Canvas saha, 22 oyuncu işareti/numarası ve top; 1×/2×/4×/8× oynatma, duraklat/devam, sonuca atla, Türkçe olay akışı ve erişilebilir skor/dakika.
+- [x] Taktik plan/talimat ve oyuncu değişikliği panelleri, devre arası duraklatma/özet/komut akışı tamamlandı.
+- [x] E2E, UI-check ve Aşama 4 ekran görüntüsü betikleri canlı akışa ve iki viewporta güncellendi; Chromium bu ortamda çalıştırılmadı.
+- Doğrulama: `npx tsc --noEmit` temiz; hedefli Vitest 3 dosyada 13 test geçti. `scripts/ui-check.mjs`, `scripts/e2e-flow.mjs` ve `scripts/screenshot-stage4.mjs` koordinatör tarafından Chromium ortamında çalıştırılmalı.

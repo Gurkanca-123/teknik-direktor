@@ -40,6 +40,8 @@ export function homeScreen(data: PersistedWorld): string {
   return `<section class="home-screen"><header><div><p class="eyebrow">KULÜP MERKEZİ</p>`
     + `<h1>${club?.name ?? 'Ana sayfa'}</h1><p>Sezon ${data.career?.season ?? 1} · `
     + `Hafta ${calendarWeek + 1} · ${days[day]}</p></div></header><div class="home-grid">`
+    + (data.career?.liveMatch ? '<article class="card"><h2>Canlı maç</h2>'
+      + '<p>Maçın kaldığı yerden devam ediyor.</p><button data-page="live-match">Canlı maça dön</button></article>' : '')
     + `<article class="card"><h2>Sonraki maç</h2><p>${rival?.name ?? 'Fikstür bekleniyor'}</p>`
     + `<p>${fixture?.homeClubId === clubId ? 'Ev sahibi' : 'Deplasman'} · Hafta ${upcoming?.week ?? '—'}</p>`
     + '<button data-page="match-day">Maç gününe git</button></article>'

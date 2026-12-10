@@ -156,6 +156,28 @@ async function runFlow(viewport) {
     }
     await openScreen(page, 'Maç günü');
 
+    const beforeLiveRows = await tableSnapshot(page);
+    await page.getByRole('button', { name: 'Maçı izle' }).click();
+    await page.getByTestId('live-match').waitFor();
+    await page.getByTestId('live-pitch').waitFor();
+    await page.getByRole('button', { name: '8×' }).click();
+    await page.locator('[data-halftime]:not([hidden])').waitFor({ timeout: 30000 });
+    await page.locator('[data-testid="live-tactics"] summary').click();
+    await page.locator('[data-live-attack]').selectOption('wing_play');
+    await page.getByRole('button', { name: 'Taktiği uygula' }).click();
+    await page.locator('[data-testid="live-substitution"] summary').click();
+    await page.getByRole('button', { name: 'Değişikliği uygula' }).click();
+    await page.getByRole('button', { name: 'İkinci yarıya başla' }).click();
+    await page.getByRole('button', { name: 'Sonuca atla' }).click();
+    await page.getByText('Neden?', { exact: true }).waitFor();
+    await openScreen(page, 'Lig tablosu');
+    const afterLiveRows = await tableSnapshot(page);
+    assertStandings(afterLiveRows, 'Canlı maç sonrası tablo');
+    if (JSON.stringify(afterLiveRows) === JSON.stringify(beforeLiveRows)) {
+      throw new Error('Canlı maçtan sonra lig tablosu değişmedi.');
+    }
+    await openScreen(page, 'Maç günü');
+
     let lastWeek = 0;
     let previousPlayed = 0;
     let previousPlayedByClub = new Map();
