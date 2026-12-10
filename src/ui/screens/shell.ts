@@ -7,7 +7,7 @@ const destinations = [
   ['home', 'Ana sayfa'], ['squad', 'Kadro'], ['lineup', 'İlk 11'],
   ['tactics', 'Taktik'], ['match-day', 'Maç günü'], ['fixtures', 'Fikstür'],
   ['table', 'Lig tablosu'], ['cup', 'Kupa'], ['clubs', 'Kulüpler'], ['transfer', 'Transfer'],
-  ['training', 'Antrenman'],
+  ['training', 'Antrenman'], ['finance', 'Finans'],
 ] as const;
 
 function desktopNavigation(): string {
@@ -45,5 +45,6 @@ export function appShell(
     + '<button data-page="clubs" aria-label="Kulüpler">Kulüpler</button>'
     + '<button data-page="transfer" data-testid="nav-transfer-extra" aria-label="Transfer">Transfer</button>'
     + '<button data-page="training" aria-label="Antrenman">Antrenman</button>'
+    + '<button data-page="finance" aria-label="Finans">Finans</button>'
     + '</nav></div>';
 }

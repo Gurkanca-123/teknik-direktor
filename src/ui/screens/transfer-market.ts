@@ -122,6 +122,10 @@ export function transferMarketTab(data: PersistedWorld, state: TransferUiState):
 
 export function transferHeader(data: PersistedWorld): string {
   const week = data.career?.calendarWeek ?? data.career?.currentWeek ?? 0;
+  const club = data.world.clubs.find((item) => item.id === data.career?.userClubId);
+  const payroll = data.players.filter((player) => player.clubId === club?.id && player.contract)
+    .reduce((sum, player) => sum + (player.contract?.wageWeekly ?? 0), 0);
   return `<section class="card transfer-summary"><strong>Transfer bütçesi: `
-    + `${money(userTransferBudget(data))}</strong><span>${transferWindowText(week)}</span></section>`;
+    + `${money(userTransferBudget(data))}</strong><span>${transferWindowText(week)}</span>`
+    + `<small>Haftalık maaş: ${money(payroll)} / ${money(club?.wageBudgetWeekly ?? 0)}</small></section>`;
 }

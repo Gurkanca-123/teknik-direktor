@@ -259,3 +259,34 @@ tr, button, a, [data-player] { scroll-margin-top: 120px; scroll-margin-bottom: 8
   margin: 4px 0; }
 .player-card .meter b { height: 8px; overflow: hidden; background: #405168; border-radius: 8px; }
 .player-card .meter strong { text-align: right; }
+.finance-screen, .game-over-screen { display: grid; gap: 10px; }
+.finance-screen > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.balance { color: #86efac; font-size: clamp(14px, 3vw, 20px); text-align: right; }
+.finance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.finance-grid .card { min-width: 0; }
+.finance-grid .card p, .ledger-list p { display: flex; justify-content: space-between; gap: 8px; }
+.finance-grid .card p span, .ledger-list p span { min-width: 0; overflow-wrap: anywhere; }
+.ledger-list small { display: block; }
+.budget-line { display: grid; grid-template-columns: 1fr auto; gap: 5px; align-items: center; margin: 8px 0; }
+.budget-track, .trust-track { display: block; height: 9px; overflow: hidden; background: #405168; border-radius: 8px; }
+.budget-track { grid-column: 1 / -1; }
+.budget-track i, .trust-track i { display: block; height: 100%; background: var(--green); }
+.positive { color: #86efac; }.negative { color: #fca5a5; }
+.trust-heading { display: flex; justify-content: space-between; }
+.management-card .risk-yüksek { color: #f87171; }.management-card .risk-orta { color: #fbbf24; }
+.management-card .risk-düşük { color: #4ade80; }
+.contract-warning { display: inline-block; color: #fed7aa; background: #7c2d12; border-radius: 4px; padding: 1px 4px; }
+.contract-dialog { margin-top: 8px; padding: 10px; background: #111c2a; border: 1px solid var(--line); border-radius: 8px; }
+.contract-dialog[hidden] { display: none; }
+.contract-dialog label { display: grid; gap: 4px; margin: 7px 0; }
+.contract-dialog form { display: grid; gap: 5px; }
+.contract-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.job-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) {
+  .finance-grid { grid-template-columns: 1fr; gap: 7px; }
+  .finance-grid .card { padding: 9px; font-size: 12px; }
+  .finance-grid h2 { font-size: 14px; }
+  .finance-screen > header { align-items: flex-start; }
+  .job-grid { grid-template-columns: 1fr; }
+}
+.management-card { align-self: start; }

@@ -18,6 +18,8 @@ import { transferScreen } from './transfer';
 import { trainingScreen } from './training';
 import type { TransferUiState } from './transfer-market';
 import type { SquadSortKey, SortDirection } from './squad-sort';
+import { financeScreen, type FinancePeriod } from './finance';
+import { gameOverScreen } from './game-over';
 
 export interface ScreenRouterState {
   root: HTMLElement;
@@ -32,11 +34,16 @@ export interface ScreenRouterState {
   nav: string;
   squadSort?: { key: SquadSortKey; direction: SortDirection } | null;
   transferState: TransferUiState;
+  financePeriod?: FinancePeriod;
 }
 
 export function renderScreen(state: ScreenRouterState): void {
   const { root, data, page, nav } = state;
   const slots = saveSlots(data);
+  if (data?.career?.management?.status === 'dismissed') {
+    root.innerHTML = gameOverScreen(data);
+    return;
+  }
   if (page === 'new') root.innerHTML = newCareerScreen(slots);
   else if (data && page === 'club-select') {
     root.innerHTML = `<section class="welcome"><h1>Kulübünü seç</h1>
@@ -56,7 +63,8 @@ export function renderScreen(state: ScreenRouterState): void {
   } else if (data && page === 'player') {
     const player = data.players.find((item) => item.id === state.selectedPlayer);
     if (player) root.innerHTML = playerCardScreen(player, nav,
-      data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0);
+      data.career?.season ?? 1, data.career?.calendarWeek ?? data.career?.currentWeek ?? 0,
+      data.career?.contractOffers ?? [], data.career?.userClubId);
   } else if (data && page === 'lineup') {
     state.selectedClub = data.career?.userClubId
       ?? (state.selectedClub || data.world.clubs[0]!.id);
@@ -87,5 +95,7 @@ export function renderScreen(state: ScreenRouterState): void {
     root.innerHTML = transferScreen(data, state.transferState);
   } else if (data && page === 'training') {
     root.innerHTML = trainingScreen(data, nav);
+  } else if (data && page === 'finance') {
+    root.innerHTML = financeScreen(data, state.financePeriod);
   } else if (data) root.innerHTML = fixturesScreen(data, nav, slots);
 }

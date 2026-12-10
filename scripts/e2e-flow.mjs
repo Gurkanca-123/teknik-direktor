@@ -54,6 +54,21 @@ async function runFlow(viewport) {
     await page.getByRole('button', { name: 'Kulübü seç ve devam et' }).click();
     await page.locator('.home-screen').waitFor();
     await exerciseTraining(page);
+    await openScreen(page, 'Finans');
+    await page.getByRole('heading', { name: 'Finans' }).waitFor();
+    await page.locator('[data-finance-period="week"]').click();
+    await page.locator('[data-finance-period="season"]').click();
+    if (!(await page.locator('.finance-grid').innerText()).includes('Bilet ve stadyum')
+      || !(await page.locator('.finance-grid').innerText()).includes('Maaşlar')) {
+      throw new Error('Finans ekranında bilet veya maaş kalemi görünmüyor.');
+    }
+    await page.locator('[data-shell-home]').click();
+    for (let day = 0; day < 7; day += 1) await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
+    await openScreen(page, 'Finans');
+    if (!(await page.locator('.finance-screen').innerText()).includes('Kasa')) {
+      throw new Error('Hafta ilerledikten sonra kasa özeti görünmüyor.');
+    }
+    await page.locator('[data-shell-home]').click();
     await openScreen(page, 'Transfer');
     const budgetText = await page.locator('.transfer-summary').innerText();
     const budget = Number(budgetText.match(/Transfer bütçesi:\s*([\d.]+)/)?.[1]?.replaceAll('.', '') ?? 0);
@@ -89,6 +104,26 @@ async function runFlow(viewport) {
     await page.locator(`[data-loan-out="${loanPlayer}"]`).waitFor({ state: 'detached' });
     await assertNoHorizontalOverflow(page, viewport.width);
     await page.locator('[data-shell-home]').click();
+    await openScreen(page, 'Kadro');
+    const renewalPlayer = page.locator('.squad-table [data-player]').first();
+    await renewalPlayer.click();
+    await page.locator('.player-card').waitFor();
+    await page.locator('[data-contract-open]').click();
+    await page.locator('[data-contract-form] input[name="wage"]').fill('100');
+    await page.locator('[data-contract-form] button').click();
+    await page.locator('[data-contract-result]').waitFor();
+    if (!(await page.locator('[data-contract-dialog]').innerText()).includes('Oyuncu')) {
+      throw new Error('Sözleşme teklifi sonrası sonuç görünmüyor.');
+    }
+    if (await page.locator('[data-contract-respond="accept"]').count()) {
+      await page.locator('[data-contract-respond="accept"]').click();
+      const dialogText = await page.locator('[data-contract-dialog]').innerText();
+      if (!dialogText.includes('imzalandı') && !dialogText.includes('maaş bütçesini')) {
+        throw new Error(`Karşı teklif kabulü sonuçlanmadı: ${dialogText.slice(0, 160)}`);
+      }
+    }
+    await assertNoHorizontalOverflow(page, viewport.width);
+    await page.locator('[data-shell-back]').click();
     await openScreen(page, 'Kadro');
     const firstAgeOrder = await page.locator('.squad-table tbody tr').evaluateAll((rows) =>
       rows.map((row) => row.querySelector('[data-age]').dataset.age));

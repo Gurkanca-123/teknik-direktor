@@ -8,13 +8,17 @@ function visibleRating(player: Player): number {
   return player.attributes.reduce((sum, value) => sum + value, 0) / player.attributes.length;
 }
 
+/** Görünür veriden maaş talebi: mevcut maaş (yoksa görünür nitelik ortalaması) × yaş × moral × form. */
+export const CONTRACT_VISIBLE_WAGE_RATE = 585;
 export function requestedWeeklyWage(player: Player): number {
   const age = Math.floor(40 - player.birthDay / 52);
-  const ageFactor = age < 21 ? 0.86 : age <= 29 ? 1.08 : age <= 33 ? 0.9 : 0.72;
-  const valueFactor = Math.sqrt(Math.max(1_000, player.marketValue) / 500_000);
-  const moraleFactor = 0.9 + player.morale / 500;
-  return Math.max(CONTRACT_DEMAND_FLOOR, Math.round(visibleRating(player) * 85
-    * ageFactor * Math.min(2.2, valueFactor) * moraleFactor));
+  const ageFactor = age < 21 ? 1.05 : age <= 29 ? 1.12 : age <= 33 ? 1 : 0.85;
+  const moraleFactor = 0.9 + Math.max(0, Math.min(100, player.morale)) / 500;
+  const history = Array.from(player.formHistory).filter((value) => value !== 0);
+  const formMean = history.length ? history.reduce((sum, value) => sum + value, 0) / history.length : 0;
+  const formFactor = 1 + Math.max(-0.1, Math.min(0.1, formMean / 400));
+  const base = player.contract?.wageWeekly ?? visibleRating(player) * CONTRACT_VISIBLE_WAGE_RATE;
+  return Math.max(CONTRACT_DEMAND_FLOOR, Math.round(base * ageFactor * moraleFactor * formFactor / 10) * 10);
 }
 
 export function counterWage(player: Player, offered: number): number {

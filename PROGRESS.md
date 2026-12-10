@@ -192,7 +192,40 @@ Gurkan onayı alındı. Claude Code Aşama 4'te yaklaşık 22:37'de kullanım li
   sınırları denetlenir. Sözleşme yenileme teklif/karşı teklif/kabul/ret ve kovulma/yeni iş komutları eklendi.
 - Hedefli doğrulama: 12 dosyada 56 test geçti; `npx tsc --noEmit` temiz. Sabit seed 24 kulüp/46 hafta:
   iflas 0/24, kullanıcı kasa oranı 1,011 (başlangıca göre), 3.313 defter kalemi; haftalık tick 16,31 ms.
-- Ölçülen `transferBudget / kadro piyasa değeri` oranı 3,954–25,575; yeni kariyer başlangıç bütçesinin
-  yeniden dengelenmesi M4-C açık maddesi olarak kaydedildi.
-- Açık: M4-B Finans/Yönetim ve sözleşme UI'ı, son maç notlarının gösterimi ve Chromium betikleri.
-  `calibration.ts` ve `tests/engine` değiştirilmedi; tarayıcı ve tam Vitest paketi bu koşuda çalıştırılmadı.
+- M4-A tarihsel başlangıç ölçümü `transferBudget / kadro piyasa değeri` 3,954–25,575'ti; M4-C'de yeni
+  kariyer ve sezon başı tahsisi 0,600 hedefiyle dengelendi. v11 kayıt göçü değiştirilmedi.
+- `calibration.ts` ve `tests/engine` değiştirilmedi.
+
+## MUH-10 — madde 4 (M4-B + M4-C UI ve denge)
+
+- [x] Finans ekranı: kasa, haftalık/sezonluk görünüm, gelir/gider kategorileri, son defter satırları,
+  transfer kullanımı ve maaş taahhüdü; masaüstünde iki sütun, mobilde tek sütun.
+- [x] Ana sayfa yönetim paneli: lig/kupa/finans hedefi, 0–100 güven, renkli risk ve eşik altı hafta
+  ipucu. Kovulmuş kariyerde diğer sayfalar/ilerleme kapanır; sezon özeti, yeni iş kartları ve yeni
+  kariyer seçeneği açılır. Yeni iş aynı dünya/sezonda kulüp değiştirir.
+- [x] Sözleşme maaşı/bitişi kadroda ve oyuncu kartında; son 23 hafta rozeti; oyuncu talebi/karşı teklif,
+  kabul/ret ve maaş bütçesi uyarısı. Transfer ve kiralama maaş hataları Türkçe.
+- [x] Ham `formHistory` notları `6 + raw / 20` ile 1 ondalık rating'e çevrilir, 1–10 sınırına kırpılır;
+  ham sıfırlar gösterilmez. Arşiv oyuncu dakikalarını saklamadığından, arşivden katılım ayırımı
+  şimdilik mümkün değil.
+- [x] Yeni kariyer başlangıcında kasa kadro değeri/maaş yüküyle, maaş tavanı taahhüdün %125'iyle,
+  transfer bütçesi kadro değerinin %60'ıyla ölçeklenir. Her sezon başında transfer tavanı yeniden
+  tahsis edilir; v11 göçündeki mevcut tutarlar korunur.
+- [x] DOM'suz UI testleri ve `e2e-flow`, `ui-check`, stage4 ekran görüntüsü betikleri güncellendi.
+- Hedefli doğrulama: sezon ekonomisi + transfer pazarı 11 test geçti; tsc temiz (ilk UI test koşusu
+  ve ilgili store/world hedefleri sürüyor). Sezon seed'i: iflas 0/24, kullanıcı kasa oranı 1,112,
+  transfer bütçesi/değer oranı 0,600–0,600, haftalık tick 7,02 ms. Chromium betikleri bu sandbox'ta
+  çalıştırılmadı; koordinatör çalıştıracak. Tam Vitest paketi çalıştırılmadı.
+- [x] Koordinatör tamamlaması (Codex koşusu yarıda kesildi, kalan iş elle): yönetim/sözleşme UI olayları
+  `management-actions.ts`'e taşındı; sözleşme bölümü `contract-view.ts` (yalnız kendi oyuncusu); maaş
+  talebi mevcut maaş ölçeğine bağlandı (önceden mevcut maaşın ~1/8'i çıkıyordu → bedava yenileme);
+  güven/risk metni eşik sabitlerinden; oyun sonu ekranında sezon ortası/sonu nedeni ve teklif hedefleri;
+  finans haftalık görünümü kaydı olan son haftayı gösterir; transfer bütçesi çubuğu düzeltildi.
+  Ekonomi: bilet fiyatı ve yayın geliri yeniden ölçeklendi (sezon testi artık tüm biletleri ve ödülleri
+  içerir; kasa oranı 0,847–1,210, iflas 0/24). Yeni test: `tests/world/contract-demand.test.ts`.
+- Doğrulama (koordinatör, 10 Ara 2026): tam Vitest, `tsc` + `build`, `ui:check`, `e2e` (Chromium,
+  360×800 ve 1366×768; finans, sözleşme teklifi/karşı teklif kabulü) geçti. Şema v11.
+- Ekran görüntüleri: `screenshots-out/{finans,finans-sezon,yonetim,sozlesme}-{360x800,1366x768}.png`.
+- **Madde 4 (kulüp yönetimi) tamamlandı.** Açık: kovulma ekranı yalnız DOM'suz testle doğrulandı (E2E'de
+  kovulmaya kadar oynamak uzun); maç notlarında tam 6,0 not da gizlenir; AI kulüplerinin sözleşme
+  yenilemeleri basit kural; mevcut v11 kayıtlarında transfer tavanı ilk sezon başı tahsisinde düzelir.

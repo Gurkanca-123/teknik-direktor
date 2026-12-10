@@ -9,6 +9,8 @@ import { visibleOverall } from '../../sim/world/squad/visibleRating';
 import { isLocalPlayer } from '../../sim/world/squad/eligibility';
 import { sortSquad, type SquadSortKey, type SortDirection } from './squad-sort';
 import { developmentSummary, directionMarkup } from './training-view';
+import type { ContractOffer } from '../../sim/world/management';
+import { contractMeta, contractSection, matchNotes } from './contract-view';
 
 const positionNames: Record<Position, string> = {
   GK: 'Kaleci', DC: 'Stoper', DL: 'Sol bek', DR: 'Sağ bek', DM: 'Ön libero',
@@ -57,11 +59,10 @@ function playerRow(player: Player, season: number, week: number): string {
     + `${player.injuryStatus === 'none' ? '' : `<span class="injury-badge">Sakat · `
       + `${player.injuryDaysRemaining} gün</span>`}`
     + `<small class="player-market-meta">${player.marketValue.toLocaleString('tr-TR')} kr · `
-    + `${player.contract ? `Sözleşme ${player.contract.until.season}. sezon ${player.contract.until.week}. hafta`
-      : 'Sözleşmesiz'}</small></td>`
+    + `${contractMeta(player, season, week)}</small></td>`
     + `<td data-age="${ageFromBirthDay(player.birthDay)}">${ageFromBirthDay(player.birthDay)}</td>`
     + `<td><span class="overall-badge">${visibleOverall(player)}</span></td>`
-    + `<td title="Son maç notları: ${Array.from(player.formHistory).slice(-5).join(', ') || 'yok'}">`
+    + `<td title="Son maç notları: ${matchNotes(player).join(', ') || 'yok'}">`
     + `${meter('Form', formPercent)}</td><td>${meter('Kondisyon', player.condition)}</td>`
     + `<td><span class="development-hint">${developmentSummary(player, season, week).hint}</span></td></tr>`;
 }
@@ -106,7 +107,8 @@ function attributeSection(group: string, attributes: Record<AttributeKey, number
   return `<section class="attribute-group"><h3>${group}</h3><dl>${entries}</dl></section>`;
 }
 
-export function playerCardScreen(player: Player, nav = '', season = 1, week = 0): string {
+export function playerCardScreen(player: Player, nav = '', season = 1, week = 0,
+  offers: readonly ContractOffer[] = [], userClubId?: string): string {
   const card = projectPlayerCard(player, ageFromBirthDay(player.birthDay), [
     'Antrenmanda dikkatli ve istikrarlı bir izlenim bırakıyor.',
   ]);
@@ -118,10 +120,6 @@ export function playerCardScreen(player: Player, nav = '', season = 1, week = 0)
       + `${rating}% · ${fit.class}</b></span>`;
   }).join('');
   const footNames = { left: 'Sol', right: 'Sağ', both: 'İki' };
-  const contract = card.contract
-    ? `Haftalık maaş: ${card.contract.wageWeekly.toLocaleString('tr-TR')} `
-      + `· Bitiş: ${card.contract.until.season}. sezon, ${card.contract.until.week}. hafta`
-    : 'Sözleşmesi yok';
   const injury = card.injuryStatus === 'none' ? 'Sakatlık yok'
     : `Sakatlık · ${card.injuryDaysRemaining} gün kaldı`;
   return `<article class="player-card"><header><div><p class="eyebrow">OYUNCU KARTI</p>`
@@ -129,11 +127,11 @@ export function playerCardScreen(player: Player, nav = '', season = 1, week = 0)
     + `<p>${card.age} yaş · ${card.heightCm} cm · ${card.weightKg ?? '—'} kg · `
     + `${footNames[card.preferredFoot]} ayak</p><section><h2>Mevkiler ve uyum</h2>`
     + `<div class="position-list">${positions}</div></section>`
-    + `<div class="attribute-grid">${groups}</div><section><h2>Sözleşme</h2>`
-    + `<p>Piyasa değeri: ${player.marketValue.toLocaleString('tr-TR')} kr</p>`
-    + `<p>${contract}</p></section><section><h2>Durum</h2>`
+    + `<div class="attribute-grid">${groups}</div>`
+    + contractSection(player, season, week, offers, Boolean(userClubId) && player.clubId === userClubId)
+    + `<section><h2>Durum</h2>`
     + `${meter('Form', card.form * 5)} ${meter('Kondisyon', card.condition)} `
     + `${meter('Keskinlik', card.sharpness)}<p>${injury}</p>`
-    + `<p>Son maç notları: ${card.formHistory.slice(-5).join(', ') || 'Henüz maç oynanmadı.'}</p></section>`
+    + `<p>Son maç notları: ${matchNotes(player).join(' · ') || 'Henüz maç notu yok.'}</p></section>`
     + `<section><h2>Teknik direktör notu</h2><p>${card.hints.join(' ')}</p></section></article>`;
 }

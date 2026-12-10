@@ -86,6 +86,14 @@ try {
     await openScreen(page, 'Antrenman');
     await page.getByRole('heading', { name: 'Antrenman' }).waitFor();
     await assertNoHorizontalOverflow(page, 'Antrenman', viewport.width);
+    await openScreen(page, 'Finans');
+    await page.getByRole('heading', { name: 'Finans' }).waitFor();
+    await assertNoHorizontalOverflow(page, 'Finans', viewport.width);
+    await page.locator('[data-finance-period="season"]').click();
+    await assertNoHorizontalOverflow(page, 'Finans sezonluk', viewport.width);
+    await page.locator('[data-shell-home]').click();
+    await page.locator('.management-card').waitFor();
+    await assertNoHorizontalOverflow(page, 'Yönetim paneli', viewport.width);
     for (let day = 0; day < 50 && !(await page.locator('[data-live-start]').count()); day += 1) {
       await page.getByRole('button', { name: 'İleri (1 gün)' }).click();
       if (await page.locator('.home-screen').count()) await openScreen(page, 'Maç günü');

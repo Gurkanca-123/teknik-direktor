@@ -21,6 +21,9 @@ import { bindLiveMatchActions } from './live-match-actions';
 import { bindTransferActions } from './transfer-actions';
 import { defaultTransferUiState } from './transfer-market';
 import { bindTrainingActions } from './training-actions';
+import { calibrateInitialClubFinance } from '../../sim/world/economy';
+import { bindManagementActions, withManagedCareer } from './management-actions';
+import type { FinancePeriod } from './finance';
 import './style.css';
 export function renderApp(root: HTMLElement): void {
   let data: PersistedWorld | null = null;
@@ -30,6 +33,7 @@ export function renderApp(root: HTMLElement): void {
   let squadSort: { key: SquadSortKey; direction: SortDirection } | null = null;
   let currentLeague = '';
   let selectedPlayer = '';
+  let financePeriod: FinancePeriod = 'week';
   const transferState = defaultTransferUiState();
   const selections: Record<string, SquadSelection> = {};
   const tacticDrafts: Record<string, ReturnType<typeof createDefaultTacticPackage>> = {};
@@ -41,7 +45,7 @@ export function renderApp(root: HTMLElement): void {
     + '<button data-page="match-day">Maç günü</button><button data-page="cup">Kupa</button></nav>';
   let lineupError = ''; const render = (): void => {
     renderScreen({ root, data, page, selectedClub, selectedPlayer, currentLeague,
-      selections, tacticDrafts, lineupError, nav, squadSort, transferState });
+      selections, tacticDrafts, lineupError, nav, squadSort, transferState, financePeriod });
     root.querySelector('#random-seed')?.addEventListener('click', () => {
       const input = root.querySelector<HTMLInputElement>('#seed');
       if (input) input.value = randomSeed().toString();
@@ -54,7 +58,9 @@ export function renderApp(root: HTMLElement): void {
         league.id,
         generateLeagueFixtures(league.clubIds, `${seed}:${league.id}`, league.id, 1),
       ]));
-      data = { world, players: [...players.clubPlayers, ...players.freeAgents], fixtures };
+      const allPlayers = [...players.clubPlayers, ...players.freeAgents];
+      data = { world: { ...world, clubs: calibrateInitialClubFinance(world.clubs, allPlayers) },
+        players: allPlayers, fixtures };
       currentLeague = world.leagues[0].id;
       selectedClub = world.clubs[0]!.id;
       data.career = { season: 1, currentWeek: 0, calendarWeek: 1, results: {}, archive: [],
@@ -67,6 +73,7 @@ export function renderApp(root: HTMLElement): void {
       if (!data) return;
       selectedClub = root.querySelector<HTMLSelectElement>('#user-club')?.value ?? data.world.clubs[0]!.id;
       data.career = { ...data.career!, userClubId: selectedClub };
+      data = withManagedCareer(data, selectedClub);
       const roster = data.players.filter((player) => player.clubId === selectedClub);
       const initial = autoSelect({ clubId: selectedClub, formation: '4-4-2', lineup: {}, substitutes: [] }, roster);
       selections[selectedClub] = initial.state;
@@ -75,7 +82,7 @@ export function renderApp(root: HTMLElement): void {
       page = 'home';
       render();
     });
-    if (data?.career?.userClubId) {
+    if (data?.career?.userClubId && data.career.management?.status !== 'dismissed') {
       const calendarWeek = data.career.calendarWeek ?? data.career.currentWeek;
       const date = `Sezon ${data.career.season} · Hafta ${Math.max(1, calendarWeek)} · `
         + `${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][data.career.dayOfWeek ?? 0]}`;
@@ -118,6 +125,18 @@ export function renderApp(root: HTMLElement): void {
         render();
       };
     });
+    bindManagementActions({ root, getData: () => data, setData: (next) => { data = next; }, render,
+      setFinancePeriod: (period) => { financePeriod = period; },
+      onJobAccepted: (clubId) => {
+        if (!data) return;
+        selectedClub = clubId; selections[clubId] = autoSelect(data.squadSelections?.[clubId]
+          ?? { clubId, formation: '4-4-2', lineup: {}, substitutes: [] },
+        data.players.filter((player) => player.clubId === clubId)).state;
+        data.squadSelections = { ...data.squadSelections, [clubId]: selections[clubId] };
+        currentLeague = data.world.clubs.find((club) => club.id === clubId)?.leagueId ?? currentLeague;
+        history.length = 0; page = 'home'; render();
+      },
+      onNewCareer: () => { data = null; history.length = 0; page = 'new'; render(); } });
     root.querySelectorAll<HTMLButtonElement>('[data-squad-sort]').forEach((button) => {
       button.onclick = () => {
         const key = button.dataset.squadSort as SquadSortKey;

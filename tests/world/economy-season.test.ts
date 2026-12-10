@@ -2,13 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { makeCareer } from './match-world';
 import { tickWeeklySystemsThrough } from '../../src/sim/world/weekly-tick';
 import { postMatchTicket } from '../../src/sim/world/economy/ledger';
+import { closeSeasonAccounts } from '../../src/sim/world/economy/season-close';
+import type { Fixture } from '../../src/sim/world/competitions/types';
 import { stableJson } from '../../src/store/persistence';
+import { calibrateInitialClubFinance } from '../../src/sim/world/economy';
 
 export const ECONOMY_USER_BALANCE_MIN_RATIO = 0.75;
 export const ECONOMY_USER_BALANCE_MAX_RATIO = 1.25;
 
 function seasonSnapshot(seed: string) {
   const data = makeCareer();
+  data.world.clubs = calibrateInitialClubFinance(data.world.clubs, data.players);
   const userClubId = data.world.clubs[5]!.id;
   data.world.seed = seed;
   data.career = { ...data.career!, userClubId };
@@ -18,6 +22,15 @@ function seasonSnapshot(seed: string) {
   const away = season.world.clubs.find((club) => club.id !== home.id)!;
   season = postMatchTicket(season, 'fixture-home-only', home.id, 1, 6, away.reputation);
   season = postMatchTicket(season, 'fixture-home-only', home.id, 1, 6, away.reputation);
+  // Gerçekçi sezon: her lig iç saha maçının bileti ve sezon sonu lig ödülleri de defterde.
+  const reputation = new Map(season.world.clubs.map((club) => [club.id, club.reputation]));
+  const leagueFixtures = Object.values(season.fixtures as Record<string, Fixture[][]>)
+    .flatMap((rounds) => rounds.flat());
+  for (const fixture of leagueFixtures) {
+    season = postMatchTicket(season, fixture.id, fixture.homeClubId, 1, fixture.round,
+      reputation.get(fixture.awayClubId) ?? 50);
+  }
+  season = closeSeasonAccounts(season);
   return { season, initial };
 }
 
@@ -47,8 +60,23 @@ describe('sezon ekonomisi', () => {
         .reduce((sum, player) => sum + player.marketValue, 0));
     console.info(`Transfer bütçesi / kadro piyasa değeri oranı: min `
       + `${Math.min(...budgetToValue).toFixed(3)}, max ${Math.max(...budgetToValue).toFixed(3)}.`);
+    const userClub = first.season.world.clubs.find((club) => club.id === userId)!;
+    console.info(`Ölçek: kasa ${userClub.balance}; piyasa değeri `
+      + `${first.season.players.filter((player) => player.clubId === userId)
+        .reduce((sum, player) => sum + player.marketValue, 0)}; `
+      + `haftalık maaş bütçesi ${userClub.wageBudgetWeekly}.`);
+    const ratios = first.season.world.clubs.map((club) => club.balance / first.initial.get(club.id)!);
+    console.info(`Tüm kulüp kasa oranı: min ${Math.min(...ratios).toFixed(3)}, `
+      + `max ${Math.max(...ratios).toFixed(3)}.`);
+    const ticket = first.season.career!.finances!.ledger.filter((entry) => entry.clubId === userId
+      && entry.category === 'ticket').reduce((sum, entry) => sum + entry.amount, 0);
+    console.info(`Kullanıcı sezon bilet geliri ${ticket}.`);
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(0.6);
+    expect(Math.max(...ratios)).toBeLessThanOrEqual(1.6);
     expect(ratio).toBeGreaterThanOrEqual(ECONOMY_USER_BALANCE_MIN_RATIO);
     expect(ratio).toBeLessThanOrEqual(ECONOMY_USER_BALANCE_MAX_RATIO);
+    expect(Math.min(...budgetToValue)).toBeGreaterThanOrEqual(0.3);
+    expect(Math.max(...budgetToValue)).toBeLessThanOrEqual(1);
   });
 
   it('24 kulüp ve yaklaşık 600 oyuncuda tek haftalık ortak tick 30 ms altında kalır', () => {

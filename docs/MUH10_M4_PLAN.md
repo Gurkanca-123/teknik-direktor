@@ -95,3 +95,15 @@ Yeni sabitler `src/sim/world/economy/` ve `src/sim/world/management/` altında, 
   56 test geçti; `npx tsc --noEmit` temiz. Kaynak: hedefli koşu, 10 Ara 2026.
 - Açık: UI Finans/Yönetim ekranları, yenileme diyaloğu, kovulma/yeni iş akışı, son maç notu gösterimi;
   tarayıcı betikleri güncellenip koordinatörde çalıştırılacak. `calibration.ts` ve `tests/engine` değişmedi.
+
+## M4-B + M4-C uygulama notu (10 Ara 2026)
+
+- Finans/Yönetim UI'ı, sözleşme yenileme, kovulma/yeni iş ekranı, shell rotaları ve formHistory maç notu
+  düzeltmesi uygulandı. v11 göçü değiştirilmedi.
+- Yeni kariyer nakdi kadro piyasa değeri ve maaş taahhüdüne göre ölçeklenir; haftalık maaş tavanı
+  mevcut maaş toplamının %125'i, transfer tavanı kadro değerinin %60'ı olur. Sezon rollover aynı
+  transfer tahsisini yeni kadroya göre yeniler. v11 eski kayıtlar bu tahsise göçte dokunulmadan kalır.
+- Hedefli sezon denemesi: iflas 0/24, kullanıcı kasa oranı 1,112, transfer bütçesi/değer oranı
+  0,600–0,600. Aynı ölçekle AI transfer hedefleri ve teklifler test edilir.
+- Chromium betikleri güncellendi ancak bu sandbox'ta çalıştırılmadı; koordinatör iki viewportta
+  `ui-check`, `e2e-flow` ve stage4 ekran görüntülerini çalıştırır.

@@ -34,6 +34,10 @@ export function postLedger(data: MatchDayWorld, entry: LedgerEntry): MatchDayWor
     finances: { ...finance, ledger, seasons } } };
 }
 
+/** Koltuk başı bilet geliri; maaş/yayın ölçeğiyle dengeli (M4 sezon testi). */
+export const TICKET_PRICE_BASE = 1.2;
+export const TICKET_PRICE_PER_REPUTATION = 0.016;
+
 export function postMatchTicket(data: MatchDayWorld, fixtureId: string, clubId: string,
   season: number, week: number, opponentReputation: number): MatchDayWorld {
   const club = data.world.clubs.find((item) => item.id === clubId);
@@ -42,7 +46,7 @@ export function postMatchTicket(data: MatchDayWorld, fixtureId: string, clubId: 
     0.12 + club.reputation / 180 + club.fanLoyalty / 400
       + opponentReputation / 1_200));
   const attendance = Math.min(club.stadiumCapacity, Math.round(club.stadiumCapacity * attendanceRate));
-  const gate = Math.round(attendance * (12 + club.reputation * 0.16));
+  const gate = Math.round(attendance * (TICKET_PRICE_BASE + club.reputation * TICKET_PRICE_PER_REPUTATION));
   return postLedger(data, { id: `ticket:${fixtureId}:${clubId}`, clubId, season, week,
     category: 'ticket', amount: gate, description: 'İç saha maç bileti' });
 }

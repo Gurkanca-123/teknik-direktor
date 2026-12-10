@@ -9,6 +9,7 @@ import { tickWeeklySystemsThrough } from '../weekly-tick';
 import { closeSeasonAccounts } from '../economy/season-close';
 import { objectiveForClub } from '../management/objectives';
 import { chooseValidLineup } from '../squad/selection';
+import { allocateTransferBudgets } from '../economy/budget';
 
 export type RolloverResult =
   | { ok: true; data: MatchDayWorld }
@@ -116,11 +117,12 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
   const expiredPlayers = settleExpiredContracts(returned.players, clubs, career.season);
   const academy = addAcademyPlayers(expiredPlayers, clubs, data.world.seed, season,
     career.userClubId);
+  const budgetedClubs = allocateTransferBudgets(clubs, academy.players);
   const news = [...(career.news ?? []), ...academy.news];
   const name = (id: string) => clubs.find((club) => club.id === id)?.name ?? 'Kulüp';
   const promotedNames = promoted.topTier.slice(0, 2).map(name).join(', ');
   const relegatedNames = promoted.secondTier.slice(-2).map(name).join(', ');
-  const managerClub = clubs.find((club) => club.id === career.userClubId);
+  const managerClub = budgetedClubs.find((club) => club.id === career.userClubId);
   const managerLeague = managerClub && leagues.find((league) => league.id === managerClub.leagueId);
   const oldManagerLeague = career.userClubId
     ? data.world.leagues.find((league) => league.clubIds.includes(career.userClubId!)) : undefined;
@@ -135,7 +137,7 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
   const trust = Math.max(0, (management?.trust ?? 70) - (missedTarget ? 20 : 0));
   const fired = Boolean(management && management.status === 'in-charge'
     && (missedTarget && trust < 40 || trust < 25));
-  const jobOffers = fired && managerClub ? clubs.filter((club) => club.id !== managerClub.id)
+  const jobOffers = fired && managerClub ? budgetedClubs.filter((club) => club.id !== managerClub.id)
     .sort((a, b) => Math.abs(a.reputation - managerClub.reputation)
       - Math.abs(b.reputation - managerClub.reputation) || a.id.localeCompare(b.id)).slice(0, 3)
     .map((club) => ({ id: `job_${season}_${club.id}`, clubId: club.id,
@@ -144,7 +146,7 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
     status: fired ? 'dismissed' as const : management.status,
     lowTrustWeeks: fired ? Math.max(3, management.lowTrustWeeks) : 0, jobOffers,
     ...(managerClub && managerLeague && !fired
-      ? { objective: objectiveForClub(managerClub, managerLeague, season, clubs, academy.players) } : {}) }
+      ? { objective: objectiveForClub(managerClub, managerLeague, season, budgetedClubs, academy.players) } : {}) }
     : undefined;
   const priorFinances = closedCareer.finances ?? { lastTick: null, ledger: [], seasons: [] };
   const nextFinances = { ...priorFinances, lastTick: { season, week: 0 },
@@ -154,7 +156,7 @@ export function rollOverSeason(data: MatchDayWorld): RolloverResult {
     ok: true,
     data: {
       ...data,
-      world: { ...data.world, leagues: leagues as typeof data.world.leagues, clubs },
+      world: { ...data.world, leagues: leagues as typeof data.world.leagues, clubs: budgetedClubs },
       players: academy.players,
       ...(returned.squadSelections ? { squadSelections: renewAffectedSelections(returned.squadSelections,
         academy.players, clubs) } : {}),

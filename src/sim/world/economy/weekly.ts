@@ -4,8 +4,8 @@ import { postLedger } from './ledger';
 import { emptyFinances } from './ledger';
 import { createManagementState } from '../management/objectives';
 
-export const BROADCAST_TIER_ONE_SEASON = 4_000_000;
-export const BROADCAST_TIER_TWO_SEASON = 2_200_000;
+export const BROADCAST_TIER_ONE_SEASON = 3_000_000;
+export const BROADCAST_TIER_TWO_SEASON = 1_700_000;
 export const SPONSOR_BASE_RATE = 75;
 export const LOW_TRUST_THRESHOLD = 25;
 export const DISMISSAL_WEEKS = 3;

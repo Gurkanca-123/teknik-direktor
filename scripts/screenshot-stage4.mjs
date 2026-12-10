@@ -53,6 +53,15 @@ try {
       });
       await page.locator('[data-shell-home]').click();
       await openScreen(page, 'Kadro');
+      await page.locator('.squad-table [data-player]').first().click();
+      await page.locator('[data-contract-open]').click();
+      const contractSection = page.locator('section:has([data-contract-dialog])');
+      await contractSection.scrollIntoViewIfNeeded();
+      await contractSection.screenshot({
+        path: `screenshots-out/sozlesme-${viewport.width}x${viewport.height}.png`,
+      });
+      await page.locator('[data-shell-back]').click();
+      await openScreen(page, 'Kadro');
       await page.screenshot({
         path: `screenshots-out/kadro-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
@@ -114,6 +123,20 @@ try {
       await page.screenshot({
         path: `screenshots-out/kupa-${viewport.width}x${viewport.height}.png`, fullPage: true,
       });
+      await page.locator('[data-shell-home]').click();
+      await page.locator('.management-card').scrollIntoViewIfNeeded();
+      await page.locator('.management-card').screenshot({
+        path: `screenshots-out/yonetim-${viewport.width}x${viewport.height}.png`,
+      });
+      await openScreen(page, 'Finans');
+      await page.screenshot({
+        path: `screenshots-out/finans-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-finance-period="season"]').click();
+      await page.screenshot({
+        path: `screenshots-out/finans-sezon-${viewport.width}x${viewport.height}.png`, fullPage: true,
+      });
+      await page.locator('[data-shell-home]').click();
       let capturedDevelopment = false;
       for (let week = 0; week < 30 && !capturedDevelopment; week += 1) {
         await openScreen(page, 'Kadro');

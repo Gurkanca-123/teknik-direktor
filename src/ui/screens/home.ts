@@ -4,6 +4,7 @@ import { generateCalendar } from '../../sim/world/calendar';
 import { incomingTransferOffers } from '../../store/projections/transfer-market';
 import { transferWindowText } from './transfer-market';
 import { careerNewsMarkup } from './news-view';
+import { managementPanel } from './management-view';
 
 const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
@@ -51,6 +52,7 @@ export function homeScreen(data: PersistedWorld): string {
       `<p>${Math.max(1, own) + index}. ${data.world.clubs.find((item) => item.id === row.clubId)?.name}`
       + ` · ${row.points} puan · ${row.goalDifference > 0 ? '+' : ''}${row.goalDifference} AV</p>`).join('')}`
     + `<p>Sıra ${own + 1} · ${userRow?.points ?? 0} puan</p></article>`
+    + managementPanel(data)
     + `<article class="card"><h2>Haber ve olay</h2>${news}</article>`
     + `<article class="card"><h2>Kadro durumu</h2><p>İlk 11 ${ready ? 'hazır' : 'tamamlanmalı'} · `
     + `${unavailable} eksik · Ort. kondisyon ${averageCondition}%</p>`

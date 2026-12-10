@@ -9,6 +9,7 @@ import { registerTransfer, returnSeasonLoans } from '../../src/sim/world/transfe
 import { tickTransferMarket } from '../../src/sim/world/transfer/market-tick';
 import { isLocalPlayer } from '../../src/shared/nationality';
 import type { TransferOffer, TransferWorld } from '../../src/sim/world/transfer';
+import { calibrateInitialClubFinance } from '../../src/sim/world/economy';
 
 function makeWorld(): TransferWorld {
   const world = generateWorld(810);
@@ -108,7 +109,9 @@ describe('transfer pazarı simülasyonu', () => {
 
   it('AI hedefleri kadro ve bütçe sınırlarını gözetir; haftalık tick yinelenmez', () => {
     const data = makeWorld();
+    data.world.clubs = calibrateInitialClubFinance(data.world.clubs, data.players);
     const targets = chooseAiTargets(data, 1, 24);
+    expect(targets.length).toBeGreaterThan(0);
     expect(targets.length).toBeLessThanOrEqual(24);
     for (const target of targets) {
       expect(data.players.filter((player) => player.clubId === target.buyerClubId).length).toBeLessThan(24);

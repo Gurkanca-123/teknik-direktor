@@ -62,6 +62,7 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 ## K12. Canlı maç (MUH-10 madde 1, 10 Ara 2026)
 - Canlı maç aynı `runFastMatch` generator'ı ile oynanır; komutlar yalnız zincir sınırında, RNG çekmeden uygulanır. Komutsuz duraklat/devam = `simulateFast` (500 seed testi).
 - Canlı maçta kullanıcı tarafının otomatik planlı değişiklikleri kapalıdır (`manualSubsFor`); sakatlık değişikliği otomatik kalır. Bu nedenle komutsuz canlı maç hızlı oynatmayla birebir aynı değildir; tabloya yazılan sonuç her zaman izlenen oturumun sonucudur.
+- **Onay (Gurkan, 10 Ara 2026):** canlı maç sonucu hızlı maçla birebir aynı olmak zorunda değildir; tabloya izlenen sonuç yazılır.
 - Değişiklik kuralı: toplam 5 değişiklik, maç içinde en fazla 3 pencere; devre arası pencereye sayılmaz.
 - Kalıcılık: kayıt v7 `career.liveMatch` (girdi, komut günlüğü, oynatma dakikası); yeniden yüklemede günlükten replay.
 - Görsel iz motor RNG'sinden bağımsızdır (ayrı görsel seed); motor sonucunu değiştirmez.
@@ -109,5 +110,22 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Sezon hedefi, kulüp itibarı (%65) ile yalnız görünür kadro niteliği ortalamasının (%35) lig içi
   sıralamasından belirlenir.
 - İlk sabit seed ölçümünde `transferBudget / kadro piyasa değeri` oranı 3,954–25,575 çıktı; bu değer
-  raporlandı, ancak mevcut kulüp başlangıç bütçeleri v10 göçünde korunur. Yeni kariyer oranı M4-C
-  oyun içi dengelemede tekrar değerlendirilecek.
+  tarihsel başlangıç ölçümüdür. v11 göçü mevcut kasa ve bütçeleri aynen korur; göç eklenmez. Yeni
+  kariyerde ve sezon başı yönetim tahsisinde hedef oran kadro piyasa değerinin 0,3–1,0 katıdır; kasa
+  transfer tavanının en az %40'ını işletme rezervi olarak korur. Başlangıç kasası görünür kadro değeri
+  ve haftalık maaş yükünden türetilir; haftalık maaş tavanı mevcut taahhüdün %125'idir. Sabit seed
+  kabulinde gözlenen bütçe/değer oranı 0,600, kullanıcı kasa oranı 1,112 ve iflas 0/24'tür.
+
+### K15 ekleri (koordinatör, M4-B tamamlama)
+- Sözleşme maaş talebi görünür veriden: mevcut maaş (sözleşmesizde görünür nitelik ortalaması × 585) × yaş
+  (≤20: 1,05; 21–29: 1,12; 30–33: 1,00; 34+: 0,85) × moral (0,9–1,1) × form (±%10); 10 kr'a yuvarlanır.
+  Teklif talebe eşit/üstündeyse kabul, altındaysa oyuncu karşı teklif verir (kabul/ret). Yalnız kullanıcı
+  kulübünün sözleşmeli, kiralık olmayan oyuncuları için oyuncu kartında yenileme açılır.
+- Maç notu gösterimi: `6 + raw / 20`, 1–10, bir ondalık; ham 0 (oynamadı/boş kayıt) gösterilmez.
+- Kovulma: güven 25 altında art arda 3 haftalık tick → görev sona erer (sezon ortası) veya sezon sonunda
+  hedef ıskalanıp güven 40 altındaysa / 25 altındaysa. Kovulunca yalnız oyun sonu ekranı açılır: itibara
+  yakın 3 kulüp teklifi (kabul → aynı dünyada yeni kulüp, güven 65) veya yeni kariyer.
+- Ekonomi ölçeği düzeltmesi: M4-A sezon testi bilet ve lig ödüllerini içermiyordu; gerçek maç başı bilet
+  ~1 milyon kr çıkıp kasayı sezonda ~2,4 katına çıkarıyordu. Bilet fiyatı koltuk başı
+  1,2 + itibar × 0,016 kr, yayın geliri 1. lig 3,0 M / 2. lig 1,7 M kr/sezon. Test artık tüm lig iç saha
+  biletlerini ve sezon sonu ödüllerini içerir: kullanıcı kasa oranı 1,210, tüm kulüpler 0,847–1,210, iflas 0/24.
