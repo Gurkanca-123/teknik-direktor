@@ -119,7 +119,7 @@ function emptySlot(slot: string, position: Position, picked: boolean, interactiv
   return `<button type="button" class="board-card board-empty${picked ? ' picked' : ''}" data-board-slot="${slot}" `
     + `${interactive ? '' : 'disabled'} aria-label="${positionShort[position]} boş yuva">`
     + `<span class="board-name">${positionShort[position]}</span>`
-    + '<span class="board-meta">Oyuncu bırak</span></button>';
+    + '<span class="board-meta">Boş</span></button>';
 }
 
 export interface SellView { picked: string; listed: ReadonlySet<string> }

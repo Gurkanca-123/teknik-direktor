@@ -108,6 +108,6 @@ describe('ilk 11 + yedek kartları', () => {
     const withHole = { ...data, squadSelections: { [clubId]: { ...selection, lineup } } };
     const html = tacticsScreen(withHole, clubId, createDefaultTacticPackage(clubId, selection.formation), '');
     expect(html.match(/board-card board-empty/g)).toHaveLength(1);
-    expect(html).toContain('Oyuncu bırak');
+    expect(html).toContain('>Boş<');
   });
 });

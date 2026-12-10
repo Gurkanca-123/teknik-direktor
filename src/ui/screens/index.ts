@@ -1,6 +1,7 @@
 import { generateWorld } from '../../data/generators/world';
 import { randomSeed } from '../../shared/random';
 import { generateWorldPlayers } from '../../data/generators/player';
+import { ensureUserSelection } from '../../store/commands/ensure-selection';
 import { generateLeagueFixtures } from '../../sim/world/competitions';
 import { initialCupByes, initialCupRound } from '../../sim/world/competitions/cup';
 import type { PersistedWorld } from '../../store/persistence';
@@ -57,7 +58,7 @@ export function renderApp(root: HTMLElement): void {
       selections, tacticDrafts, lineupError, nav, squadSort, transferState, financePeriod, tacticUi });
     if (page === 'new') {
       void hydrateTitleSlots(root, (loaded) => {
-        data = loaded; Object.assign(selections, loaded.squadSelections ?? {});
+        data = ensureUserSelection(loaded); Object.assign(selections, data.squadSelections ?? {});
         selectedClub = loaded.career?.userClubId ?? loaded.world.clubs[0]!.id;
         currentLeague = loaded.world.leagues[0].id;
         history.length = 0;
@@ -253,7 +254,8 @@ export function renderApp(root: HTMLElement): void {
       }).join('');
     });
     bindSaveActions(root, () => data, selections, (next) => {
-      data = next;
+      data = ensureUserSelection(next);
+      Object.assign(selections, data.squadSelections ?? {});
       selectedClub = next.career?.userClubId ?? next.world.clubs[0]!.id;
       page = next.career?.userClubId ? 'table' : 'club-select';
       currentLeague = next.world.leagues[0].id;

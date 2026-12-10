@@ -140,3 +140,11 @@
   .quick-action { grid-template-columns: 1fr; gap: 0; min-height: 40px; }
   .hero-team strong { font-size: 15px; }
 }
+/* Maç günü: bant daha büyük, "Maçı izle" en büyük düğme. */
+.matchday-banner { padding: 18px 16px; border-width: 3px; }
+.matchday-banner h2 { font-size: 23px; }
+.matchday-actions .watch-big { min-height: 64px; font-size: 1.45rem; font-weight: 900; padding-inline: 30px;
+  box-shadow: 0 4px 0 #15803d, 0 8px 18px rgb(0 0 0 / 35%); }
+@media (max-width: 620px) {
+  .matchday-actions .watch-big { grid-column: 1 / -1; order: -1; width: 100%; }
+}

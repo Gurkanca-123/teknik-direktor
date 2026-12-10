@@ -18,7 +18,7 @@ function removeFromSelection(data: TransferWorld, clubId: string, playerId: stri
   return { ...data.squadSelections, [clubId]: { ...selection, lineup, substitutes } };
 }
 
-function repairUserSelection(prior: NonNullable<TransferWorld['squadSelections']>[string],
+export function repairUserSelection(prior: NonNullable<TransferWorld['squadSelections']>[string],
   roster: TransferWorld['players']): typeof prior {
   const lineup = { ...prior.lineup };
   const used = new Set(Object.values(lineup).filter((id): id is string => Boolean(id)

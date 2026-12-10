@@ -32,7 +32,7 @@ function optionList(ids: readonly string[], current: string): string {
 function rolesMarkup(tactic: TacticPackage, squad: PersistedWorld['players'], selection?: SquadSelection): string {
   return formations[tactic.formation].slots.map((slot) => {
     const player = squad.find((item) => item.id === selection?.lineup[slot.id]);
-    const playerName = player ? `${player.givenName} ${player.familyName}` : 'Oyuncu seçilmedi';
+    const playerName = player ? `${player.givenName} ${player.familyName}` : 'Boş';
     const options = rolesForPosition(slot.position).map((role) => `<option value="${role}" `
       + `${tactic.roles[slot.id] === role ? 'selected' : ''}>${ROLE_CATALOG[role].label}</option>`).join('');
     return `<label class="tactic-role">${positionShort[slot.position]} · ${playerName}`

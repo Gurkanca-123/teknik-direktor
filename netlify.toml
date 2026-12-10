@@ -1,3 +1,20 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# index.html her açılışta sunucudan doğrulanır; yeni sürüm hemen görünür.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+# İçeriği adlı (hash'li) varlıklar uzun süre önbelleklenebilir; ad değişince yenisi yüklenir.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
