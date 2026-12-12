@@ -73,6 +73,8 @@ export interface TacticPackage {
   roles: Record<string, RoleId>;
   /** Penaltı atıcısı; yoksa motor en yüksek `penalties` niteliğini seçer. */
   penaltyTakerId?: string;
+  /** K23: yuva → görev (savunma/destek/hücum). Yoksa rolün kendi görevi. */
+  duties?: Record<string, 'defend' | 'support' | 'attack'>;
 }
 
 export interface TacticValidation {

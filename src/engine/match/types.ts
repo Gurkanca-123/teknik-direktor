@@ -43,7 +43,11 @@ export interface LineupSlot {
   player: EnginePlayer;
   /** Bu maçta oynadığı mevki (diziliş yuvası). İlk 11'de tam bir GK olmalıdır. */
   position: EnginePosition;
+  /** Görev (K23): hat kütlesini öne/geriye kaydırır. Yoksa destek. */
+  duty?: SlotDuty;
 }
+
+export type SlotDuty = 'defend' | 'support' | 'attack';
 
 export type AttackPlan = 'short_buildup' | 'long_ball' | 'wing_play' | 'central_attack' | 'through_balls' | 'slow_buildup' | 'fast_transition';
 export type DefencePlan = 'high_press' | 'deep_block' | 'back_three' | 'wide_block' | 'counter';

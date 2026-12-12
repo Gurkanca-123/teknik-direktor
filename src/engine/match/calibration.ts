@@ -250,6 +250,8 @@ export const TACTIC_EFFECTS = {
   /** Mücadele sertliği faulü ayrıca §7.11 lojitinde TackleIntensity (0.55) üzerinden artırır. */
   challengeConceded: -0.02,
   counterOwn: 0.04,
+  /** K23: kontra, topa sahip olmak isteyen (sabırlı) rakibe karşı daha etkili; az ama kaliteli şut. */
+  counterVsPatience: 0.08, counterQualityDz: 0.04,
   longBallVsPress: 0.03, longBallPossession: -0.04,
   /** Derin blok: rakibin şut kalitesi düşer (Δz), şut sayısı artar (otomatik telafi) ve maç olay seviyesi azalır. */
   deepBlockOppDz: -0.35, deepBlockOwn: -0.04, deepBlockConceded: -0.04,

@@ -4,10 +4,11 @@
  */
 import { attributeKeys, hiddenTraitKeys, type Player, type Position } from '../../data/generators/player/types';
 import { clamp } from './math';
-import { calculateTacticalFit, instructionsToTacticsInput, type TacticPackage } from '../../sim/world/squad/tactics';
+import { calculateTacticalFit, instructionsToTacticsInput, ROLE_CATALOG, type TacticPackage } from '../../sim/world/squad/tactics';
+import { formations } from '../../sim/world/squad/formations';
 import {
   ENGINE_ATTRIBUTE_KEYS, ENGINE_HIDDEN_KEYS, type EngineAttributeKey, type EngineHiddenKey, type EnginePlayer, type EnginePosition,
-  type TacticsInput, type TeamInput, type TeamStateInput,
+  type SlotDuty, type TacticsInput, type TeamInput, type TeamStateInput,
 } from './types';
 
 const attributeIndex = new Map<string, number>(attributeKeys.map((key, index) => [key, index]));
@@ -58,6 +59,17 @@ export interface TeamSelection {
   teamState?: TeamStateInput;
 }
 
+/** Yuvanın görevi: paketteki açık görev, yoksa rolün görevi (kaleci görevleri hat kütlesine girmez). */
+export function slotDuty(pkg: TacticPackage, index: number): SlotDuty | undefined {
+  const slot = formations[pkg.formation].slots[index];
+  if (!slot || slot.position === 'GK') return undefined;
+  const explicit = pkg.duties?.[slot.id];
+  if (explicit) return explicit;
+  const role = pkg.roles[slot.id];
+  const duty = role ? ROLE_CATALOG[role]?.duty : undefined;
+  return duty === 'defend' || duty === 'support' || duty === 'attack' ? duty : undefined;
+}
+
 export function buildTeamInput(selection: TeamSelection): TeamInput {
   const tacticalFit = selection.tacticPackage
     ? calculateTacticalFit(selection.lineup, selection.tacticPackage)
@@ -67,7 +79,10 @@ export function buildTeamInput(selection: TeamSelection): TeamInput {
     : selection.tactics;
   return {
     teamId: selection.teamId,
-    lineup: selection.lineup.map((slot) => ({ player: playerToEngine(slot.player), position: slot.position })),
+    lineup: selection.lineup.map((slot, index) => {
+      const duty = selection.tacticPackage ? slotDuty(selection.tacticPackage, index) : undefined;
+      return { player: playerToEngine(slot.player), position: slot.position, ...(duty ? { duty } : {}) };
+    }),
     substitutes: (selection.substitutes ?? []).map(playerToEngine),
     ...(tactics ? { tactics } : {}),
     ...(selection.teamState || tacticalFit !== undefined ? {

@@ -82,6 +82,13 @@ export function validateTacticPackage(value: unknown, clubId?: string): string[]
     && (typeof item.penaltyTakerId !== 'string' || !item.penaltyTakerId)) {
     errors.push('PENALTI_ATICISI_GECERSIZ');
   }
+  if (item.duties !== undefined) {
+    const duties = item.duties as unknown;
+    if (!duties || typeof duties !== 'object' || Array.isArray(duties)
+      || Object.values(duties).some((duty) => !['defend', 'support', 'attack'].includes(duty as string))) {
+      errors.push('GOREV_GECERSIZ');
+    }
+  }
   return [...new Set(errors)];
 }
 

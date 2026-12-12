@@ -75,11 +75,13 @@ export function staticOffsets(own: NormalizedTactics, opp: NormalizedTactics, de
   const paceFactor = clamp(1 - 1.0 * (defenderPaceN - 0.5), 0.5, 1.5);
   const ownOffset = E.commitmentOwn * dc + E.tempoOwn * dt + E.lineOwn * dl
     + E.counterOwn * dca * ((opp.line - 0.5) + (opp.commitment - 0.5))
+    + E.counterVsPatience * dca * centred(opp.patience)
     + E.longBallVsPress * own.passLength * centred(opp.press)
     + MATRIX_LN_SCALE * matrixBonus(own.attackPlan, opp.defencePlan)
     + E.deepBlockOwn * deep;
   const conceded = E.commitmentConceded * dc + E.tempoConceded * dt + E.lineConceded * dl * paceFactor
     + E.pressConcededHighLine * Math.max(0, dp) * Math.max(0, dl)
     + E.patienceConceded * dpp + E.challengeConceded * dci + E.deepBlockConceded * deep;
-  return { own: ownOffset, conceded, ownDz: E.patienceQualityDz * dpp + E.widthQualityDz * dw, oppDz: E.deepBlockOppDz * deep };
+  return { own: ownOffset, conceded, ownDz: E.patienceQualityDz * dpp + E.widthQualityDz * dw
+    + E.counterQualityDz * dca, oppDz: E.deepBlockOppDz * deep };
 }

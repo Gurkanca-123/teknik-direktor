@@ -24,9 +24,11 @@ import {
 import { centred, clamp, norm, pickWeighted, sampleBeta, sampleGamma, sigmoid } from './math';
 import { attrIndex, fatigueFactor, familiarityFactor, preparePlayer, roleSkill, techniqueFactor, type MultiplierContext, type PreparedPlayer } from './players';
 import { expectedGoalPerShot, pBlock, pGoalGivenOnTarget, pOnTarget, reportedXg, sampleShotContext, zXg } from './shots';
+import { lineMass, shapeOffsets, shapePossession, type LineMass } from './shape';
 import { normalizeTactics, staticOffsets, type NormalizedTactics, type StaticOffsets } from './tactics';
 import type {
   EnginePosition, MatchEvent, MatchEventType, MatchInput, MatchOutput, PlayerFatigue, PlayerStats, ShotOutcome, TeamInput, TeamSide, TeamStats,
+  SlotDuty,
 } from './types';
 import { validateFastCommand, type FastCommand, type CommandResult, type FastCommandError } from './commands';
 
@@ -45,6 +47,7 @@ interface Slot {
   weight: number;
   /** roleSkill × aşinalık (oyuncu bu yuvaya girdiğinde hesaplanır). */
   baseSkill: number;
+  duty?: SlotDuty | undefined;
 }
 
 interface PlayerRuntime {
@@ -96,6 +99,16 @@ function validateTeam(team: TeamInput, label: string): void {
   if (gks !== 1) throw new RangeError(`${label}: lineup must contain exactly one GK slot.`);
   const ids = new Set(team.lineup.map((slot) => slot.player.playerId));
   if (ids.size !== 11) throw new RangeError(`${label}: duplicate player in lineup.`);
+}
+
+function shapeOf(team: TeamRuntime): LineMass {
+  return lineMass(team.slots.filter((slot) => slot.player >= 0)
+    .map((slot) => ({ position: slot.position, duty: slot.duty, skill: slot.baseSkill })));
+}
+
+function withShape(offsets: StaticOffsets, team: TeamRuntime): StaticOffsets {
+  const shape = shapeOffsets(shapeOf(team));
+  return { ...offsets, own: offsets.own + shape.own, conceded: offsets.conceded + shape.conceded };
 }
 
 function slotSkill(player: PreparedPlayer, position: EnginePosition): number {
@@ -174,6 +187,7 @@ export function* runFastMatch(input: MatchInput, options: { manualSubsFor?: Team
     const squad = squadInputs.map((player, index) => preparePlayer(player, index, ctx, rngSetup));
     const slots: Slot[] = team.lineup.map((slot, index) => ({
       player: index, position: slot.position, weight: POSITION_WEIGHT[slot.position], baseSkill: slotSkill(squad[index]!, slot.position),
+      duty: slot.duty,
     }));
     const tactics = normalizeTactics(team.tactics);
     const benchCount = squad.length - 11;
@@ -225,8 +239,8 @@ export function* runFastMatch(input: MatchInput, options: { manualSubsFor?: Team
     }
     return n ? sum / n : 0.5;
   };
-  teams[0].offsets = staticOffsets(teams[0].tactics, teams[1].tactics, defenderPace(teams[0]));
-  teams[1].offsets = staticOffsets(teams[1].tactics, teams[0].tactics, defenderPace(teams[1]));
+  teams[0].offsets = withShape(staticOffsets(teams[0].tactics, teams[1].tactics, defenderPace(teams[0])), teams[0]);
+  teams[1].offsets = withShape(staticOffsets(teams[1].tactics, teams[0].tactics, defenderPace(teams[1])), teams[1]);
 
   // Seyirci çarpanı h'nin parçasıdır (K4/§8.11): G üzerinden gelen seyirci etkisi h'den düşülür → toplam ev etkisi = h·s.
   const g0 = [teamStrength(teams[0]), teamStrength(teams[1])] as const;
@@ -254,12 +268,13 @@ export function* runFastMatch(input: MatchInput, options: { manualSubsFor?: Team
       + 0.5 * TACTIC_EFFECTS.patiencePossession * (centred(home.patience) - centred(away.patience))
       + 0.5 * TACTIC_EFFECTS.longBallPossession * (home.passLength - away.passLength)
       + 0.5 * POSSESSION.pressShift * (centred(home.press) - centred(away.press))
+      + shapePossession(shapeOf(teams[0]), shapeOf(teams[1]))
       + POSSESSION.homeShift * s, POSSESSION.min, POSSESSION.max);
     teams[0].stats.possession = possessionHome;
     teams[1].stats.possession = 1 - possessionHome;
     chainDuration = [openTime * possessionHome / chainsPerTeam, openTime * (1 - possessionHome) / chainsPerTeam];
-    teams[0].offsets = staticOffsets(home, away, defenderPace(teams[0]));
-    teams[1].offsets = staticOffsets(away, home, defenderPace(teams[1]));
+    teams[0].offsets = withShape(staticOffsets(home, away, defenderPace(teams[0])), teams[0]);
+    teams[1].offsets = withShape(staticOffsets(away, home, defenderPace(teams[1])), teams[1]);
     for (const team of teams) {
       let foulSum = 0;
       let foulWeight = 0;
