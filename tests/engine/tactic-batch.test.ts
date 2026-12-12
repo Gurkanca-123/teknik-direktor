@@ -36,16 +36,21 @@ export function run(name: string, home: TeamInput, away: TeamInput, n = N): Row 
     against: 0, highRec: 0, corners: 0, condition: 0 };
   let condN = 0; let xgShots = 0;
   for (let i = 0; i < n; i += 1) {
-    const out = simulateMatch({ matchId: `b-${i}`, seed: `batch:${i}`, homeTeam: home, awayTeam: away, environment: neutral });
+    const out = simulateMatch({ matchId: `b-${i}`, seed: `batch:${i}`, homeTeam: home, awayTeam: away,
+      environment: neutral });
     const [t, o] = out.teamStats;
     r.win += t.goals > o.goals ? 1 : 0; r.draw += t.goals === o.goals ? 1 : 0;
     r.possession += t.possession; r.shots += t.shots; xgShots += t.xg; r.xg += out.diagnostics.expectedGoals[0];
     r.xgAgainst += out.diagnostics.expectedGoals[1]; r.goals += t.goals; r.against += o.goals;
     r.highRec += t.highRecoveries; r.corners += t.corners;
-    for (const f of out.fatigue) if (f.team === 0 && f.index > 0 && f.index < 11) { r.condition += f.conditionEnd; condN += 1; }
+    for (const f of out.fatigue) if (f.team === 0 && f.index > 0 && f.index < 11) {
+      r.condition += f.conditionEnd; condN += 1;
+    }
   }
   r.xgPerShot = xgShots / r.shots;
-  for (const k of ['win', 'draw', 'possession', 'shots', 'xg', 'xgAgainst', 'goals', 'against', 'highRec', 'corners'] as const) {
+  const keys = ['win', 'draw', 'possession', 'shots', 'xg', 'xgAgainst', 'goals', 'against',
+    'highRec', 'corners'] as const;
+  for (const k of keys) {
     r[k] /= n;
   }
   r.condition /= condN;
@@ -58,14 +63,17 @@ export function batchRows(n = N): Row[] {
   rows.push(run('4-3-3 (hücum görevli)', withDuties(makeTeam('T', 10.5, { formation: F433 }), 'attack'), opp, n));
   rows.push(run('5-3-2 (savunma görevli)', withDuties(makeTeam('T', 10.5, { formation: F532 }), 'defend'), opp, n));
   rows.push(run('Kontra vs topa sahip', makeTeam('T', 10.5, { tactics: PRESETS.Kontra! }),
+    makeTeam('O', 10.5,
+    { tactics: PRESETS['Topa sahip']! }), n));
+  rows.push(run('Dengeli vs topa sahip', makeTeam('T', 10.5),
     makeTeam('O', 10.5, { tactics: PRESETS['Topa sahip']! }), n));
-  rows.push(run('Dengeli vs topa sahip', makeTeam('T', 10.5), makeTeam('O', 10.5, { tactics: PRESETS['Topa sahip']! }), n));
   return rows;
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 export function table(rows: Row[]): string {
-  const head = '| Ayar | G | B | Topa sahip | Şut | xG/şut | xG | xG yenen | Gol | Yenen | Yüksek kazanım | Korner | Kondisyon 90\' |';
+  const head = '| Ayar | G | B | Topa sahip | Şut | xG/şut | xG | xG yenen | Gol | Yenen '
+    + '| Yüksek kazanım | Korner | Kondisyon 90\' |';
   const sep = '|' + '---|'.repeat(13);
   return [head, sep, ...rows.map((r) => `| ${r.name} | ${pct(r.win)} | ${pct(r.draw)} | ${pct(r.possession)} | `
     + `${r.shots.toFixed(1)} | ${r.xgPerShot.toFixed(3)} | ${r.xg.toFixed(2)} | ${r.xgAgainst.toFixed(2)} | `

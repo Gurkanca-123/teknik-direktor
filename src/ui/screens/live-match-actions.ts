@@ -3,6 +3,8 @@ import type { LiveCommand } from '../../sim/world/match-day/live';
 import { applyLiveCommand, advanceLive, finishLiveMatch } from '../../store/commands/match-day';
 import type { PersistedWorld } from '../../store/persistence';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
+import { mergeFeed } from './live-tactics';
+import { bindQuickSheet } from './live-tactics-actions';
 import { drawLivePitch } from './live-match';
 import { playbackTarget, substitutionError, type PlaybackSpeed } from './live-playback';
 import { celebrateGoal, HIGHLIGHT_MS, newHighlights, type Highlight } from './live-highlight';
@@ -119,6 +121,21 @@ export function bindLiveMatchActions(context: LiveActionContext): void {
       instructions } };
     apply(command);
   });
+  const currentPackage = () => {
+    const data = getData();
+    const state = data?.career?.liveMatch;
+    if (!data || !state) return undefined;
+    const clubId = state.userSide === 0 ? state.input.homeTeam.teamId : state.input.awayTeam.teamId;
+    return data.tacticalPackages?.[clubId]
+      ?? createDefaultTacticPackage(clubId, data.squadSelections?.[clubId]?.formation ?? '4-4-2');
+  };
+  bindQuickSheet(root, currentPackage, (pkg) => {
+    const wasPlaying = !paused;
+    const ok = apply({ type: 'taktik', package: pkg });
+    if (ok && wasPlaying) root.querySelector<HTMLButtonElement>('[data-live-pause]')?.click();
+    if (ok) setStatus('Taktik anında uygulandı.');
+    return ok;
+  });
   root.querySelector('[data-live-substitute]')?.addEventListener('click', () => {
     const outPlayerId = root.querySelector<HTMLSelectElement>('[data-sub-out]')?.value ?? '';
     const inPlayerId = root.querySelector<HTMLSelectElement>('[data-sub-in]')?.value ?? '';
@@ -213,7 +230,8 @@ function updateMatchDisplay(root: HTMLElement, data: PersistedWorld) {
   if (score) score.textContent = `${output.score.home} – ${output.score.away}`;
   if (minute) minute.textContent = `${Math.floor(state.playedMinute)}'`;
   const events = root.querySelector<HTMLOListElement>('[data-testid="live-events"]');
-  if (events) events.innerHTML = output.events.slice(-12).reverse().map((event) => {
+  if (events) events.innerHTML = mergeFeed(output.events.slice(-12).map((event) => ({
+    minute: event.minute, html: (() => {
     const team = event.team === 0 ? state.input.homeTeam : state.input.awayTeam;
     const id = event.player >= 0 ? team.lineup[event.player]?.player.playerId
       ?? team.substitutes?.[event.player - 11]?.playerId : undefined;
@@ -225,7 +243,7 @@ function updateMatchDisplay(root: HTMLElement, data: PersistedWorld) {
       full_time: 'Maç sonu', corner: 'Korner', offside: 'Ofsayt', penalty_awarded: 'Penaltı',
     };
     return `<li class="ev-${event.type}">${event.minute}' · ${label[event.type] ?? 'Maç olayı'}${name}</li>`;
-  }).join('');
+  })() })), state.commands);
   return output.events;
 }
 

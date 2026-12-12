@@ -4,7 +4,9 @@
  */
 import { attributeKeys, hiddenTraitKeys, type Player, type Position } from '../../data/generators/player/types';
 import { clamp } from './math';
-import { calculateTacticalFit, instructionsToTacticsInput, ROLE_CATALOG, type TacticPackage } from '../../sim/world/squad/tactics';
+import {
+  calculateTacticalFit, instructionsToTacticsInput, ROLE_CATALOG, type TacticPackage,
+} from '../../sim/world/squad/tactics';
 import { formations } from '../../sim/world/squad/formations';
 import {
   ENGINE_ATTRIBUTE_KEYS, ENGINE_HIDDEN_KEYS, type EngineAttributeKey, type EngineHiddenKey, type EnginePlayer, type EnginePosition,

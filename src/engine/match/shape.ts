@@ -5,7 +5,8 @@
  *  - orta saha kütlesi farkı → topa sahip olma,
  *  - hücum kütlesi → kendi gol beklentisi (λ) ve şut hacmi,
  *  - savunma kütlesi → rakibe verilen λ (azaltır).
- * Kütle, oyuncunun yuvadaki becerisinin takım ortalamasına oranıyla ölçeklenir (güçlü hücum hattı daha ağır).
+ * Kütle, oyuncunun yuvadaki becerisinin takım ortalamasına oranıyla ölçeklenir
+ * (güçlü hücum hattı daha ağır).
  */
 import type { EnginePosition, SlotDuty } from './types';
 

@@ -1,3 +1,4 @@
+import { mergeFeed, quickTacticSheet } from './live-tactics';
 import { createFastSession } from '../../engine/match/session';
 import type { MatchEvent, MatchOutput } from '../../engine/match/types';
 import { buildMatchTrace, frameAt, interpolate, TRACE_STEPS } from '../../sim/match-view';
@@ -29,7 +30,8 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
     events: partial.events, score: { homeGoals: partial.score.home, awayGoals: partial.score.away },
   } as MatchOutput);
   const frame = frameAt(trace, Math.round(state.playedMinute * 600));
-  const events = partial.events.slice(-12).reverse().map((event) => eventLine(event, state, data)).join('');
+  const events = mergeFeed(partial.events.slice(-12).map((event) => ({ minute: event.minute,
+    html: eventLine(event, state, data) })), state.commands);
   const accessiblePlayers = frame.players.map((player) => {
     const person = data.players.find((item) => item.id === player.id);
     const name = person ? `${person.givenName} ${person.familyName}` : 'Oyuncu';
@@ -52,6 +54,13 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
     `<label class="live-instruction">${instructionName(key)} <input type="range" min="0" max="100"
       value="${setting.raw}" data-live-instruction="${key}"></label>`).join('') : '';
   const atHalftime = state.playedMinute >= 45 && state.playedMinute < 46;
+  const substitution = `<details class="card" data-testid="live-substitution"><summary>Değişiklik</summary>
+      <p>Hak: <span data-sub-count>5</span> · Pencere: <span data-window-count>3</span></p>
+      <label>Çıkacak oyuncu<select data-sub-out>${activeOptions}</select></label>
+      <label>Girecek yedek<select data-sub-in>${subOptions}</select></label>
+      <button data-live-substitute class="primary">Değişikliği uygula</button>
+      <p role="status" aria-live="polite" data-live-error></p>
+    </details>`;
   return `<main class="live-match" data-testid="live-match">
     <header class="live-score"><span class="live-team home">${home?.shortName ?? home?.name ?? 'Ev'}</span>
       <h1 data-testid="live-score">${partial.score.home} – ${partial.score.away}</h1>
@@ -61,7 +70,9 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
       ${atHalftime ? 'Devam et' : 'Duraklat'}</button>
       ${([1, 2, 4, 8] as const).map((speed) => `<button data-live-speed="${speed}" aria-pressed="${speed === 1}">
         ${speed}×</button>`).join('')}
+      <button class="live-sheet-toggle" data-live-sheet-toggle aria-expanded="false">⚡ Taktik</button>
       <button class="primary" data-live-skip>Sonuca atla</button></div>
+    ${quickTacticSheet(tactic, substitution)}
     <section class="card halftime-panel" data-halftime ${atHalftime ? '' : 'hidden'}><h2>Devre arası</h2>
       <p data-halftime-score>${atHalftime
         ? `Devre skoru ${partial.score.home}–${partial.score.away} · 45'` : ''}</p>
@@ -89,13 +100,6 @@ export function liveMatchScreen(data: PersistedWorld, state: LiveMatchState): st
       <div class="live-instructions">${instructions}</div>
       <button data-live-apply-tactic class="primary">Taktiği uygula</button>
       <small>${tactic ? 'Mevcut takım talimatları kullanılır.' : 'Varsayılan taktik paketi kullanılır.'}</small>
-    </details>
-    <details class="card" data-testid="live-substitution"><summary>Değişiklik</summary>
-      <p>Hak: <span data-sub-count>5</span> · Pencere: <span data-window-count>3</span></p>
-      <label>Çıkacak oyuncu<select data-sub-out>${activeOptions}</select></label>
-      <label>Girecek yedek<select data-sub-in>${subOptions}</select></label>
-      <button data-live-substitute class="primary">Değişikliği uygula</button>
-      <p role="status" aria-live="polite" data-live-error></p>
     </details>
   </main>`;
 }

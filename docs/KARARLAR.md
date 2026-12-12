@@ -202,3 +202,14 @@ kaydırıcı ±%25 duyarlılık eğrileri (monoton, aşırı değil); hücum × 
 - Transfer: her sekmede kadro durumu satırı; kapalı düğmelerde kural + mevcut/limit + çözüm.
 - Canlı kontrol: önceki tur yayında, service worker/önbellek yok. Eski/içe aktarılan kayıtta veya boş yuvada
   kullanıcı ilk 11'i yüklemede tamamlanır (`ensureUserSelection`). netlify.toml: HTML no-cache, /assets immutable.
+
+## K23 — Diziliş hatları, görevler ve maç içi hızlı taktik (Tur 3)
+- `src/engine/match/shape.ts`: her yuvanın savunma/orta/hücum hattı kütlesi (`LINE_WEIGHTS`), oyuncu becerisine göre
+  ölçeklenir; görev (savunma/destek/hücum) kütlenin %25'ini geri/ileri taşır. Fark 4-4-2 destek referansına göre ölçülür
+  (referans dizilişin etkisi sıfır). Orta saha üstünlüğü topa sahip olmayı, hücum kütlesi üretilen ve yenen xG'yi etkiler.
+- Kontra: sabırlı rakibe karşı ek etki (`counterVsPatience`), az ama kaliteli şut (`counterQualityDz`).
+- `TacticPackage.duties` isteğe bağlıdır; şema sürümü değişmedi (v12). Taktik slotları yerel depoda tutulur (kayıtta değil).
+- 600 maçlık toplu simülasyonda hiçbir ayar eşit takımlar arasında galibiyet oranını ±10 puandan fazla değiştirmez
+  (`tests/engine/tactic-batch.test.ts`, `TACTIC_BATCH=1` ile tablo).
+- Canlı maçta "⚡ Taktik" düğmesi tek dokunuşla hızlı taktik sayfasını açar: hazır mentaliteler, mentalite/pres/çizgi,
+  oyuncu değişikliği. Her değişiklik anında 'taktik' komutu olur ve maç akışına dakikasıyla yazılır.

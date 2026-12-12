@@ -27,3 +27,16 @@
   .live-score > strong { min-width: 48px; padding: 4px 6px; font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .live-score.goal-flash { animation: none; outline: 3px solid #facc15; } }
+.live-events li.ev-tactic { color: #7dd3fc; font-weight: 700; }
+.live-controls .live-sheet-toggle { flex: 1.4 1 84px; background: #0e7490; color: #fff; font-weight: 800; }
+.live-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 78vh; overflow: auto;
+  margin: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / 45%); display: grid; gap: 10px; }
+.live-sheet[hidden] { display: none; }
+.live-sheet header { display: flex; justify-content: space-between; align-items: center; }
+.live-sheet header h2 { margin: 0; }
+.live-sheet .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.live-sheet .segmented { display: flex; flex-wrap: wrap; }
+.live-sheet .segmented button { flex: 1 1 60px; min-height: 40px; }
+@media (min-width: 900px) {
+  .live-sheet { left: auto; right: 16px; bottom: 16px; width: 420px; border-radius: 16px; }
+}

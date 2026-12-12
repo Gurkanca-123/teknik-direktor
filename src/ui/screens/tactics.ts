@@ -70,7 +70,8 @@ export function tacticsScreen(data: PersistedWorld, clubId: string, tactic: Tact
   const sheetPlayer = squad.find((item) => item.id === (pickSlot ? selection?.lineup[pickSlot] : undefined));
   const plans = `<div class="tactic-plans">
         <label>Hücum planı<select id="attack-plan">${optionList(attacks, tactic.attackPlan)}</select></label>
-        <label>Savunma planı<select id="defence-plan">${optionList(defences, tactic.defencePlan)}</select></label></div>`;
+        <label>Savunma planı
+        <select id="defence-plan">${optionList(defences, tactic.defencePlan)}</select></label></div>`;
   return `<header><h1>${title}</h1>${nav}</header><main class="tactics-page tactics-board fm-tactics">
     <section class="tactic-topbar">${formationBar(tactic)}${presetBar(tactic)}${tacticSlotsBar(clubId)}</section>
     ${summaryBar(selection, squad, fit)}

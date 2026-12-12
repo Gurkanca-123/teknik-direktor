@@ -222,8 +222,15 @@ async function runFlow(viewport) {
     await page.locator('[data-testid="live-tactics"] summary').click();
     await page.locator('[data-live-attack]').selectOption('wing_play');
     await page.getByRole('button', { name: 'Taktiği uygula' }).click();
+    await page.locator('[data-live-sheet-toggle]').click();
+    await page.locator('[data-live-sheet]:not([hidden])').waitFor();
+    await page.locator('[data-live-preset="Hücum"]').click();
+    await page.locator('[data-live-seg="press_intensity"][data-value="100"]').click();
+    await page.locator('[data-testid="live-events"] li.ev-tactic').first().waitFor();
+    await page.screenshot({ path: `screenshots-out/mac-ici-taktik-${viewport.width}x${viewport.height}.png` });
     await page.locator('[data-testid="live-substitution"] summary').click();
     await page.getByRole('button', { name: 'Değişikliği uygula' }).click();
+    await page.locator('[data-live-sheet-close]').click();
     await page.getByRole('button', { name: 'İkinci yarıya başla' }).click();
     await page.getByRole('button', { name: 'Sonuca atla' }).click();
     await page.getByText('Neden?', { exact: true }).waitFor();

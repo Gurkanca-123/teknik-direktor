@@ -19,9 +19,11 @@ export const TACTIC_PRESETS: Record<string, { attackPlan?: TacticPackage['attack
   Hücum: { raws: { attacking_commitment: 80, tempo_intent: 70, defensive_line_height: 65 } },
   Kontra: { attackPlan: 'fast_transition', raws: { counterattack_intent: 100, pass_length_bias: 70,
     defensive_line_height: 35, attacking_commitment: 40 } },
-  Savunma: { defencePlan: 'deep_block', raws: { attacking_commitment: 20, defensive_line_height: 30, tempo_intent: 40 } },
+  Savunma: { defencePlan: 'deep_block', raws: {
+    attacking_commitment: 20, defensive_line_height: 30, tempo_intent: 40 } },
   'Yüksek pres': { defencePlan: 'high_press', raws: { press_intensity: 85, defensive_line_height: 75 } },
-  'Topa sahip': { attackPlan: 'short_buildup', raws: { possession_patience: 85, pass_length_bias: 20, tempo_intent: 35 } },
+  'Topa sahip': { attackPlan: 'short_buildup', raws: {
+    possession_patience: 85, pass_length_bias: 20, tempo_intent: 35 } },
 };
 
 export function applyPreset(tactic: TacticPackage, name: string): TacticPackage {
@@ -136,26 +138,34 @@ export function roleSheet(tactic: TacticPackage, slotId: string | undefined, pla
       + `aria-checked="${duty === key}" data-sheet-duty="${slot.id}" data-duty="${key}">${DUTY_LABELS[key]}</button>`)
       .join('') + '</div>';
   return `<div class="role-sheet" data-role-sheet="${slot.id}"><strong>${player.givenName} ${player.familyName}`
-    + ` · ${positionShort[slot.position]}</strong><label>Rol<select data-sheet-role="${slot.id}">${options}</select></label>`
-    + `${duties}<small>Hücum görevi oyuncuyu öne taşır (daha çok gol, daha çok boşluk); savunma görevi geride tutar.</small>`
+    + ` · ${positionShort[slot.position]}</strong>`
+    + `<label>Rol<select data-sheet-role="${slot.id}">${options}</select></label>`
+    + `${duties}`
+    + `<small>Hücum görevi oyuncuyu öne taşır (daha çok gol, daha çok boşluk);`
+    + ` savunma görevi geride tutar.</small>`
     + '</div>';
 }
 
-export function lineStrengths(selection: SquadSelection, players: readonly Player[]): { def: number; mid: number; att: number;
+export function lineStrengths(selection: SquadSelection, players: readonly Player[]):
+  { def: number; mid: number; att: number;
   fit: number } {
   const sums = [0, 0, 0]; const weights = [0, 0, 0]; let fit = 0; let count = 0;
   for (const slot of formations[selection.formation].slots) {
     const player = players.find((item) => item.id === selection.lineup[slot.id]);
     if (!player) continue;
     const rating = visibleOverall(player) * positionFit(player, slot.position as Position).rating / 100;
-    LINE_WEIGHTS[slot.position].forEach((weight, index) => { sums[index]! += weight * rating; weights[index]! += weight; });
+    LINE_WEIGHTS[slot.position].forEach((weight, index) => {
+      sums[index]! += weight * rating; weights[index]! += weight;
+    });
     fit += positionFit(player, slot.position as Position).rating; count += 1;
   }
   const avg = (index: number) => Math.round(weights[index]! ? sums[index]! / weights[index]! : 0);
   return { def: avg(0), mid: avg(1), att: avg(2), fit: Math.round(count ? fit / count : 0) };
 }
 
-export function summaryBar(selection: SquadSelection | undefined, players: readonly Player[], tacticFit: number): string {
+export function summaryBar(
+  selection: SquadSelection | undefined, players: readonly Player[], tacticFit: number,
+): string {
   if (!selection) return '';
   const lines = lineStrengths(selection, players);
   const tone = (value: number) => (value >= 75 ? 'good' : value >= 55 ? 'partial' : 'bad');
@@ -192,13 +202,16 @@ export function squadTable(selection: SquadSelection, players: readonly Player[]
   const head = (key: SquadSortKey, label: string) => `<button type="button" data-table-sort="${key}" `
     + `aria-pressed="${sort === key}">${label}${sort === key ? ' ▾' : ''}</button>`;
   return `<div class="squad-list" data-drop-zone="reserve"><div class="squad-list-head">${head('name', 'Oyuncu')}`
-    + `${head('pos', 'Mvk')}${head('ovr', 'Güç')}${head('cond', 'Knd')}${head('form', 'Form')}${head('fit', 'Uyum')}</div>`
+    + `${head('pos', 'Mvk')}${head('ovr', 'Güç')}${head('cond', 'Knd')}`
+    + `${head('form', 'Form')}${head('fit', 'Uyum')}</div>`
     + rows.map((player) => {
       const status = starters.has(player.id) ? 'XI' : selection.substitutes.includes(player.id) ? 'Y' : '';
       const fit = fitOf(player);
-      return `<button type="button" class="board-card squad-row${status ? ` is-${status === 'XI' ? 'xi' : 'sub'}` : ''}" `
+      return `<button type="button" class="board-card squad-row`
+        + `${status ? ` is-${status === 'XI' ? 'xi' : 'sub'}` : ''}" `
         + `data-board-player="${player.id}" draggable="${interactive}" ${interactive ? '' : 'disabled'}>`
-        + `<span class="sr-name">${status ? `<em>${status}</em>` : ''}${player.givenName.charAt(0)}. ${player.familyName}</span>`
+        + `<span class="sr-name">${status ? `<em>${status}</em>` : ''}`
+        + `${player.givenName.charAt(0)}. ${player.familyName}</span>`
         + `<span>${positionShort[natural(player)]}</span><span>${visibleOverall(player)}</span>`
         + `<span>${player.condition}%</span><span>${form(player)}</span>`
         + `<span class="fit-${fit >= 75 ? 'good' : fit >= 45 ? 'partial' : 'bad'}">${fit}%</span></button>`;
