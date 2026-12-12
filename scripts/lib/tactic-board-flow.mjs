@@ -50,14 +50,14 @@ export async function exerciseTacticBoard(page, viewport) {
   const original = await pitch.getAttribute('data-formation');
   const other = original === '4-3-3' ? '4-4-2' : '4-3-3';
   await page.locator('[data-board-tab="formation"]').click();
-  await page.locator(`[data-formation-pick="${other}"]`).click();
+  await page.locator(`.formation-tile[data-formation-pick="${other}"]`).click();
   if (await pitch.getAttribute('data-formation') !== other) throw new Error('Saha yeni dizilişe geçmedi.');
   const recalc = page.locator('[data-recalc]');
   await recalc.waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.querySelector('[data-recalc]')?.textContent?.includes('takım puanı'));
   if (!(await recalc.innerText()).includes(`→ ${other}`)) throw new Error('Diziliş geri bildirimi eksik.');
   await page.screenshot({ path: `screenshots-out/taktik-dizilis-${viewport.width}x${viewport.height}.png` });
-  await page.locator(`[data-formation-pick="${original}"]`).click();
+  await page.locator(`.formation-tile[data-formation-pick="${original}"]`).click();
   await page.locator('[data-board-tab="squad"]').click();
   await page.locator('[data-board-tab="instructions"]').click();
   const press = page.locator('[data-instruction="press_intensity"]');

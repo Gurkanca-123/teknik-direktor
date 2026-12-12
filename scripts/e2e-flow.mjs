@@ -227,6 +227,8 @@ async function runFlow(viewport) {
     await page.locator('[data-live-preset="Hücum"]').click();
     await page.locator('[data-live-seg="press_intensity"][data-value="100"]').click();
     await page.locator('[data-testid="live-events"] li.ev-tactic').first().waitFor();
+    if (await page.locator('[data-live-seg="attacking_commitment"][data-value="75"]').getAttribute('aria-checked')
+      !== 'true') throw new Error('Hızlı taktik: hazır mentalite sonraki talimatta korunmadı.');
     await page.screenshot({ path: `screenshots-out/mac-ici-taktik-${viewport.width}x${viewport.height}.png` });
     await page.locator('[data-testid="live-substitution"] summary').click();
     await page.getByRole('button', { name: 'Değişikliği uygula' }).click();
