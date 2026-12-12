@@ -156,6 +156,9 @@ export function bindTacticBoardActions(context: BoardActionContext): void {
       render();
     };
   });
+  root.querySelectorAll<HTMLButtonElement>('[data-table-sort]').forEach((button) => {
+    button.onclick = () => { ui.sort = button.dataset.tableSort ?? 'ovr'; render(); };
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-board-tab]').forEach((button) => {
     button.onclick = () => { ui.tab = button.dataset.boardTab as BoardTab; render(); };
   });

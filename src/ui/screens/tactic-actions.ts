@@ -3,6 +3,8 @@ import { saveTactic } from '../../store/commands/tactics';
 import { createDefaultTacticPackage } from '../../sim/world/squad/tactics';
 import type { SquadSelection } from '../../sim/world/squad';
 import type { PersistedWorld } from '../../store/persistence';
+import { applyPreset } from './tactics-panel';
+import { readTacticSlots, writeTacticSlot } from './tactic-slots';
 
 type TacticDraft = ReturnType<typeof createDefaultTacticPackage>;
 
@@ -117,8 +119,73 @@ function changeFormationDraft(context: TacticActionContext): void {
   render();
 }
 
+function currentDraft(context: TacticActionContext): TacticDraft | null {
+  const data = context.getData();
+  if (!data) return null;
+  const clubId = context.getSelectedClub();
+  return context.tacticDrafts[clubId] ?? data.tacticalPackages?.[clubId]
+    ?? createDefaultTacticPackage(clubId, data.squadSelections?.[clubId]?.formation ?? '4-4-2');
+}
+
+function setDraft(context: TacticActionContext, next: TacticDraft): void {
+  context.tacticDrafts[context.getSelectedClub()] = next;
+  context.render();
+}
+
+function bindPanelActions(context: TacticActionContext): void {
+  const { root } = context;
+  root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((button) => {
+    button.onclick = () => {
+      const draft = currentDraft(context);
+      if (draft) setDraft(context, applyPreset(draft, button.dataset.preset ?? ''));
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-seg-key]').forEach((button) => {
+    button.onclick = () => {
+      const input = root.querySelector<HTMLInputElement>(`[data-instruction="${button.dataset.segKey}"]`);
+      if (!input) return;
+      input.value = button.dataset.segValue ?? input.value;
+      updateDraft(context);
+    };
+  });
+  root.querySelectorAll<HTMLSelectElement>('[data-sheet-role]').forEach((select) => {
+    select.onchange = () => {
+      const draft = currentDraft(context);
+      if (!draft) return;
+      setDraft(context, { ...draft, roles: { ...draft.roles,
+        [select.dataset.sheetRole ?? '']: select.value as TacticDraft['roles'][string] } });
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-sheet-duty]').forEach((button) => {
+    button.onclick = () => {
+      const draft = currentDraft(context);
+      const duty = button.dataset.duty as 'defend' | 'support' | 'attack';
+      if (!draft) return;
+      setDraft(context, { ...draft, duties: { ...draft.duties, [button.dataset.sheetDuty ?? '']: duty } });
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-tactic-slot-save]').forEach((button) => {
+    button.onclick = () => {
+      const draft = currentDraft(context);
+      if (!draft) return;
+      const index = Number(button.dataset.tacticSlotSave);
+      const name = window.prompt('Taktik adı:', `Taktik ${index + 1}`)?.trim();
+      if (!name) return;
+      writeTacticSlot(context.getSelectedClub(), index, { name: name.slice(0, 18), tactic: draft });
+      context.render();
+    };
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-tactic-slot-load]').forEach((button) => {
+    button.onclick = () => {
+      const slot = readTacticSlots(context.getSelectedClub())[Number(button.dataset.tacticSlotLoad)];
+      if (slot) setDraft(context, { ...slot.tactic, clubId: context.getSelectedClub() });
+    };
+  });
+}
+
 export function bindTacticActions(context: TacticActionContext): void {
   const { root, getSelectedClub, tacticDrafts, render } = context;
+  bindPanelActions(context);
   root.querySelector('#save-tactic')?.addEventListener('click', () => saveCurrentTactic(context));
   root.querySelector('#load-tactic')?.addEventListener('click', () => {
     delete tacticDrafts[getSelectedClub()];

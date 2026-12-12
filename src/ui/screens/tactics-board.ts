@@ -8,6 +8,8 @@ export type BoardTab = 'squad' | 'formation' | 'instructions' | 'roles';
 export interface BoardPick { slot?: string; player?: string }
 export interface TacticBoardUi {
   tab: BoardTab; pick: BoardPick | null; message: string;
+  /** Kadro tablosu sıralaması. */
+  sort?: string;
   /** Diziliş değişimi animasyonu için son çizimdeki kart konumları (saha yüzdesi) ve göstergeler. */
   last?: { formation: string; score: number; fit: number; offsets: Record<string, { x: number; y: number }> };
 }
